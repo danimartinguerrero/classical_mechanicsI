@@ -1,0 +1,109 @@
+% Páginas propias del libro: portada, sobre este documento, índices, notación, aperturas de los temas 1-3 y folios.
+% Lo compila libro.py, que después intercala los temas.
+\documentclass[11pt,twoside]{article}
+\def\enlibro{1}
+\usepackage{mecanica}
+\hypersetup{pdftitle={Mecánica I},pdfauthor={Daniel Martín Guerrero}}
+\makeatletter
+% enlaces provisionales: libro.py los convierte en destinos internos
+\newcommand{\enlace}[2]{\leavevmode\pdfextension startlink attr {/Border[0 0 0]} user {/Subtype/Link/A<</S/URI/URI(libro:#1)>>}\relax#2\pdfextension endlink\relax}
+\makeatother
+\input{build/libro_datos}
+\newcommand{\entradatema}[4]{\par\addvspace{15pt}\noindent\enlace{#4}{\makebox[2.1em][l]{\fontsize{22}{22}\selectfont\color{acc}#1}{\large\bfseries\color{fg}#2}}\enspace\puntos\enspace{\bfseries\color{acc}#3}\par\nobreak\vskip3pt}
+\newcommand{\entradasec}[4]{\noindent\hspace*{2.1em}{\small\enlace{#4}{\makebox[1.7em][l]{\color{acc}#1}\color{fg}#2}\enspace\puntos\enspace\textcolor{muted}{#3}}\par}
+\newcommand{\tocsec}[4]{\par\addvspace{7pt}\noindent{\bfseries\color{acc}\enlace{#4}{\makebox[1.5em][l]{#1}#2}\enspace\puntos\enspace#3}\par}
+\newcommand{\tocsub}[4]{\noindent\hspace*{1.5em}{\small\color{acc}\enlace{#4}{\makebox[2.3em][l]{#1}#2}\enspace\puntos\enspace\textcolor{muted}{#3}}\par}
+\newcommand{\cabtema}[2]{\par\addvspace{9pt}\noindent{\color{acc}\textsc{Tema #1}}\enspace{\footnotesize\color{muted}#2}\par\nobreak\vskip1pt}
+\newcommand{\entradaprob}[4]{\noindent\hangindent=2.15em\hangafter=1{\small\enlace{#4}{\makebox[1.6em][r]{\color{acc}#1}\hspace{0.55em}\color{fg}#2}\enspace\puntos\enspace\textcolor{muted}{#3}}\par}
+\newcommand{\titfront}[1]{{\Large\bfseries #1\par}\vskip4pt{\color{rulec}\hrule height0.4pt}\vskip10pt}
+\begin{document}\pagestyle{empty}\setlength{\parindent}{0pt}
+% ---------- Portada ----------
+\begin{tikzpicture}[remember picture,overlay,x=1cm,y=1cm,shift={(current page.south west)}]
+\node[anchor=south west,inner sep=0pt] at (0,0){\includegraphics[width=21cm,height=29.7cm]{img/portada-libro-\variante}};
+% órbitas de los centros (tiempo en unidades de sqrt(a^3/GM))
+\begin{scope}\clip (0,3.55) rectangle (21,29.7);
+\draw[fg,opacity=0.70,line width=0.45pt,dash pattern=on 2.4pt off 2pt] plot[smooth] file{build/gal_a.dat};
+\draw[fg,opacity=0.70,line width=0.45pt,dash pattern=on 2.4pt off 2pt] plot[smooth] file{build/gal_b.dat};
+\end{scope}
+\input{build/libro_marcas}
+% tipografía
+\node[anchor=north west,inner sep=0pt] at (2.0,27.75){\includegraphics[height=1.15cm]{img/usal-\variante}};
+\node[anchor=north east,inner sep=0pt,align=right,font=\footnotesize,text=muted] at (19.0,27.62){\espsc{Facultad de Ciencias}\\[1pt]\espsc{Grado en Física}};
+\node[anchor=base west,inner sep=0pt,text=fg] at (1.88,23.7){\fontsize{60}{60}\selectfont\bfseries Mecánica I};
+\draw[acc,line width=0.8pt] (2.0,23.0)--(4.6,23.0);
+\node[anchor=base west,inner sep=0pt,text=fg] at (2.0,22.2){\fontsize{15}{18}\selectfont\itshape Mecánica clásica: de Newton a Hamilton};
+\node[anchor=south east,inner sep=0pt,align=right,text=fg] at (19.0,4.35){\renewcommand{\arraystretch}{1.22}\small\begin{tabular}{@{}r@{\hspace{0.8em}}l@{}}
+\textcolor{acc}{1}&Cinemática de una partícula en el espacio\\\textcolor{acc}{2}&Sistemas de partículas\\\textcolor{acc}{3}&El problema de dos cuerpos. Colisiones\\\textcolor{acc}{4}&Mecánica orbital y campos de fuerzas centrales\\\textcolor{acc}{5}&Mecánica lagrangiana y principio variacional\\\textcolor{acc}{6}&Mecánica hamiltoniana\end{tabular}};
+\draw[muted,line width=0.4pt] (2.0,3.45)--(19.0,3.45);
+\node[anchor=north west,inner sep=0pt,text=fg] at (2.0,3.0){\fontsize{15}{18}\selectfont Daniel Martín Guerrero};
+\node[anchor=north west,inner sep=0pt,text=muted,font=\footnotesize] at (2.0,2.22){Teoría, simulaciones y seminarios resueltos};
+\node[anchor=north east,inner sep=0pt,align=right,text=muted,font=\footnotesize] at (19.0,2.93){Universidad de Salamanca\\[1.5pt]Asignatura 100810\enspace·\enspace Curso 2026/2027};
+\end{tikzpicture}\clearpage
+% ---------- Sobre este documento ----------
+\titfront{Sobre este documento}
+Este volumen reúne los seis temas de Mecánica I. Cada tema intercala la teoría con los problemas de su seminario: \totalproblemas\ problemas resueltos paso a paso, sin omitir desarrollos. El orden de los problemas es el de la teoría, no el de la hoja; el número es siempre el de la hoja.
+
+\vskip8pt
+La numeración de definiciones, teoremas, ecuaciones y figuras empieza de nuevo en cada tema. Cuando un tema cita a otro, lo dice de forma expresa. En la versión digital, los índices y las referencias son enlaces.
+
+\vskip20pt
+\titfront{Las simulaciones de las portadas}
+Todas se han calculado para estos apuntes integrando las ecuaciones del movimiento. El color codifica una magnitud de cada modelo.
+\vskip4pt
+\begingroup\small\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}l@{\hspace{1.4em}}p{0.855\linewidth}@{}}\arrayrulecolor{rulec}\midrule
+\textcolor{acc}{Cubierta}&\textbf{Encuentro de dos galaxias.} $7{,}2$ millones de estrellas de prueba en dos discos exponenciales. Los halos (Hernquist, masas $1$ y $0{,}72$) siguen el problema de dos cuerpos con fricción dinámica; la marea arranca el puente y las colas. A trazos, las órbitas de los dos centros. Color: radio inicial en el disco.\\
+\textcolor{acc}{Tema 1}&\textbf{Hélice de radio variable} con sus normales principales y triedros de Frenet, $\frac{\mathrm d\hat{\bm\tau}}{\mathrm ds}=\kappa\,\hat{\bm n}$.\\
+\textcolor{acc}{Tema 2}&\textbf{Sólido de doce partículas} que gira cerca de su eje inestable (ecuaciones de Euler). Las partículas se agitan; el centro de masas describe una parábola.\\
+\textcolor{acc}{Tema 3}&\textbf{Haz de 81 partículas} dispersado por un centro repulsivo $U=k/r$. Las líneas transversales unen posiciones simultáneas.\\
+\textcolor{acc}{Tema 4}&\textbf{Órbita en $U=k\ln r$} sobre el embudo del potencial: el periápside precesa y la roseta no se cierra.\\
+\textcolor{acc}{Tema 5}&\textbf{1100 péndulos dobles} con condiciones iniciales casi idénticas: el haz se abre hasta cubrirlo todo.\\
+\textcolor{acc}{Tema 6}&\textbf{Rotor pateado} con $K=0{,}9716$: toros que sobreviven, cadenas de islas y mar caótico en el espacio de fases.\\
+\midrule
+\end{tabular}\endgroup
+\clearpage
+% ---------- Índices ----------
+\titfront{Índice general}\indicegeneral\clearpage
+\titfront{Índice de problemas}
+El número es el de la hoja de seminario; dentro de cada tema, el orden es el del texto.\vskip2pt
+{\setlength{\columnsep}{0.9cm}\begin{multicols}{2}\raggedcolumns\indiceproblemas\end{multicols}}\clearpage
+% ---------- Notación ----------
+\titfront{Notación y convenios}
+{\small\renewcommand{\arraystretch}{1.42}
+\begin{tabular}{@{}p{0.27\linewidth}@{\hspace{1em}}p{0.68\linewidth}@{}}
+\multicolumn{2}{@{}l}{\color{acc}\textsc{Generales}}\\
+$\bm r,\ \bm v=\dot{\bm r},\ \bm a=\ddot{\bm r}$&posición, velocidad y aceleración; el punto es $\mathrm d/\mathrm dt$\\
+$\hat{\bm\imath},\hat{\bm\jmath},\hat{\bm k}$;\enspace $\hr,\hth,\hf$&bases cartesiana y móvil (acento circunflejo: vector unitario)\\
+$\overset{\mathrm{def}}{=}$;\enspace$\mathrm{const}$&igualdad por definición; cantidad constante\\
+$T,\ U,\ V,\ E$&energía cinética, potencial ($U$ o $V$) y total\\[3pt]
+\multicolumn{2}{@{}l}{\color{acc}\textsc{Sistemas y dos cuerpos (temas 2 y 3)}}\\
+$M,\ \bm R,\ \bm P$&masa total, centro de masas (CM) y momento lineal total\\
+$\mu=\dfrac{m_1m_2}{m_1+m_2}$&masa reducida\\
+$e$&coeficiente de restitución (en el tema 4, $e$ es la excentricidad)\\[3pt]
+\multicolumn{2}{@{}l}{\color{acc}\textsc{Fuerzas centrales (tema 4)}}\\
+$F(r)$&componente radial con signo: $F<0$ atrae\\
+$\Uef(r)=U+\dfrac{L^2}{2mr^2}$&potencial efectivo; $L$ es el módulo del momento angular\\
+$k$&constante de la fuerza, $k>0$: $U=-k/r$ atrae y $U=+k/r$ repele\\
+$\ell,\ a,\ b$&semilado recto y semiejes; en dispersión, $b$ es el parámetro de impacto\\
+$\varphi,\ \theta$&ángulo polar de la órbita; ángulo de dispersión\\[3pt]
+\multicolumn{2}{@{}l}{\color{acc}\textsc{Mecánica analítica (temas 5 y 6)}}\\
+$L=T-V$&lagrangiano; el momento angular pasa a ser $\bm\ell$ o $p_\varphi$\\
+$q_j,\ p_j=\partial L/\partial\dot q_j,\ Q_j$&coordenada, momento conjugado y fuerza generalizada\\
+$h(\bm q,\dot{\bm q},t),\ H(\bm q,\bm p,t)$&función energía y hamiltoniano: mismo valor, distintas variables\\
+$\pb uv$&corchete de Poisson, $\sum_i\bigl(\frac{\partial u}{\partial q_i}\frac{\partial v}{\partial p_i}-\frac{\partial u}{\partial p_i}\frac{\partial v}{\partial q_i}\bigr)$, con el signo de las transparencias\\
+$\vA$&vector de Laplace--Runge--Lenz (tema 4) o potencial vector (tema 5)
+\end{tabular}}
+\clearpage
+% ---------- Aperturas de los temas 1-3 ----------
+\cuerpoportadilla{1}{Cinemática de una partícula\\ en el espacio}{La Mecánica Newtoniana \;·\; Coordenadas curvilíneas, triedro intrínseco\\ y análisis vectorial}{portada1}{$\displaystyle\bm a=\dot v\,\hat{\bm\tau}+\kappa v^2\,\hat{\bm n},\qquad\oint_{\partial S}\bm A\cdot\mathrm d\bm r=\int_S(\nabla\times\bm A)\cdot\mathrm d\bm S$}{16.4cm}
+\titfront{Índice}\indiceA\clearpage
+\cuerpoportadilla{2}{Sistemas de partículas}{Centro de masas \;·\; Teoremas de König \;·\; Conservación del momento\\ y de la energía \;·\; Masa variable \;·\; Virial \;·\; Pappus--Guldin}{portada2}{$\displaystyle M\ddot{\bm R}=\bm F^{(\mathrm{ext})},\qquad\bm L_O=\bm R\times M\bm V+\sum_{\alpha=1}^N\bm r'_\alpha\times m_\alpha\bm v'_\alpha,\qquad T=\tfrac12MV^2+T'$}{16.4cm}
+\titfront{Índice}\indiceB\clearpage
+\cuerpoportadilla{3}{El problema de dos cuerpos.\\ Colisiones}{Masa reducida \;·\; Percusión y coeficiente de restitución\\ Sistemas \textup{\textsc{lab}} y \textup{\textsc{cm}} \;·\; Diagrama de Landau \;·\; Choques oblicuos y rebotes}{portada3}{$\displaystyle\mu=\frac{m_1m_2}{m_1+m_2},\qquad v_1'-v_2'=-e\,(v_1-v_2),\qquad\tan\alpha=\frac{\sin\theta}{m_1/m_2+\cos\theta}$}{16.4cm}
+\titfront{Índice}\indiceC\clearpage
+% ---------- Página en blanco ----------
+\null\clearpage
+% ---------- Folios ----------
+\nopagecolor\pagestyle{fancy}\renewcommand{\headrule}{{\color{rulec}\hrule height\headrulewidth width0pt}}\fancyhf{}\fancyhead[LE,RO]{\small\color{muted}\thepage}
+\makeatletter\@for\N:=\listafolios\do{\setcounter{page}{\N}\null\ifdefined\modoclaro\ifnum\N=\pagcorr\relax\correccion\fi\fi\clearpage}\makeatother
+\end{document}

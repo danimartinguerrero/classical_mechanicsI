@@ -1,0 +1,908 @@
+\documentclass[11pt,twoside]{article}
+\usepackage{mecanica}
+\tema{5}{Mecánica lagrangiana y principio variacional}{Mecánica lagrangiana}
+\begin{document}
+\portada{5}{Mecánica lagrangiana\\ y principio variacional}{Cálculo de variaciones \;·\; Principio de Hamilton \;·\; Ecuaciones de Lagrange\\ Fuerzas generalizadas \;·\; Simetrías y conservación \;·\; Multiplicadores}{portada5}{$\displaystyle \delta\int_{t_0}^{t_1}L(\bm q,\dot{\bm q},t)\dd t=0\quad\iff\quad\dv{}{t}\pd{L}{\dot q_j}-\pd{L}{q_j}=0,\qquad L=T-V$}{16.4cm}
+\indicetema
+
+\section{Ligaduras y coordenadas generalizadas}
+En la mecánica de Newton hay que conocer \emph{todas} las fuerzas, también las que mantienen a un cuerpo sobre un raíl o a una cuerda tensa. Lagrange las elimina de raíz: se eligen coordenadas que ya cumplen las ligaduras y se trabaja con un solo escalar, $L=T-V$. En este tema $L$ es siempre el lagrangiano; el momento angular aparece como $p_\varphi$ o $\bm\ell$.
+
+\subsection{Ligaduras}
+\begin{definicion}[Ligadura][def:lig]
+Restricción impuesta a las posiciones o velocidades de un sistema de $N$ partículas. Es
+\begin{enumerate}[label=(\roman*)]
+\item \emph{holónoma} si se escribe $f(\vr_1,\dots,\vr_N,t)=0$; en otro caso, \emph{no holónoma} (desigualdades, o relaciones entre velocidades que no se pueden integrar);
+\item \emph{esclerónoma} si no depende explícitamente de $t$, y \emph{reónoma} si depende.
+\end{enumerate}
+\end{definicion}
+
+\begin{table}[!htb]\centering\tablaest
+\caption{Ligaduras de los sistemas de este tema.}
+\begin{tabular}{lll}
+\toprule\fila{Sistema}&\fila{Ligadura}&\fila{Tipo}\\\lin
+Péndulo de longitud $l$&$x^2+y^2-l^2=0$&holónoma, esclerónoma\\
+Cuenta en una varilla que gira&$\varphi-\omega t=0$&holónoma, reónoma\\
+Sólido rígido&$\norm{\vr_i-\vr_j}-c_{ij}=0$&holónoma, esclerónoma\\
+Partícula dentro de una esfera&$r-R\le0$&no holónoma (unilateral)\\
+Disco que rueda en una recta&$\dot x-R\dot\theta=0\Rightarrow x-R\theta=\cte$&holónoma (integrable)\\
+Patín o cuchilla en un plano&$\dot x\sin\theta-\dot y\cos\theta=0$&no holónoma\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{definicion}[Coordenadas generalizadas][def:coord]
+Con $k$ ligaduras holónomas independientes, el sistema tiene $s=3N-k$ \emph{grados de libertad}. Son \emph{coordenadas generalizadas} $s$ variables independientes $\bm q=(q_1,\dots,q_s)$ que fijan la configuración:
+\begin{equation}\vr_i=\vr_i(q_1,\dots,q_s,t),\qquad\dot{\vr}_i=\sum_{j=1}^s\pd{\vr_i}{q_j}\,\dot q_j+\pd{\vr_i}{t}.\label{eq:vel}\end{equation}
+\end{definicion}
+
+\begin{ejemplo}[Energía cinética sobre una esfera]
+Con $\vr=R(\sin\theta\cos\varphi,\sin\theta\sin\varphi,\cos\theta)$ la ligadura se cumple sola y
+\[T=\tfrac12mR^2\,(\dot\theta^2+\sin^2\theta\,\dot\varphi^2).\]
+Con $(x,y)$ como coordenadas, $z=\sqrt{R^2-x^2-y^2}$ y $\dot z=-\dfrac{x\dot x+y\dot y}{z}$, luego
+\[T=\tfrac12m\Bigl[\dot x^2+\dot y^2+\frac{(x\dot x+y\dot y)^2}{R^2-x^2-y^2}\Bigr].\]
+En las transparencias el último denominador aparece al cuadrado: es una errata, como muestran las dimensiones. Las dos expresiones son la misma $T$; una buena elección de coordenadas ahorra casi todo el trabajo.
+\end{ejemplo}
+
+\section{Cálculo de variaciones}
+\subsection{Funcionales y ecuación de Euler--Lagrange}
+\begin{definicion}[Funcional, variación y extremal][def:var]
+Sobre las curvas $q(t)$ de clase $C^2$ con extremos fijos, $q(t_0)=q_0$ y $q(t_1)=q_1$, un \emph{funcional} asigna a cada curva un número:
+\begin{equation}S[q]=\int_{t_0}^{t_1}F(q,\dot q,t)\dd t.\end{equation}
+Una \emph{variación} es $q_\varepsilon=q+\varepsilon\eta$ con $\eta(t_0)=\eta(t_1)=0$. La curva $q$ es una \emph{extremal} si para toda $\eta$ admisible
+\begin{equation}\delta S\defeq\dv{}{\varepsilon}S[q+\varepsilon\eta]\Big|_{\varepsilon=0}=0.\end{equation}
+\end{definicion}
+
+\begin{figure}[!htb]\centering
+\begin{tikzpicture}
+\begin{axis}[limpio,name=a,width=8.2cm,height=5.6cm,xmin=-0.08,xmax=1.14,ymin=-0.05,ymax=1.32,xtick=\empty,ytick=\empty,xlabel={$t$},ylabel={$q$},x label style={at={(axis description cs:1,0.04)},anchor=west},y label style={at={(axis description cs:0.066,1)},rotate=-90,anchor=south},title={},clip=false]
+\pgfplotsinvokeforeach{-0.3,-0.2,-0.1,0.1,0.2,0.3}{\addplot[sky,opacity=0.55,line width=0.6pt,domain=0.06:1,samples=70]{0.25+0.62*((x-0.06)/0.94)+0.22*sin(180*(x-0.06)/0.94)+#1*sin(180*(x-0.06)/0.94)*(1+0.9*cos(200*x))};}
+\addplot[gold,line width=1.4pt,domain=0.06:1,samples=70]{0.25+0.62*((x-0.06)/0.94)+0.22*sin(180*(x-0.06)/0.94)};
+\addplot[only marks,mark=*,mark size=1.8pt,fg] coordinates{(0.06,0.25)(1,0.87)};
+\draw[aux] (axis cs:0.06,0.25)--(axis cs:0.06,-0.05) (axis cs:1,0.87)--(axis cs:1,-0.05);
+\node[et,below] at (axis cs:0.06,-0.05){$t_0$}; \node[et,below] at (axis cs:1,-0.05){$t_1$};
+\node[et,anchor=south east] at (axis cs:0.05,0.25){$q_0$}; \node[et,anchor=west] at (axis cs:1.02,0.87){$q_1$};
+\node[et,text=gold,anchor=west] at (axis cs:0.70,0.30){$q(t)$}; \draw[gold,line width=0.35pt] (axis cs:0.70,0.33)--(axis cs:0.60,0.80);
+\node[et,text=sky,anchor=south] at (axis cs:0.28,1.10){$q+\varepsilon\eta$};
+\end{axis}
+\begin{axis}[limpio,at={(a.right of south east)},anchor=left of south west,xshift=0.5cm,width=6.6cm,height=5.6cm,xmin=-1.15,xmax=1.25,ymin=0,ymax=1.35,axis y line=middle,axis x line=bottom,xtick=\empty,ytick=\empty,xlabel={$\varepsilon$},x label style={at={(axis description cs:1,0.04)},anchor=west},clip=false]
+\node[et,anchor=west] at (axis cs:0.06,1.32){$S[q+\varepsilon\eta]$};
+\addplot[sky,line width=1pt,domain=-1:1,samples=60]{0.45+0.55*x^2+0.13*x^3};
+\addplot[gold,line width=0.8pt,domain=-0.55:0.55,samples=2]{0.45};
+\addplot[only marks,mark=*,mark size=1.9pt,gold] coordinates{(0,0.45)};
+\node[et,text=gold,anchor=north west] at (axis cs:0.08,0.42){$\delta S=0$};
+\end{axis}
+\end{tikzpicture}
+\caption{Izquierda: la extremal (dorado) y curvas variadas con los mismos extremos. Derecha: sobre cualquier familia de curvas variadas, $S$ tiene derivada nula en la extremal.}\label{fig:var}
+\end{figure}
+
+\begin{lema}[Fundamental del cálculo de variaciones][lem:fund]
+Si $g$ es continua en $[t_0,t_1]$ y $\displaystyle\int_{t_0}^{t_1}g\,\eta\dd t=0$ para toda $\eta\in C^2$ con $\eta(t_0)=\eta(t_1)=0$, entonces $g\equiv0$.
+\end{lema}
+\begin{demostracion}
+Si $g(t_*)>0$ en un punto interior, por continuidad $g>0$ en un intervalo $(\alpha,\beta)\ni t_*$. Tomamos $\eta=(t-\alpha)^3(\beta-t)^3$ en $(\alpha,\beta)$ y $\eta=0$ fuera, que es $C^2$. Entonces $\int g\,\eta\dd t>0$, contra la hipótesis. Si $g(t_*)<0$, se cambia $g$ por $-g$.
+\end{demostracion}
+
+\begin{teorema}[Euler--Lagrange][teo:EL]
+Si $F\in C^2$, la curva $q$ es extremal de $S$ si y sólo si
+\begin{equation}\res{\dv{}{t}\pd{F}{\dot q}-\pd{F}{q}=0}\label{eq:EL}\end{equation}
+Con varias funciones independientes $q_1,\dots,q_s$ hay una ecuación \eqref{eq:EL} para cada una.
+\end{teorema}
+\begin{demostracion}
+\begin{enumerate}
+\item \paso{Derivamos bajo la integral}, con $\pd{q_\varepsilon}\varepsilon=\eta$ y $\pd{\dot q_\varepsilon}\varepsilon=\dot\eta$:
+\[\delta S=\int_{t_0}^{t_1}\Bigl(\pd Fq\,\eta+\pd F{\dot q}\,\dot\eta\Bigr)\dd t.\]
+\item \paso{Integramos por partes} el segundo término:
+\[\int_{t_0}^{t_1}\pd F{\dot q}\,\dot\eta\dd t=\underbrace{\Bigl[\pd F{\dot q}\,\eta\Bigr]_{t_0}^{t_1}}_{=0,\ \eta(t_0)=\eta(t_1)=0}-\int_{t_0}^{t_1}\dv{}t\pd F{\dot q}\,\eta\dd t.\]
+\item \paso{Reunimos} y aplicamos el lema \ref{lem:fund}:
+\[\delta S=\int_{t_0}^{t_1}\Bigl(\pd Fq-\dv{}t\pd F{\dot q}\Bigr)\eta\dd t=0\quad\forall\eta\quad\iff\quad\pd Fq-\dv{}t\pd F{\dot q}=0.\]
+\item \paso{Varias funciones}: tomando $\eta_j\neq0$ sólo para un índice $j$ cada vez, el mismo argumento da la ecuación de cada $q_j$. Hace falta que las $q_j$ sean \emph{independientes}.\qedfin
+\end{enumerate}
+\end{demostracion}
+
+\begin{corolario}[Integrales primeras][cor:prim]
+Sobre las extremales,
+\begin{equation}\pd Fq=0\ \Rightarrow\ \pd F{\dot q}=\cte,\qquad\qquad\pd Ft=0\ \Rightarrow\ \res{\dot q\,\pd F{\dot q}-F=\cte}\quad\text{(Beltrami)}.\label{eq:beltrami}\end{equation}
+\end{corolario}
+\begin{demostracion}
+La primera es inmediata en \eqref{eq:EL}. Para la segunda, con $\dot F=\pd Fq\dot q+\pd F{\dot q}\ddot q+\pd Ft$:
+\[\dv{}t\Bigl(\dot q\,\pd F{\dot q}-F\Bigr)=\ddot q\,\pd F{\dot q}+\dot q\,\dv{}t\pd F{\dot q}-\pd Fq\dot q-\pd F{\dot q}\ddot q-\pd Ft=\dot q\underbrace{\Bigl(\dv{}t\pd F{\dot q}-\pd Fq\Bigr)}_{0}-\pd Ft.\tag*{\qedg}\]\qedno
+\end{demostracion}
+
+\subsection{Problemas geométricos y ópticos}
+\begin{ejemplo}[Distancia mínima en el plano]
+Entre $(x_1,y_1)$ y $(x_2,y_2)$, $\ \ell[y]=\displaystyle\int_{x_1}^{x_2}\sqrt{1+y'^2}\dd x$. Como $\pd Fy=0$,
+\[\pd F{y'}=\frac{y'}{\sqrt{1+y'^2}}=C\ \Rightarrow\ y'^2=\frac{C^2}{1-C^2}=\cte\ \Rightarrow\ \res{y=ax+b}\]
+\paso{Es el mínimo absoluto}: si $\bm u$ es el vector unitario de $\vr_1$ a $\vr_2$, para cualquier curva $\vr(\tau)$ entre ambos puntos,
+\[\ell=\int\norm{\dot{\vr}}\dd\tau\ge\int\dot{\vr}\cdot\bm u\dd\tau=(\vr_2-\vr_1)\cdot\bm u=\norm{\vr_2-\vr_1},\]
+con igualdad sólo si $\dot{\vr}\parallel\bm u$ siempre.
+\end{ejemplo}
+
+\begin{problema}{9}[Principio de Fermat y ley de Snell][prob:9]
+Dos medios homogéneos, de índices $n_1$ y $n_2$, están separados por la superficie plana $y=0$. Un rayo parte de $A=(-a,h_1)$, atraviesa la superficie en $P=(x,0)$ y llega a $B=(b,-h_2)$, haciendo estacionario el tiempo $t=\frac1c\int_A^Bn\dd s$. Deducir la ley de Snell.
+\end{problema}
+\begin{resolucion}
+\begin{enumerate}
+\item \paso{Dentro de cada medio} $n$ es constante y minimizar $\int n\dd s$ es minimizar la distancia: el rayo es recto. Sólo queda una incógnita, $x$.
+\item \paso{Tiempo en función de $x$}:
+\[c\,t(x)=n_1\sqrt{h_1^2+(x+a)^2}+n_2\sqrt{h_2^2+(b-x)^2}.\]
+\item \paso{Condición de extremo}:
+\[c\,\dv tx=n_1\,\frac{x+a}{\sqrt{h_1^2+(x+a)^2}}-n_2\,\frac{b-x}{\sqrt{h_2^2+(b-x)^2}}=0.\]
+Los cocientes son los senos de los ángulos con la normal (figura~\ref{fig:snell}):
+\[\res{n_1\sin\theta_1=n_2\sin\theta_2}\]
+\item \paso{Es un mínimo}: $\displaystyle c\,\dv{^2t}{x^2}=\frac{n_1h_1^2}{[h_1^2+(x+a)^2]^{3/2}}+\frac{n_2h_2^2}{[h_2^2+(b-x)^2]^{3/2}}>0.$\qedfin
+\end{enumerate}
+\end{resolucion}
+
+\begin{figure}[!htb]\centering
+\begin{tikzpicture}
+\begin{scope}[scale=1.02]
+% n1=1, n2=1.5; a=2.2,h1=2.0,b=2.0,h2=1.9 -> x numérico
+\def\xp{0.7440}
+\fill[acc,opacity=0.10] (-2.9,0) rectangle (2.8,-2.35);
+\draw[muted,line width=0.6pt] (-2.9,0)--(2.8,0);
+\coordinate (A) at (-2.2,2.0); \coordinate (B) at (2.0,-1.9); \coordinate (P) at (\xp,0);
+\foreach \q in {-1.1,-0.5,0.1,1.25,1.75}{\draw[sky,opacity=0.35,line width=0.5pt] (A)--(\q,0)--(B);}
+\draw[aux] (\xp,2.2)--(\xp,-2.2);
+\draw[gold,line width=1.2pt] (A)--(P)--(B);
+\foreach \p in {A,B,P}{\node[punto] at (\p){};}
+\node[et,left] at (A){$A$}; \node[et,right] at (B){$B$}; \node[et,below left=0pt] at (P){$P$};
+\pgfmathsetmacro{\ta}{atan((\xp+2.2)/2.0)}\pgfmathsetmacro{\tb}{atan((2.0-\xp)/1.9)}
+\draw[fg,line width=0.5pt] ($(P)+(90:0.95)$) arc[start angle=90,end angle={90+\ta},radius=0.95]; \node[et] at ($(P)+({90+0.5*\ta}:1.25)$){$\theta_1$};
+\draw[fg,line width=0.5pt] ($(P)+(-90:0.95)$) arc[start angle=-90,end angle={-90+\tb},radius=0.95]; \node[et] at ($(P)+({-90+0.5*\tb}:1.25)$){$\theta_2$};
+\node[et,anchor=east] at (2.75,1.75){$n_1$}; \node[et,anchor=west] at (-2.8,-2.0){$n_2>n_1$};
+\end{scope}
+\begin{axis}[oscuro,xshift=4.9cm,yshift=-1.95cm,width=6.6cm,height=5.6cm,xmin=-2.2,xmax=2,ymin=6.8,ymax=9,xlabel={$x$},ylabel={$c\,t(x)$}]
+\addplot[acc,line width=1.1pt,domain=-2.2:2,samples=120]{sqrt(4+(x+2.2)^2)+1.5*sqrt(3.61+(2-x)^2)};
+\addplot[gold,densely dotted,line width=0.7pt] coordinates{(0.744,6.8)(0.744,6.9755)}; \addplot[only marks,mark=*,mark size=1.9pt,gold] coordinates{(0.744,6.9755)};
+\end{axis}
+\end{tikzpicture}
+\caption{Problema \pr{9} con $n_2=1{,}5\,n_1$. Izquierda: el rayo real (dorado) entre otros caminos posibles. Derecha: camino óptico en función del punto de paso; el mínimo cumple la ley de Snell.}\label{fig:snell}
+\end{figure}
+
+\begin{observacion}[Índice variable]
+Si $n=n(y)$, el funcional $\int n(y)\sqrt{1+y'^2}\dd x$ no depende de $x$ y \eqref{eq:beltrami} da
+\[\frac{n(y)}{\sqrt{1+y'^2}}=n(y)\sin\theta(y)=\cte:\]
+la ley de Snell capa a capa. Es la ecuación de los espejismos, y tiene la misma estructura que el problema siguiente.
+\end{observacion}
+
+\begin{ejemplo}[Braquistócrona][ej:braq]
+¿Por qué curva lisa tarda menos en llegar de $(0,0)$ a $(x_1,y_1)$ una partícula que parte del reposo? Con $y$ hacia abajo, $\tfrac12mv^2=mgy$ y
+\[t[y]=\int\frac{\dd s}{v}=\int_0^{x_1}\sqrt{\frac{1+y'^2}{2gy}}\dd x.\]
+\begin{enumerate}
+\item \paso{Beltrami} ($F$ no depende de $x$):
+\[F-y'\pd F{y'}=\frac{1}{\sqrt{2gy}}\Bigl(\sqrt{1+y'^2}-\frac{y'^2}{\sqrt{1+y'^2}}\Bigr)=\frac1{\sqrt{2gy\,(1+y'^2)}}=\cte\ \Rightarrow\ y\,(1+y'^2)=2R.\]
+\item \paso{Paramétricas}: con $y=R(1-\cos\vartheta)$,
+\[y'^2=\frac{2R-y}{y}=\frac{1+\cos\vartheta}{1-\cos\vartheta}=\cot^2\frac\vartheta2,\]
+\[\dd x=\frac{\dd y}{y'}=\tan\frac\vartheta2\;R\sin\vartheta\dd\vartheta=2R\sin^2\frac\vartheta2\dd\vartheta=R(1-\cos\vartheta)\dd\vartheta.\]
+\item \paso{Es una cicloide}: $\quad\res{x=R(\vartheta-\sin\vartheta),\qquad y=R(1-\cos\vartheta)}$
+\item \paso{Tiempo}: $\dd s=2R\sin\frac\vartheta2\dd\vartheta$ y $v=\sqrt{2gR(1-\cos\vartheta)}=2\sqrt{gR}\,\sin\frac\vartheta2$, así que $t=\vartheta_1\sqrt{R/g}.$\qedfin
+\end{enumerate}
+\end{ejemplo}
+
+\begin{figure}[!htb]\centering
+\begin{tikzpicture}
+\begin{axis}[oscuro,scale only axis,width=9.4cm,height=6.0cm,xmin=-0.05,xmax=2.6,ymin=-1.72,ymax=0.06,xlabel={$x$},ylabel={$-y$},legend style={at={(1.03,1)},anchor=north west},grid=none]
+\addplot[c0] table[x=x,y=y]{datos/braq_rec.dat}; \addlegendentry{recta, $t=3{,}427$}
+\addplot[c1] table[x=x,y=y]{datos/braq_cir.dat}; \addlegendentry{circunferencia, $2{,}874$}
+\addplot[c4] table[x=x,y=y]{datos/braq_pol.dat}; \addlegendentry{cuártica, $2{,}826$}
+\addplot[gold,line width=1.4pt] table[x=x,y=y]{datos/braq_cic.dat}; \addlegendentry{cicloide, $2{,}794$}
+\pgfplotsinvokeforeach{0,1,2}{\addplot[muted,dashed,line width=0.4pt,smooth] table[x=x,y=y]{datos/braq_t#1.dat}; \addplot[only marks,mark=*,mark size=1.6pt,fg] table[x=x,y=y]{datos/braq_t#1.dat};}
+\addplot[only marks,mark=square*,mark size=1.8pt,fg] coordinates{(0,0)(2.4708,-1.35)};
+\end{axis}
+\end{tikzpicture}
+\caption{Carrera entre cuatro toboganes lisos ($g=1$; tiempos en unidades de $\sqrt{\text{longitud}/g}$). Los puntos \blanc{os} son las posiciones simultáneas en tres instantes. La cicloide cae primero para ganar velocidad, incluso por debajo del punto final.}\label{fig:braq}
+\end{figure}
+
+\begin{ejemplo}[Geodésicas de la esfera]
+Con $\varphi=\varphi(\theta)$,
+\[\ell=R\int\sqrt{1+\sin^2\theta\,\varphi'^2}\dd\theta,\]
+y $\varphi$ no aparece en $F$:
+\begin{enumerate}
+\item \paso{Integral primera}: $\dfrac{\sin^2\theta\,\varphi'}{\sqrt{1+\sin^2\theta\,\varphi'^2}}=C\ \Rightarrow\ \varphi'=\dfrac{C}{\sin^2\theta\,\sqrt{1-C^2/\sin^2\theta}}.$
+\item \paso{Cambio} $u=\cot\theta$, $\dd u=-\dd\theta/\sin^2\theta$, $1/\sin^2\theta=1+u^2$. Con $\beta^2=(1-C^2)/C^2$:
+\[\varphi-\varphi_0=-\int\frac{C\dd u}{\sqrt{1-C^2-C^2u^2}}=-\int\frac{\dd u}{\sqrt{\beta^2-u^2}}=\arccos\frac u\beta\ \Rightarrow\ \cot\theta=\beta\cos(\varphi-\varphi_0).\]
+\item \paso{Multiplicando por} $R\sin\theta$: $\ R\cos\theta=\beta R\sin\theta\,(\cos\varphi\cos\varphi_0+\sin\varphi\sin\varphi_0)$, es decir,
+\[\res{z=\beta\,(x\cos\varphi_0+y\sin\varphi_0)}\]
+\end{enumerate}
+Es un plano que pasa por el centro: las geodésicas son arcos de \emph{círculo máximo} (figura~\ref{fig:geo}).
+\end{ejemplo}
+
+\begin{figure}[!htb]\centering
+\begin{tikzpicture}
+\begin{axis}[name=a,scale only axis,width=5.7cm,height=5.7cm,hide axis,xmin=-1.03,xmax=1.03,ymin=-1.03,ymax=1.03,clip=false]
+\addplot[muted,opacity=0.45,line width=0.3pt,unbounded coords=jump,empty line=jump] table[x=x,y=y]{datos/esf_red.dat};
+\draw[muted,line width=0.6pt] (axis cs:0,0) circle[radius=1];
+\addplot[teal,dashed,line width=1pt] table[x=x,y=y]{datos/esf_lox.dat}; \addplot[gold,line width=1.4pt] table[x=x,y=y]{datos/esf_geo.dat};
+\addplot[only marks,mark=*,mark size=1.8pt,fg] table[x=x,y=y,each nth point=159]{datos/esf_geo.dat};
+\end{axis}
+\node[anchor=west,align=left,text width=6.4cm,font=\small] at ($(a.east)+(0.6,0)$){\textcolor{gold}{\rule[0.6ex]{0.6cm}{1.3pt}}\enspace círculo máximo: $10\,787$~km\\[4pt]\textcolor{teal}{\rule[0.6ex]{0.24cm}{1pt}\,\rule[0.6ex]{0.24cm}{1pt}}\enspace rumbo constante: $12\,683$~km\\[8pt]\textcolor{muted}{Salamanca (izquierda) y Tokio (derecha), con $R=6371$~km. El camino más corto pasa cerca del Ártico, aunque Tokio está más al sur.}};
+\end{tikzpicture}
+\caption{Geodésica de la esfera frente a la curva de rumbo constante entre los mismos puntos.}\label{fig:geo}
+\end{figure}
+
+\subsection{Condiciones auxiliares y multiplicadores de Lagrange}
+En el cálculo ordinario, los extremos de $f(\bm x)$ sobre la superficie $g(\bm x)=0$ cumplen
+\begin{equation}\nabla f=\lambda\nabla g,\qquad g=0:\label{eq:mult}\end{equation}
+si $\nabla f$ tuviera componente tangente a la superficie, moviéndose en esa dirección $f$ seguiría cambiando. Con varias condiciones, $\nabla f=\sum_l\lambda_l\nabla g_l$.
+
+\begin{ejemplo}[Puntos de una elipse más próximos y más lejanos al origen]
+Extremos de $f=x^2+y^2$ con $g=17x^2+12xy+8y^2-100=0$. La ecuación \eqref{eq:mult} es un problema de autovalores:
+\[\begin{pmatrix}x\\y\end{pmatrix}=\lambda\begin{pmatrix}17&6\\6&8\end{pmatrix}\begin{pmatrix}x\\y\end{pmatrix},\qquad\begin{vmatrix}17-\mu&6\\6&8-\mu\end{vmatrix}=\mu^2-25\mu+100=0\ \Rightarrow\ \mu=\frac1\lambda=5,\,20.\]
+Multiplicando \eqref{eq:mult} por $(x,y)$, $f=100\lambda=100/\mu$. Queda $f=20$ en $\pm(2,-4)$ (máximo) y $f=5$ en $\pm(2,1)$ (mínimo): donde los círculos de nivel son tangentes a la elipse (figura~\ref{fig:elipse}).
+\end{ejemplo}
+
+\begin{figure}[!htb]\centering
+\begin{tikzpicture}[scale=0.62]
+\draw[eje] (-5.1,0)--(5.3,0) node[etm,right]{$x$}; \draw[eje] (0,-5.0)--(0,5.1) node[etm,above]{$y$};
+\foreach \r in {1.2,1.72,2.236,2.8,3.4,4.0,4.4721}{\draw[muted,opacity=0.5,line width=0.4pt] (0,0) circle (\r);}
+\draw[c0,line width=0.9pt] (0,0) circle (2.23607); \draw[c5,line width=0.9pt] (0,0) circle (4.47214);
+\draw[gold,line width=1.3pt,rotate={atan2(-4,2)}] (0,0) ellipse (4.47214 and 2.23607);
+\foreach \s in {1,-1}{
+ \fill[fg] (\s*2,-\s*4) circle (2.6pt); \fill[fg] (\s*2,\s*1) circle (2.6pt);}
+\draw[->,c5,line width=0.9pt] (2,-4)--++(0.75,-1.5); \draw[->,c0,line width=0.9pt] (2,1)--++(1.6,0.8);
+\node[et,text=c5,anchor=west] at (2.85,-5.35){$\nabla f\parallel\nabla g$}; \node[et,text=c0,anchor=west] at (4.6,2.35){$\nabla f\parallel\nabla g$}; \draw[c0,line width=0.35pt] (4.6,2.3)--(3.7,1.87);
+\node[et,anchor=west] at (4.9,-2.4){\textcolor{gold}{$g=0$}}; \draw[gold,line width=0.35pt] (4.85,-2.4)--(3.05,-3.1);
+\end{tikzpicture}
+\caption{Multiplicadores de Lagrange: en los extremos de $f=x^2+y^2$ sobre la elipse, el círculo de nivel y la elipse son tangentes y los gradientes, paralelos. Círculo azul, $f=5$; círculo rojo, $f=20$.}\label{fig:elipse}
+\end{figure}
+
+\begin{teorema}[Problema isoperimétrico][teo:iso]
+Las extremales de $S[y]=\int F\dd x$ entre las curvas con $J[y]=\int G\dd x=\ell$ fijo (que no sean extremales de $J$) son las extremales \emph{libres} de
+\begin{equation}\res{\int(F+\lambda G)\dd x}\end{equation}
+con $\lambda$ constante, determinada por la condición $J=\ell$.
+\end{teorema}
+\begin{demostracion}
+\begin{enumerate}
+\item Con una sola $\eta$ no se puede mantener $J$ fijo; usamos dos, $y+\varepsilon_1\eta_1+\varepsilon_2\eta_2$. $S(\varepsilon_1,\varepsilon_2)$ debe ser extremo en el origen con la condición ordinaria $J(\varepsilon_1,\varepsilon_2)=\ell$.
+\item \paso{Por \eqref{eq:mult}} existe $\lambda$ con $\pd{}{\varepsilon_i}(S+\lambda J)\big|_{0}=0$, $i=1,2$. Con $K\defeq F+\lambda G$ e integrando por partes,
+\[\int\Bigl(\pd Ky-\dv{}x\pd K{y'}\Bigr)\eta_i\dd x=0,\qquad i=1,2.\]
+\item La ecuación $i=2$ fija $\lambda$ (se elige $\eta_2$ con $\delta J\ne0$). Como $\eta_1$ es arbitraria, el lema \ref{lem:fund} da la ecuación de Euler--Lagrange de $K$.\qedfin
+\end{enumerate}
+\end{demostracion}
+
+\begin{problema}{1}[Catenaria][prob:1]
+Un cable homogéneo, flexible e inextensible, de longitud $\ell$ y densidad lineal $\rho$, se suspende por sus extremos en $A=(-\frac d2,0)$ y $B=(\frac d2,0)$, con $\ell>d$. Determinar la curva $y(x)$ que adopta en equilibrio bajo la gravedad.
+\end{problema}
+\begin{resolucion}
+\begin{enumerate}
+\item \paso{Planteamiento}: el equilibrio hace estacionaria la energía potencial, con la longitud fija:
+\[V[y]=\rho g\int_{-d/2}^{d/2}y\sqrt{1+y'^2}\dd x,\qquad\int_{-d/2}^{d/2}\sqrt{1+y'^2}\dd x=\ell.\]
+\item \paso{Funcional libre}: $K=(\rho gy+\lambda)\sqrt{1+y'^2}$. No depende de $x$, y Beltrami da
+\[K-y'\pd K{y'}=(\rho gy+\lambda)\Bigl(\sqrt{1+y'^2}-\frac{y'^2}{\sqrt{1+y'^2}}\Bigr)=\frac{\rho gy+\lambda}{\sqrt{1+y'^2}}=\cte\defeq\rho ga.\]
+\item \paso{Separación de variables}: con $\zeta\defeq y+\dfrac\lambda{\rho g}$,
+\[\frac{\zeta}{\sqrt{1+\zeta'^2}}=a\ \Rightarrow\ \zeta'=\pm\sqrt{\frac{\zeta^2}{a^2}-1}\ \Rightarrow\ \int\frac{\dd\zeta}{\sqrt{\zeta^2/a^2-1}}=\pm(x-x_0)\ \Rightarrow\ \zeta=a\cosh\frac{x-x_0}a.\]
+\item \paso{Extremos}: $y(-\frac d2)=y(\frac d2)$ exige $x_0=0$; $y(\frac d2)=0$ fija $\lambda=\rho ga\cosh\frac d{2a}$. Queda
+\[\res{y(x)=a\Bigl(\cosh\frac xa-\cosh\frac d{2a}\Bigr)}\]
+\item \paso{Longitud}: con $\sqrt{1+y'^2}=\sqrt{1+\sinh^2\frac xa}=\cosh\frac xa$,
+\[\ell=\int_{-d/2}^{d/2}\cosh\frac xa\dd x=2a\sinh\frac d{2a}\quad\Longrightarrow\quad\res{\frac{\sinh\xi}\xi=\frac\ell d}\qquad\xi\defeq\frac d{2a}.\]
+$\sinh\xi/\xi$ crece de $1$ a $\infty$ para $\xi>0$, así que hay una única $a$ para cada $\ell>d$.
+\end{enumerate}
+\paso{Significado}: $\rho gy+\lambda=\rho ga\cosh\frac xa$ es la tensión del cable en cada punto. $\lambda$ es la tensión en los extremos y $\rho ga$, su componente horizontal, constante.
+\end{resolucion}
+
+\begin{figure}[!htb]\centering
+\begin{tikzpicture}
+\begin{axis}[oscuro,name=a,width=7.6cm,height=6.6cm,xmin=-0.56,xmax=0.56,ymin=-1.02,ymax=0.06,xlabel={$x/d$},ylabel={$y/d$},title={(a) Familia de catenarias},grid=none]
+\addplot[c0] table[x=x,y=y]{datos/cat_0.dat}; \node[c0,anchor=south,inner sep=2.5pt,font=\footnotesize] at (axis cs:0,-0.1393){$1{,}05$};
+\addplot[c2] table[x=x,y=y]{datos/cat_1.dat}; \node[c2,anchor=south,inner sep=2.5pt,font=\footnotesize] at (axis cs:0,-0.3688){$1{,}3$};
+\addplot[c3] table[x=x,y=y]{datos/cat_2.dat}; \node[c3,anchor=south,inner sep=2.5pt,font=\footnotesize] at (axis cs:0,-0.6244){$1{,}7$};
+\addplot[c5] table[x=x,y=y]{datos/cat_3.dat}; \node[c5,anchor=south,inner sep=2.5pt,font=\footnotesize] at (axis cs:0,-0.9070){$2{,}2$};
+\addplot[only marks,mark=*,mark size=1.7pt,fg] coordinates{(-0.5,0)(0.5,0)};
+\end{axis}
+\begin{axis}[oscuro,at={(a.right of south east)},anchor=left of south west,xshift=0.3cm,width=7.0cm,height=6.6cm,xmin=-0.56,xmax=0.56,ymin=-0.72,ymax=0.06,xlabel={$x/d$},title={(b) Cadena de 24 eslabones},grid=none]
+\addplot[gold,line width=2.4pt,opacity=0.45] table[x=x,y=y]{datos/cat_2.dat};
+\addplot[acc,mark=*,mark size=1.3pt,line width=0.6pt] table[x=x,y=y]{datos/cadena.dat};
+\end{axis}
+\end{tikzpicture}
+\caption{Problema \pr{1}. (a) Soluciones para varios cocientes $\ell/d$, rotulados sobre cada curva. (b) Mínimo numérico de la energía de una cadena de eslabones rígidos con $\ell/d=1{,}7$ (azul) sobre la catenaria (dorado); la diferencia máxima es $8\cdot10^{-4}\,d$.}\label{fig:cat}
+\end{figure}
+
+\begin{ejemplo}[Problema de Dido]
+¿Qué curva de longitud $\ell$ apoyada en el eje $x$ encierra más área? $F=y$, $G=\sqrt{1+y'^2}$. Beltrami para $K=y+\lambda\sqrt{1+y'^2}$:
+\[y+\frac{\lambda}{\sqrt{1+y'^2}}=y_0\ \Rightarrow\ y'^2=\frac{\lambda^2-(y-y_0)^2}{(y-y_0)^2}\ \Rightarrow\ (x-x_0)^2+(y-y_0)^2=\lambda^2,\]
+una circunferencia de radio $\norm\lambda$.
+\end{ejemplo}
+
+\section{Principio de Hamilton y ecuaciones de Lagrange}
+\subsection{Acción y lagrangiano}
+\begin{postulado}[Principio de Hamilton][pos:ham]
+El movimiento de un sistema conservativo con ligaduras holónomas entre las configuraciones $\bm q(t_0)$ y $\bm q(t_1)$ hace \emph{estacionaria} la acción:
+\begin{equation}\res{\delta S=0,\qquad S[\bm q]=\int_{t_0}^{t_1}L(\bm q,\dot{\bm q},t)\dd t,\qquad L\defeq T-V}\end{equation}
+\end{postulado}
+Por el teorema \ref{teo:EL}, equivale a las $s$ \emph{ecuaciones de Lagrange}:
+\begin{equation}\res{\dv{}t\pd L{\dot q_j}-\pd L{q_j}=0,\qquad j=1,\dots,s}\label{eq:lag}\end{equation}
+
+\begin{proposicion}[Equivalencia con Newton][prop:newton]
+En cartesianas y sin ligaduras, \eqref{eq:lag} son las ecuaciones $m_i\ddot{\vr}_i=-\nabla_iV$.
+\end{proposicion}
+\begin{demostracion}
+$L=\sum_i\frac12m_i\dot{\vr}_i^2-V(\vr_1,\dots,\vr_N)$ da $\pd L{\dot x_i}=m_i\dot x_i$ y $\pd L{x_i}=-\pd V{x_i}$, luego $m_i\ddot x_i=-\pd V{x_i}$, e igual para $y_i$, $z_i$.
+\end{demostracion}
+
+\begin{figure}[!htb]\centering
+\begin{tikzpicture}
+\begin{axis}[oscuro,name=a,width=8.3cm,height=6.4cm,xmin=0,xmax=2,ymin=-1.1,ymax=0.95,xlabel={$t$},ylabel={$q(t)$},title={(a) Caminos},grid=none,colormap name=arco,cycle list={}]
+\pgfplotsinvokeforeach{0,...,6}{\pgfmathsetmacro{\cc}{#1*150}\addplot[mesh,point meta=\cc,point meta min=0,point meta max=1000,line width=0.8pt] table[x=t,y=q]{datos/desc_#1.dat};}
+\addplot[fg,line width=1.5pt,domain=0:2,samples=60]{x*(2-x)/2};
+\addplot[only marks,mark=*,mark size=1.8pt,fg] coordinates{(0,0)(2,0)};
+\end{axis}
+\begin{axis}[oscuro,at={(a.right of south east)},anchor=left of south west,xshift=0.2cm,width=6.9cm,height=6.4cm,xmode=log,ymode=log,xmin=0.003,xmax=3,ymin=1e-6,ymax=30,xlabel={parámetro de descenso},ylabel={$S-S_{\text{real}}$},title={(b) Acción},minor tick style={draw=none}]
+\addplot[acc,line width=1.1pt] table[x=tau,y=S]{datos/desc_S.dat};
+\end{axis}
+\end{tikzpicture}
+\caption{El principio de Hamilton como cálculo numérico: lanzamiento vertical con $m=g=1$ y extremos $q(0)=q(2)=0$. Se parte de un camino arbitrario (azul) y se desciende por el gradiente de $S$; el camino converge a la parábola real (\blanc{o}) sin usar en ningún momento la segunda ley de Newton.}\label{fig:desc}
+\end{figure}
+
+\begin{observacion}[Estacionaria, no necesariamente mínima][obs:min]
+Las transparencias dicen que la acción es mínima. En el oscilador, $L=\frac12m\dot q^2-\frac12kq^2$, escribimos $q=q_{\text{real}}+\eta$ con $\eta=\sum_na_n\sin\frac{n\pi t}\tau$ y $\tau=t_1-t_0$. El término lineal se anula y queda, exactamente,
+\[S-S_{\text{real}}=\int_0^\tau\bigl(\tfrac12m\dot\eta^2-\tfrac12k\eta^2\bigr)\dd t=\frac{m\tau}4\sum_{n\ge1}\Bigl(\frac{n^2\pi^2}{\tau^2}-\omega^2\Bigr)a_n^2.\]
+Si $\tau<\pi/\omega$ todos los coeficientes son positivos y $S$ es mínima. Si $\tau>\pi/\omega$ (más de medio periodo) el de $n=1$ es negativo: la trayectoria real es un \emph{punto de silla} (figura~\ref{fig:silla}).
+\end{observacion}
+
+\begin{figure}[!htb]\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1,horizontal sep=1.7cm},oscuro,scale only axis,width=5.2cm,height=4.6cm,xmin=-1.5,xmax=1.5,ymin=-1.05,ymax=1.05,grid=none,xlabel={$a_1$},ylabel={$a_2$}]
+\nextgroupplot[title={(a) $\tau=0{,}7\,\pi/\omega$: mínimo}]
+\pgfplotsinvokeforeach{1,...,8}{\pgfmathsetmacro{\cc}{#1*125-125}\addplot[mesh,colormap name=arco,point meta=\cc,point meta min=0,point meta max=1000,line width=0.7pt,domain=0:360,samples=90]({sqrt(0.028*#1*#1/0.51)*cos(x)},{sqrt(0.028*#1*#1/3.51)*sin(x)});}
+\addplot[only marks,mark=*,mark size=2pt,fg] coordinates{(0,0)};
+\nextgroupplot[title={(b) $\tau=1{,}3\,\pi/\omega$: punto de silla}]
+\pgfplotsinvokeforeach{1,...,6}{\pgfmathsetmacro{\cc}{500+#1*80}\pgfmathsetmacro{\k}{0.04*#1*#1}
+ \addplot[mesh,colormap name=arco,point meta=\cc,point meta min=0,point meta max=1000,line width=0.7pt,domain=-1.5:1.5,samples=70]({x},{sqrt((\k+0.69*x*x)/2.31)}); \addplot[mesh,colormap name=arco,point meta=\cc,point meta min=0,point meta max=1000,line width=0.7pt,domain=-1.5:1.5,samples=70]({x},{-sqrt((\k+0.69*x*x)/2.31)});
+ \pgfmathsetmacro{\cd}{500-#1*80}
+ \addplot[mesh,colormap name=arco,point meta=\cd,point meta min=0,point meta max=1000,line width=0.7pt,domain=-1.05:1.05,samples=70]({sqrt((\k+2.31*x*x)/0.69)},{x}); \addplot[mesh,colormap name=arco,point meta=\cd,point meta min=0,point meta max=1000,line width=0.7pt,domain=-1.05:1.05,samples=70]({-sqrt((\k+2.31*x*x)/0.69)},{x});}
+\addplot[muted,dashed,line width=0.5pt,domain=-1.5:1.5,samples=2]{0.54654*x}; \addplot[muted,dashed,line width=0.5pt,domain=-1.5:1.5,samples=2]{-0.54654*x};
+\addplot[only marks,mark=*,mark size=2pt,fg] coordinates{(0,0)};
+\end{groupplot}
+\end{tikzpicture}
+\caption{Curvas de nivel de $S-S_{\text{real}}$ para el oscilador en el plano de las dos primeras amplitudes (azul, valores bajos; rojo, altos). El punto \blanc{o} es el movimiento real.}\label{fig:silla}
+\end{figure}
+
+\begin{metodo}{ecuaciones de Lagrange}
+\begin{enumerate}
+\item Contar grados de libertad y elegir $s$ coordenadas que cumplan las ligaduras.
+\item Escribir las posiciones cartesianas, derivarlas y calcular $T(\bm q,\dot{\bm q},t)$; escribir $V(\bm q,t)$.
+\item $L=T-V$; buscar coordenadas cíclicas y dependencia explícita en $t$ (sección \ref{sec:sim}).
+\item Derivar: $\pd L{\dot q_j}$, después $\dv{}t\pd L{\dot q_j}$ (derivada \emph{total}) y $\pd L{q_j}$.
+\item Comprobar: dimensiones, casos límite, pequeñas oscilaciones.
+\end{enumerate}
+\end{metodo}
+
+\subsection{Sistemas de un grado de libertad}
+\begin{problema}{5}[Caída libre][prob:5]
+Hallar las ecuaciones del movimiento de una partícula de masa $m$ que cae desde una altura $h$ en el campo gravitatorio terrestre con el formalismo lagrangiano.
+\end{problema}
+\begin{resolucion}
+\begin{enumerate}
+\item \paso{Lagrangiano}, con $z$ vertical hacia arriba: $\ L=\frac12m(\dot x^2+\dot y^2+\dot z^2)-mgz.$
+\item \paso{Ecuaciones}:
+\begin{align*}
+\pd L{\dot x}&=m\dot x,\quad\pd Lx=0&&\Rightarrow\ m\ddot x=0,\\
+\pd L{\dot y}&=m\dot y,\quad\pd Ly=0&&\Rightarrow\ m\ddot y=0,\\
+\pd L{\dot z}&=m\dot z,\quad\pd Lz=-mg&&\Rightarrow\ \res{m\ddot z=-mg}
+\end{align*}
+\item \paso{Integrando} con $z(0)=h$, $\dot{\vr}(0)=\bm0$: $\ z(t)=h-\tfrac12gt^2$, $\ x=y=\cte$. Llega al suelo en $t=\sqrt{2h/g}$ con $v=\sqrt{2gh}$.\qedfin
+\end{enumerate}
+\end{resolucion}
+
+\begin{problema}{7}[Plano inclinado][prob:7]
+Hallar el lagrangiano y las ecuaciones del movimiento de un objeto de masa $m$ que desliza por un plano inclinado un ángulo constante $\alpha$.
+\end{problema}
+\begin{resolucion}
+\begin{enumerate}
+\item \paso{Coordenada}: la distancia $q$ recorrida hacia abajo desde lo alto del plano, de altura $h$ (figura~\ref{fig:plano}a). Hay un grado de libertad:
+\[x=q\cos\alpha,\quad y=h-q\sin\alpha\ \Rightarrow\ T=\tfrac12m(\dot x^2+\dot y^2)=\tfrac12m\dot q^2,\quad V=mg(h-q\sin\alpha).\]
+\item \paso{Lagrangiano}, sin la constante $-mgh$: $\quad\res{L=\tfrac12m\dot q^2+mgq\sin\alpha}$
+\item \paso{Ecuación}: $\pd L{\dot q}=m\dot q$, $\pd Lq=mg\sin\alpha$, luego
+\[\res{\ddot q=g\sin\alpha}\qquad q(t)=q_0+\dot q_0t+\tfrac12g\sin\alpha\,t^2.\]
+\end{enumerate}
+La normal no ha aparecido en ningún momento: no trabaja y la coordenada ya cumple la ligadura.
+\end{resolucion}
+
+\begin{problema}{6}[Máquina de Atwood][prob:6]
+Hallar las ecuaciones del movimiento de la máquina de Atwood ideal con masas $m$ y $M$.
+\end{problema}
+\begin{resolucion}
+\begin{enumerate}
+\item \paso{Ligadura}: hilo inextensible y polea sin masa (figura~\ref{fig:plano}b). Si $x$ es la profundidad de $m$, la de $M$ es $\ell-x$. Un grado de libertad.
+\item \paso{Energías}: $\ T=\tfrac12m\dot x^2+\tfrac12M\dot x^2,\qquad V=-mgx-Mg(\ell-x).$
+\item \paso{Lagrangiano}, salvo constante: $\ L=\tfrac12(m+M)\dot x^2+(m-M)gx.$
+\item \paso{Ecuación}: $\pd L{\dot x}=(m+M)\dot x$, $\pd Lx=(m-M)g$, de donde
+\[\res{\ddot x=\frac{m-M}{m+M}\,g}\]
+\end{enumerate}
+\paso{Límites}: $m=M$ da $\ddot x=0$; $M\to0$, caída libre. La tensión sale de la segunda ley para $m$: $\ \mathcal T=m(g-\ddot x)=\dfrac{2mM}{m+M}\,g$.
+\end{resolucion}
+
+\begin{figure}[!htb]\centering
+\begin{tikzpicture}
+\begin{scope}
+\def\al{30}
+\fill[muted,opacity=0.12] (0,0)--(4.6,0)--(0,{4.6*tan(\al)})--cycle; \draw[muted,line width=0.7pt] (0,0)--(4.6,0)--(0,{4.6*tan(\al)})--cycle;
+\coordinate (T) at (0,{4.6*tan(\al)});
+\begin{scope}[shift={(T)},rotate=-\al]
+\draw[fill=boxbg,draw=acc,line width=0.8pt] (1.9,0) rectangle (2.7,0.55); \node[et] at (2.3,0.275){$m$};
+\draw[|->,gold,line width=0.6pt] (0,0.85)--(2.3,0.85) node[midway,above,et,text=gold]{$q$};
+\end{scope}
+\draw[fg,line width=0.5pt] (3.65,0) arc[start angle=180,end angle={180-\al},radius=0.95]; \node[et] at (3.35,0.32){$\alpha$};
+\draw[|<->|,muted,line width=0.4pt] (-0.35,0)--(-0.35,{4.6*tan(\al)}) node[midway,left,et]{$h$};
+\node[et] at (2.0,-0.65){(a)};
+\end{scope}
+\begin{scope}[xshift=8.4cm,yshift=2.6cm]
+\draw[muted,line width=0.8pt] (-1.2,0.95)--(1.2,0.95); \foreach \i in {-1.1,-0.9,...,1.15}{\draw[muted,line width=0.4pt] (\i,0.95)--++(0.13,0.15);}
+\draw[muted,line width=0.6pt] (0,0.95)--(0,0); \draw[sky,line width=0.8pt] (0,0) circle (0.55); \node[punto] at (0,0){};
+\draw[sky,line width=0.7pt] (-0.55,0)--(-0.55,-1.5) (0.55,0)--(0.55,-2.3);
+\draw[fill=boxbg,draw=acc,line width=0.8pt] (-0.9,-1.5) rectangle (-0.2,-2.05); \node[et] at (-0.55,-1.775){$m$};
+\draw[fill=boxbg,draw=acc,line width=0.8pt] (0.13,-2.3) rectangle (0.97,-2.95); \node[et] at (0.55,-2.625){$M$};
+\draw[aux] (-1.6,0)--(1.7,0);
+\draw[|->,gold,line width=0.6pt] (-1.35,0)--(-1.35,-1.775) node[midway,left,et,text=gold]{$x$}; \draw[|->,gold,line width=0.6pt] (1.4,0)--(1.4,-2.625) node[midway,right,et,text=gold]{$\ell-x$};
+\node[et] at (0,-3.45){(b)};
+\end{scope}
+\end{tikzpicture}
+\caption{(a) Problema \pr{7}. (b) Problema \pr{6}.}\label{fig:plano}
+\end{figure}
+
+\begin{ejemplo}[Cuenta en una hélice]
+Una partícula baja sin rozamiento por la hélice $x=A\sin\varphi$, $y=A\cos\varphi$, $z=B\varphi$. Con $\varphi$ como coordenada,
+\[T=\tfrac12m(\dot x^2+\dot y^2+\dot z^2)=\tfrac12m(A^2+B^2)\dot\varphi^2,\qquad V=mgB\varphi,\]
+\[m(A^2+B^2)\ddot\varphi+mgB=0\quad\Longrightarrow\quad\res{\ddot\varphi=-\frac{gB}{A^2+B^2}}\]
+Es un plano inclinado enrollado: a lo largo del arco $s=\sqrt{A^2+B^2}\,\varphi$ queda $\ddot s=-g\sin\alpha$, con $\sin\alpha=B/\sqrt{A^2+B^2}$.
+\end{ejemplo}
+
+\subsection{Sistemas de varios grados de libertad}
+\begin{problema}{2}[Péndulo doble][prob:2]
+Calcular el lagrangiano del péndulo doble: dos masas puntuales $m_1$ y $m_2$ unidas por varillas rígidas sin masa de longitudes $l_1$ y $l_2$, la primera unida a un punto fijo $O$, en un plano vertical.
+\end{problema}
+\begin{resolucion}
+\begin{enumerate}
+\item \paso{Coordenadas}: los ángulos $\theta_1$, $\theta_2$ con la vertical (figura~\ref{fig:pd}a), dos grados de libertad. Con $y$ hacia arriba,
+\begin{align*}x_1&=l_1\sin\theta_1,&y_1&=-l_1\cos\theta_1,\\ x_2&=l_1\sin\theta_1+l_2\sin\theta_2,&y_2&=-l_1\cos\theta_1-l_2\cos\theta_2.\end{align*}
+\item \paso{Velocidades}:
+\begin{align*}\dot x_1&=l_1\dot\theta_1\cos\theta_1,&\dot y_1&=l_1\dot\theta_1\sin\theta_1,\\
+\dot x_2&=l_1\dot\theta_1\cos\theta_1+l_2\dot\theta_2\cos\theta_2,&\dot y_2&=l_1\dot\theta_1\sin\theta_1+l_2\dot\theta_2\sin\theta_2,\end{align*}
+\[v_1^2=l_1^2\dot\theta_1^2,\qquad v_2^2=l_1^2\dot\theta_1^2+l_2^2\dot\theta_2^2+2l_1l_2\dot\theta_1\dot\theta_2\,\underbrace{(\cos\theta_1\cos\theta_2+\sin\theta_1\sin\theta_2)}_{\cos(\theta_1-\theta_2)}.\]
+\item \paso{Energías}:
+\[T=\tfrac12m_1v_1^2+\tfrac12m_2v_2^2,\qquad V=m_1gy_1+m_2gy_2=-(m_1+m_2)gl_1\cos\theta_1-m_2gl_2\cos\theta_2.\]
+\item \paso{Lagrangiano}:
+\[\res{\begin{aligned}L={}&\tfrac12(m_1+m_2)l_1^2\dot\theta_1^2+\tfrac12m_2l_2^2\dot\theta_2^2+m_2l_1l_2\dot\theta_1\dot\theta_2\cos(\theta_1-\theta_2)\\&+(m_1+m_2)gl_1\cos\theta_1+m_2gl_2\cos\theta_2\end{aligned}}\]
+\item \paso{Ecuación de $\theta_1$}, con $\Delta\defeq\theta_1-\theta_2$:
+\begin{align*}\pd L{\dot\theta_1}&=(m_1+m_2)l_1^2\dot\theta_1+m_2l_1l_2\dot\theta_2\cos\Delta,\\
+\dv{}t\pd L{\dot\theta_1}&=(m_1+m_2)l_1^2\ddot\theta_1+m_2l_1l_2\ddot\theta_2\cos\Delta-m_2l_1l_2\dot\theta_2(\dot\theta_1-\dot\theta_2)\sin\Delta,\\
+\pd L{\theta_1}&=-m_2l_1l_2\dot\theta_1\dot\theta_2\sin\Delta-(m_1+m_2)gl_1\sin\theta_1.\end{align*}
+Los términos en $\dot\theta_1\dot\theta_2$ se cancelan. Dividiendo por $l_1$:
+\[(m_1+m_2)l_1\ddot\theta_1+m_2l_2\ddot\theta_2\cos\Delta+m_2l_2\dot\theta_2^2\sin\Delta+(m_1+m_2)g\sin\theta_1=0.\]
+\item \paso{Ecuación de $\theta_2$}:
+\begin{align*}\dv{}t\pd L{\dot\theta_2}&=m_2l_2^2\ddot\theta_2+m_2l_1l_2\ddot\theta_1\cos\Delta-m_2l_1l_2\dot\theta_1(\dot\theta_1-\dot\theta_2)\sin\Delta,\\
+\pd L{\theta_2}&=m_2l_1l_2\dot\theta_1\dot\theta_2\sin\Delta-m_2gl_2\sin\theta_2,\end{align*}
+\[l_2\ddot\theta_2+l_1\ddot\theta_1\cos\Delta-l_1\dot\theta_1^2\sin\Delta+g\sin\theta_2=0.\]
+\item \paso{Pequeñas oscilaciones}, $m_1=m_2$ y $l_1=l_2=l$. A primer orden, $2\ddot\theta_1+\ddot\theta_2+\frac{2g}l\theta_1=0$ y $\ddot\theta_1+\ddot\theta_2+\frac gl\theta_2=0$. Con $\theta_j=A_j\cos\omega t$ y $\omega_0^2=g/l$:
+\[\begin{vmatrix}2(\omega_0^2-\omega^2)&-\omega^2\\-\omega^2&\omega_0^2-\omega^2\end{vmatrix}=0\ \Rightarrow\ \omega^4-4\omega_0^2\omega^2+2\omega_0^4=0\ \Rightarrow\ \omega_\pm^2=(2\pm\sqrt2)\,\omega_0^2,\]
+con $\theta_2=\mp\sqrt2\,\theta_1$: en fase el modo lento, en oposición el rápido.
+\end{enumerate}
+Con amplitudes grandes no hay solución analítica y el movimiento es caótico (figura~\ref{fig:pd}c, d): la portada del tema muestra $1100$ péndulos dobles que empiezan casi en el mismo punto.
+\end{resolucion}
+
+\begin{figure}[!htb]\centering
+\begin{tikzpicture}
+\begin{scope}[scale=1.0]
+\coordinate (O) at (0,0); \coordinate (P) at ({1.75*sin(30)},{-1.75*cos(30)}); \coordinate (Q) at ($(P)+({1.75*sin(58)},{-1.75*cos(58)})$);
+\draw[muted,line width=0.8pt] (-0.7,0)--(0.7,0); \foreach \i in {-0.6,-0.4,...,0.65}{\draw[muted,line width=0.4pt] (\i,0)--++(0.12,0.14);}
+\draw[aux] (O)--(0,-2.35) (P)--++(0,-1.55);
+\draw[sky,line width=1.1pt] (O)--(P) node[midway,right=3pt,et]{$l_1$}; \draw[sky,line width=1.1pt] (P)--(Q) node[midway,above right=0pt,et]{$l_2$};
+\node[punto=c0,minimum size=8pt] at (P){}; \node[punto=c5,minimum size=8pt] at (Q){}; \node[punto,minimum size=3pt] at (O){};
+\node[et,anchor=north east] at ($(P)+(-0.06,-0.08)$){$m_1$}; \node[et,anchor=north] at ($(Q)+(0,-0.16)$){$m_2$}; \node[et,above=4pt] at (O){$O$};
+\draw[gold,line width=0.6pt] (0,-0.8) arc[start angle=-90,end angle=-60,radius=0.8]; \node[et,text=gold] at ({1.07*sin(14)},{-1.07*cos(14)}){$\theta_1$};
+\draw[gold,line width=0.6pt] ($(P)+(0,-0.7)$) arc[start angle=-90,end angle=-32,radius=0.7]; \node[et,text=gold] at ($(P)+({0.98*sin(28)},{-0.98*cos(28)})$){$\theta_2$};
+\node[et] at (0.9,-3.75){(a) Geometría};
+\end{scope}
+\begin{axis}[name=b,at={(3.55cm,-2.95cm)},anchor=south west,scale only axis,width=4.6cm,height=2.48cm,hide axis,xmin=-0.385,xmax=0.385,ymin=-2.005,ymax=-1.59]
+\addplot[mesh,point meta=explicit,colormap name=arco,line width=0.4pt] table[x=x,y=y,meta=s]{datos/pd_reg.dat};
+\end{axis}
+\node[et] at (5.85,-3.75){(b) $\theta_1=0{,}6$, $\theta_2=-0{,}5$};
+\begin{axis}[name=c,at={(9.1cm,-3.35cm)},anchor=south west,scale only axis,width=3.9cm,height=3.9cm,hide axis,xmin=-2.05,xmax=2.05,ymin=-2.05,ymax=2.05]
+\addplot[mesh,point meta=explicit,colormap name=arco,line width=0.35pt] table[x=x,y=y,meta=s]{datos/pd_caos.dat}; \addplot[only marks,mark=*,mark size=1.2pt,fg] coordinates{(0,0)};
+\end{axis}
+\node[et] at (11.05,-3.75){(c) $\theta_1=2{,}2$, $\theta_2=2{,}4$};
+\begin{axis}[oscuro,at={(1.6cm,-5.0cm)},anchor=north west,scale only axis,width=8.4cm,height=3.2cm,ymode=log,xmin=0,xmax=20,ymin=1e-10,ymax=1e2,xlabel={$t$ (s)},ylabel={separación},legend style={at={(1.03,1)},anchor=north west},title={(d) Dos péndulos que empiezan a distancia $10^{-8}$},ytick={1e-8,1e-4,1},minor tick style={draw=none}]
+\addplot[c0,line width=0.9pt] table[x=t,y=d]{datos/pd_sep_reg.dat}; \addlegendentry{caso (b)}
+\addplot[c5,line width=0.9pt] table[x=t,y=d]{datos/pd_sep_caos.dat}; \addlegendentry{caso (c)}
+\end{axis}
+\end{tikzpicture}
+\caption{Problema \pr{2}. (b), (c) Trayectoria de $m_2$ con $m_1=m_2$, $l_1=l_2=1$~m, partiendo del reposo (ángulos en radianes; integración con error relativo de energía menor que $10^{-9}$). (d) En el caso (c) la distancia entre dos soluciones vecinas crece exponencialmente.}\label{fig:pd}
+\end{figure}
+
+\begin{problema}{8}[Partícula en una cavidad esférica][prob:8]
+Hallar las ecuaciones del movimiento de una partícula de masa $m$ que se mueve sobre una cavidad esférica de radio $R$, sin rozamiento.
+\end{problema}
+\begin{resolucion}
+\begin{enumerate}
+\item \paso{Coordenadas}: $\theta$ desde la vertical descendente y el acimut $\varphi$; dos grados de libertad.
+\begin{gather*}\vr=R(\sin\theta\cos\varphi,\,\sin\theta\sin\varphi,\,-\cos\theta),\\ T=\tfrac12m\dot{\vr}^2=\tfrac12mR^2(\dot\theta^2+\sin^2\theta\,\dot\varphi^2),\qquad V=mgz=-mgR\cos\theta.\end{gather*}
+\item \paso{Lagrangiano}: $\ L=\tfrac12mR^2(\dot\theta^2+\sin^2\theta\,\dot\varphi^2)+mgR\cos\theta.$
+\item \paso{Ecuación de $\theta$}: $\ mR^2\ddot\theta-mR^2\sin\theta\cos\theta\,\dot\varphi^2+mgR\sin\theta=0$, es decir,
+\[\res{\ddot\theta-\sin\theta\cos\theta\,\dot\varphi^2+\frac gR\sin\theta=0}\]
+\item \paso{Ecuación de $\varphi$}: $\pd L\varphi=0$, así que se conserva el momento angular vertical:
+\[\res{p_\varphi=mR^2\sin^2\theta\,\dot\varphi=\cte}\quad\iff\quad\sin\theta\,\ddot\varphi+2\cos\theta\,\dot\theta\dot\varphi=0.\]
+\item \paso{Reducción}: eliminando $\dot\varphi$, la energía es la de un problema en una dimensión,
+\[E=\tfrac12mR^2\dot\theta^2+\Uef(\theta),\qquad\Uef(\theta)=\frac{p_\varphi^2}{2mR^2\sin^2\theta}-mgR\cos\theta.\]
+Con $p_\varphi\neq0$, $\Uef\to\infty$ en $\theta\to0$: la partícula oscila entre dos paralelos sin pasar por el fondo (figura~\ref{fig:cav}).
+\item \paso{Casos particulares}. Si $p_\varphi=0$, el movimiento es un péndulo, $\ddot\theta+\frac gR\sin\theta=0$. Si $\theta=\theta_0$ constante, $\dot\varphi^2=\dfrac{g}{R\cos\theta_0}$ (\emph{péndulo cónico}), y las pequeñas oscilaciones alrededor tienen
+\[\omega_\theta^2=\frac{\Uef''(\theta_0)}{mR^2}=\dot\varphi^2(1+2\cos^2\theta_0)+\frac gR\cos\theta_0=\frac gR\,\frac{1+3\cos^2\theta_0}{\cos\theta_0}.\tag*{\qedg}\]\qedno
+\end{enumerate}
+\end{resolucion}
+
+\begin{figure}[!htb]\centering
+\begin{tikzpicture}
+\begin{axis}[name=a,scale only axis,width=4.346cm,height=3.629cm,hide axis,xmin=-1.06,xmax=1.06,ymin=-1.10,ymax=0.67,clip=false,title style={font=\small,text=fg,yshift=2pt},title={(a) Perspectiva}]
+\pgfmathsetmacro{\se}{sin(24)}\pgfmathsetmacro{\ce}{cos(24)}
+\draw[muted,line width=0.6pt] (axis cs:-1,0) arc[start angle=180,end angle=360,x radius=2.05cm,y radius=2.05cm];
+\addplot[muted,line width=0.6pt,domain=0:360,samples=90]({cos(x)},{\se*sin(x)});
+\pgfplotsinvokeforeach{0.949,0.4567}{\addplot[muted,dashed,line width=0.4pt,domain=0:360,samples=90]({#1*cos(x)},{#1*\se*sin(x)-\ce*sqrt(1-#1*#1)});}
+\addplot[mesh,point meta=explicit,colormap name=arco,line width=0.7pt] table[x=x,y=y,meta=s]{datos/cav_alzado.dat};
+\end{axis}
+\begin{axis}[name=b,at={(a.outer east)},anchor=outer west,xshift=0.35cm,scale only axis,width=4.0cm,height=4.0cm,hide axis,xmin=-1.03,xmax=1.03,ymin=-1.03,ymax=1.03,title style={font=\small,text=fg,yshift=2pt},title={(b) Planta}]
+\draw[muted,line width=0.6pt] (axis cs:0,0) circle[radius=1]; \draw[muted,dashed,line width=0.4pt] (axis cs:0,0) circle[radius=0.949] (axis cs:0,0) circle[radius=0.4567];
+\addplot[mesh,point meta=explicit,colormap name=arco,line width=0.7pt] table[x=x,y=y,meta=s]{datos/cav_planta.dat};
+\end{axis}
+\begin{axis}[oscuro,at={(b.outer east)},anchor=outer west,xshift=0.25cm,width=5.9cm,height=5.4cm,xmin=0.2,xmax=1.6,ymin=-0.7,ymax=0.6,xlabel={$\theta$ (rad)},ylabel={$\Uef/mgR$},title={(c) Potencial efectivo},grid=none]
+\addplot[acc,line width=1.1pt] table[x=th,y=U]{datos/cav_uef.dat}; \addplot[c5,line width=0.7pt] coordinates{(0.4743,-0.1422)(1.25,-0.1422)}; \node[et,text=c5,font=\footnotesize,anchor=south] at (axis cs:0.86,-0.14){$E$};
+\addplot[muted,dashed,line width=0.4pt] coordinates{(0.4743,-0.1422)(0.4743,-0.7)}; \addplot[muted,dashed,line width=0.4pt] coordinates{(1.25,-0.1422)(1.25,-0.7)};
+\end{axis}
+\end{tikzpicture}
+\caption{Problema \pr{8}: trayectoria calculada numéricamente. Oscila entre los paralelos $\theta_1$ y $\theta_2$ (a trazos), que son los puntos de retroceso de $\Uef$, mientras avanza en $\varphi$.}\label{fig:cav}
+\end{figure}
+
+\begin{ejemplo}[Tres masas en un aro]
+Tres masas $m$ deslizan sobre un aro de radio $R$ unidas por tres muelles iguales de constante $k$ a lo largo del arco. Si $\phi_i$ son los desplazamientos angulares desde el equilibrio,
+\[L=\tfrac12mR^2\sum_{i=1}^3\dot\phi_i^2-\tfrac12kR^2\bigl[(\phi_1-\phi_2)^2+(\phi_2-\phi_3)^2+(\phi_3-\phi_1)^2\bigr],\]
+\[m\ddot\phi_i=-k\,(2\phi_i-\phi_j-\phi_l)=-3k\,\phi_i+k\,(\phi_1+\phi_2+\phi_3).\]
+Sumando las tres, $\sum\ddot\phi_i=0$: el conjunto gira libremente ($\omega=0$). Las diferencias cumplen $\ddot\phi_i-\ddot\phi_j=-\frac{3k}m(\phi_i-\phi_j)$: un modo doble con $\ \res{\omega=\sqrt{3k/m}}$
+\end{ejemplo}
+
+\subsection{Invariancia de las ecuaciones}
+\begin{proposicion}[Cambio de coordenadas][prop:cambio]
+Si $q_j=q_j(Q_1,\dots,Q_s,t)$ es invertible y $L'(\bm Q,\dot{\bm Q},t)=L(\bm q,\dot{\bm q},t)$, las ecuaciones de Lagrange de $L'$ en las $Q$ equivalen a las de $L$ en las $q$.
+\end{proposicion}
+\begin{demostracion}
+$S$ es el mismo número calculado en unas u otras variables. Un camino es estacionario con independencia de cómo se parametrice.
+\end{demostracion}
+
+\begin{problema}{3}[Lagrangianos equivalentes][prob:3]
+Demostrar que $L'=L+\dv{F(q,t)}{t}$ da las mismas ecuaciones de Lagrange que $L$.
+\end{problema}
+\begin{resolucion}
+\begin{enumerate}
+\item \paso{Término añadido}: $\ \dot F=\displaystyle\sum_k\pd F{q_k}\,\dot q_k+\pd Ft.$ Es lineal en las velocidades, así que
+\[\pd{\dot F}{\dot q_j}=\pd F{q_j}.\]
+\item \paso{Derivada total}, igualando derivadas cruzadas:
+\[\dv{}t\pd{\dot F}{\dot q_j}=\dv{}t\pd F{q_j}=\sum_k\frac{\partial^2F}{\partial q_k\partial q_j}\,\dot q_k+\frac{\partial^2F}{\partial t\,\partial q_j}=\pd{}{q_j}\Bigl(\sum_k\pd F{q_k}\dot q_k+\pd Ft\Bigr)=\pd{\dot F}{q_j}.\]
+\item \paso{Conclusión}: la contribución de $\dot F$ es idénticamente nula y
+\[\res{\dv{}t\pd{L'}{\dot q_j}-\pd{L'}{q_j}=\dv{}t\pd L{\dot q_j}-\pd L{q_j}}\]
+\end{enumerate}
+\paso{De otra forma}: $S'=S+F(\bm q_1,t_1)-F(\bm q_0,t_0)$. Los extremos son fijos, luego $\delta S'=\delta S$.
+\end{resolucion}
+
+\section{Fuerzas generalizadas}
+\subsection{De Newton a Lagrange}
+\begin{definicion}[Desplazamiento virtual y fuerza generalizada][def:Q]
+Un \emph{desplazamiento virtual} $\delta\vr_i=\sum_j\pd{\vr_i}{q_j}\delta q_j$ es un cambio de configuración compatible con las ligaduras a \emph{$t$ fijo}. Las ligaduras son \emph{ideales} si sus fuerzas no trabajan en él, $\sum_i\bm R_i\cdot\delta\vr_i=0$. La \emph{fuerza generalizada} asociada a $q_j$ es
+\begin{equation}\res{Q_j\defeq\sum_i\vF_i\cdot\pd{\vr_i}{q_j}}\qquad\sum_i\vF_i\cdot\delta\vr_i=\sum_jQ_j\,\delta q_j,\end{equation}
+donde $\vF_i$ son las fuerzas aplicadas (sin las de ligadura).
+\end{definicion}
+
+\begin{teorema}[Ecuaciones de Lagrange con fuerzas generalizadas][teo:Q]
+Con ligaduras holónomas e ideales,
+\begin{equation}\res{\dv{}t\pd T{\dot q_j}-\pd T{q_j}=Q_j,\qquad j=1,\dots,s}\label{eq:lagQ}\end{equation}
+\end{teorema}
+\begin{demostracion}
+\begin{enumerate}
+\item \paso{D'Alembert}: de $m_i\ddot{\vr}_i=\vF_i+\bm R_i$ y $\sum\bm R_i\cdot\delta\vr_i=0$,
+\[\sum_i(\vF_i-m_i\ddot{\vr}_i)\cdot\delta\vr_i=0.\]
+\item \paso{Dos identidades}, que salen de \eqref{eq:vel}:
+\[\pd{\dot{\vr}_i}{\dot q_j}=\pd{\vr_i}{q_j},\qquad\dv{}t\pd{\vr_i}{q_j}=\sum_k\frac{\partial^2\vr_i}{\partial q_k\partial q_j}\dot q_k+\frac{\partial^2\vr_i}{\partial t\,\partial q_j}=\pd{\dot{\vr}_i}{q_j}.\]
+\item \paso{Término de inercia}:
+\begin{align*}\sum_im_i\ddot{\vr}_i\cdot\pd{\vr_i}{q_j}&=\sum_i\Bigl[\dv{}t\Bigl(m_i\dot{\vr}_i\cdot\pd{\vr_i}{q_j}\Bigr)-m_i\dot{\vr}_i\cdot\dv{}t\pd{\vr_i}{q_j}\Bigr]\\
+&=\sum_i\Bigl[\dv{}t\Bigl(m_i\dot{\vr}_i\cdot\pd{\dot{\vr}_i}{\dot q_j}\Bigr)-m_i\dot{\vr}_i\cdot\pd{\dot{\vr}_i}{q_j}\Bigr]=\dv{}t\pd T{\dot q_j}-\pd T{q_j}.\end{align*}
+\item \paso{Sustituyendo} en 1: $\displaystyle\sum_j\Bigl[Q_j-\dv{}t\pd T{\dot q_j}+\pd T{q_j}\Bigr]\delta q_j=0$, y las $\delta q_j$ son independientes.\qedfin
+\end{enumerate}
+\end{demostracion}
+
+\begin{corolario}[Fuerzas conservativas y resto][cor:cons]
+Si $\vF_i=-\nabla_iV+\vF_i^{\,\prime}$, entonces $Q_j=-\pd V{q_j}+Q_j'$ y, con $L=T-V$, $\ \displaystyle\dv{}t\pd L{\dot q_j}-\pd L{q_j}=Q_j'.$
+\end{corolario}
+Así se demuestran, a partir de Newton, las ecuaciones \eqref{eq:lag} que antes salieron del principio de Hamilton.
+
+\begin{ejemplo}[Fuerza no conservativa sobre una circunferencia]
+Partícula en la circunferencia $\vr=R(\cos\varphi,\sin\varphi,0)$ sometida a $\vF=m(0,x,0)$:
+\[Q_\varphi=\vF\cdot\pd{\vr}\varphi=m(0,R\cos\varphi,0)\cdot R(-\sin\varphi,\cos\varphi,0)=mR^2\cos^2\varphi,\]
+\[T=\tfrac12mR^2\dot\varphi^2\ \Rightarrow\ mR^2\ddot\varphi=mR^2\cos^2\varphi\ \Rightarrow\ \res{\ddot\varphi=\cos^2\varphi}\]
+No deriva de un potencial: en una vuelta el trabajo es $\displaystyle\int_0^{2\pi}Q_\varphi\dd\varphi=\pi mR^2\neq0$. $Q_\varphi$ tiene dimensiones de momento de una fuerza, porque $\varphi$ es un ángulo.
+\end{ejemplo}
+
+\subsection{Potenciales dependientes de la velocidad}
+La forma $L=T-U$ sigue valiendo si las fuerzas salen de un \emph{potencial generalizado} $U(\bm q,\dot{\bm q},t)$ mediante
+\begin{equation}Q_j=-\pd U{q_j}+\dv{}t\pd U{\dot q_j}.\label{eq:Ugen}\end{equation}
+
+\begin{problema}{4}[Fuerza de Lorentz][prob:4]
+Demostrar que la fuerza de Lorentz se obtiene con un lagrangiano de potencial generalizado $U=q\phi-\frac qc\,\vA\cdot\vv$.
+\end{problema}
+\begin{resolucion}
+Usamos componentes $x_i$ y sumamos sobre índices repetidos. Los campos son $\vE=-\nabla\phi-\frac1c\pd{\vA}t$ y $\vB=\nabla\times\vA$.
+\begin{enumerate}
+\item \paso{Derivadas de} $U=q\phi(\vr,t)-\frac qcA_jv_j$:
+\[\pd U{x_i}=q\,\partial_i\phi-\frac qc\,v_j\,\partial_iA_j,\qquad\pd U{v_i}=-\frac qcA_i.\]
+\item \paso{Derivada total} de $A_i(\vr(t),t)$: $\ \displaystyle\dv{A_i}t=\pd{A_i}t+v_j\,\partial_jA_i.$
+\item \paso{Fuerza} \eqref{eq:Ugen}:
+\[Q_i=-q\,\partial_i\phi+\frac qc\,v_j\,\partial_iA_j-\frac qc\Bigl(\pd{A_i}t+v_j\,\partial_jA_i\Bigr)=q\underbrace{\Bigl(-\partial_i\phi-\frac1c\pd{A_i}t\Bigr)}_{E_i}+\frac qc\,v_j(\partial_iA_j-\partial_jA_i).\]
+\item \paso{El último término es} $\vv\times\vB$. Por la regla del doble producto vectorial,
+\[[\vv\times(\nabla\times\vA)]_i=v_j\,\partial_iA_j-v_j\,\partial_jA_i.\]
+\item \paso{Resultado}:
+\[\res{\vF=q\Bigl(\vE+\frac1c\,\vv\times\vB\Bigr)}\qquad L=\tfrac12mv^2-q\phi+\frac qc\,\vA\cdot\vv.\]
+\end{enumerate}
+El momento conjugado no es $m\vv$, sino $\ \vp=\pd L{\vv}=m\vv+\frac qc\vA$.
+\end{resolucion}
+
+\begin{observacion}[Invariancia de gauge]
+El cambio $\vA\to\vA+\nabla\chi$, $\phi\to\phi-\frac1c\pd\chi t$ no altera los campos. En el lagrangiano,
+\[L\to L+\frac qc\Bigl(\pd\chi t+\vv\cdot\nabla\chi\Bigr)=L+\dv{}t\Bigl(\frac qc\chi\Bigr):\]
+es exactamente el problema \pr{3} con $F=q\chi/c$.
+\end{observacion}
+
+\begin{observacion}[Rozamiento viscoso]
+Con $\vF_i^{\,\prime}=-\lambda_i\vv_i$ y $\mathcal F\defeq\frac12\sum_i\lambda_iv_i^2$ (función de Rayleigh), la primera identidad del teorema \ref{teo:Q} da $Q_j'=-\pd{\mathcal F}{\dot q_j}$, y $\ \displaystyle\dv{}t\pd L{\dot q_j}-\pd L{q_j}+\pd{\mathcal F}{\dot q_j}=0$.
+\end{observacion}
+
+\subsection{Estructura de la energía cinética}
+\begin{proposicion}[$T=T_2+T_1+T_0$][prop:T]
+\begin{equation}T=\underbrace{\tfrac12\sum_{a,b}A_{ab}(\bm q,t)\,\dot q_a\dot q_b}_{T_2}+\underbrace{\sum_ab_a(\bm q,t)\,\dot q_a}_{T_1}+\underbrace{c(\bm q,t)}_{T_0},\end{equation}
+\begin{equation*}A_{ab}=\sum_im_i\pd{\vr_i}{q_a}\cdot\pd{\vr_i}{q_b},\qquad b_a=\sum_im_i\pd{\vr_i}{q_a}\cdot\pd{\vr_i}t,\qquad c=\tfrac12\sum_im_i\Bigl(\pd{\vr_i}t\Bigr)^2.\end{equation*}
+Si las ligaduras son esclerónomas, $\pd{\vr_i}t=\bm0$ y $T=T_2$. Además (Euler), $\ \displaystyle\sum_j\dot q_j\pd T{\dot q_j}=2T_2+T_1$.
+\end{proposicion}
+\begin{demostracion}
+\begin{enumerate}
+\item Se sustituye \eqref{eq:vel} en $T=\frac12\sum_im_i\dot{\vr}_i\cdot\dot{\vr}_i$ y se agrupan los términos por grados en $\dot q$.
+\item \paso{Euler}: $T_n$ es homogénea de grado $n$, $T_n(\bm q,\kappa\dot{\bm q})=\kappa^nT_n(\bm q,\dot{\bm q})$. Derivando respecto de $\kappa$ en $\kappa=1$, $\sum_j\dot q_j\pd{T_n}{\dot q_j}=nT_n$.\qedfin
+\end{enumerate}
+\end{demostracion}
+
+\section{Simetrías y leyes de conservación}\label{sec:sim}
+\subsection{Momentos conjugados y coordenadas cíclicas}
+\begin{definicion}[Momento conjugado, coordenada cíclica][def:p]
+\begin{equation}p_j\defeq\pd L{\dot q_j}.\end{equation}
+La coordenada $q_j$ es \emph{cíclica} si no aparece en $L$. Entonces, por \eqref{eq:lag}, $\ \dot p_j=0$.
+\end{definicion}
+
+\begin{ejemplo}[Fuerza central]
+$L=\frac12m(\dot r^2+r^2\dot\varphi^2)-U(r)$: $\varphi$ es cíclica y $p_\varphi=mr^2\dot\varphi$ se conserva. Es el momento angular del tema 4. La ecuación radial, $m\ddot r-mr\dot\varphi^2+U'(r)=0$, sale sin calcular ninguna aceleración en polares.
+\end{ejemplo}
+
+\begin{ejemplo}[Partícula en un cono]
+Superficie $z=r\cot\alpha$, sin rozamiento, con la gravedad según $-\kk$. Como $\dot z=\dot r\cot\alpha$ y $1+\cot^2\alpha=1/\sin^2\alpha$,
+\[L=\tfrac12m\Bigl(\frac{\dot r^2}{\sin^2\alpha}+r^2\dot\varphi^2\Bigr)-mgr\cot\alpha,\]
+\[p_\varphi=mr^2\dot\varphi=\cte,\qquad\ddot r-r\dot\varphi^2\sin^2\alpha+g\sin\alpha\cos\alpha=0.\]
+La órbita horizontal de radio $r_0$ cumple $\ \dot\varphi^2=\dfrac{g\cot\alpha}{r_0}$.
+\end{ejemplo}
+
+\subsection{La función energía}
+\begin{teorema}[Conservación de la función energía][teo:h]
+Sea $\ h\defeq\displaystyle\sum_jp_j\dot q_j-L.$ Sobre las trayectorias,
+\begin{equation}\res{\dv ht=-\pd Lt}\end{equation}
+Si $V$ no depende de las velocidades, $\ h=T_2-T_0+V$; con ligaduras esclerónomas, $h=T+V=E$.
+\end{teorema}
+\begin{demostracion}
+\begin{enumerate}
+\item Con $\dot p_j=\pd L{q_j}$ (ecuación de Lagrange):
+\[\dv ht=\sum_j(\dot p_j\dot q_j+p_j\ddot q_j)-\sum_j\Bigl(\pd L{q_j}\dot q_j+\pd L{\dot q_j}\ddot q_j\Bigr)-\pd Lt=-\pd Lt.\]
+\item Por la proposición \ref{prop:T}, $\ h=(2T_2+T_1)-(T_2+T_1+T_0-V)=T_2-T_0+V$; y si $T_1=T_0=0$, $h=T+V$.\qedfin
+\end{enumerate}
+\end{demostracion}
+
+\begin{ejemplo}[Varilla que gira: $h$ se conserva y $E$ no]
+Cuenta en una varilla horizontal que gira con $\varphi=\omega t$ impuesto: $T_2=\frac12m\dot r^2$, $T_1=0$, $T_0=\frac12m\omega^2r^2$, $V=0$.
+\[L=\tfrac12m(\dot r^2+\omega^2r^2)\ \Rightarrow\ \ddot r=\omega^2r\ \Rightarrow\ r=r_0\cosh\omega t\quad(\dot r_0=0),\]
+\[h=\tfrac12m(\dot r^2-\omega^2r^2)=-\tfrac12m\omega^2r_0^2=\cte,\qquad E=\tfrac12m(\dot r^2+\omega^2r^2)=\tfrac12m\omega^2r_0^2\cosh2\omega t.\]
+La energía crece porque el motor que mantiene $\omega$ trabaja. «¿Se conserva $h$?» y «¿es $h$ la energía?» son preguntas independientes.
+\end{ejemplo}
+
+\subsection{Teorema de Noether}
+\begin{teorema}[Noether][teo:noether]
+Si $L$ es invariante, a primer orden en $\varepsilon$, bajo $q_j\to q_j+\varepsilon\,\psi_j(\bm q)$, entonces
+\begin{equation}\res{I=\sum_jp_j\,\psi_j(\bm q)=\cte}\end{equation}
+\end{teorema}
+\begin{demostracion}
+\[0=\dv L\varepsilon\Big|_{0}=\sum_j\Bigl(\pd L{q_j}\,\psi_j+\pd L{\dot q_j}\,\dot\psi_j\Bigr)\overset{\eqref{eq:lag}}=\sum_j\bigl(\dot p_j\,\psi_j+p_j\,\dot\psi_j\bigr)=\dv{}t\sum_jp_j\psi_j.\tag*{\qedg}\]\qedno
+\end{demostracion}
+
+\begin{corolario}[Leyes de conservación de un sistema aislado][cor:cons2]
+\begin{enumerate}[label=(\roman*)]
+\item \emph{Homogeneidad del espacio}: $\vr_i\to\vr_i+\varepsilon\bm n$ da $\ I=\bm n\cdot\sum_i\vp_i$; se conserva $\vP$.
+\item \emph{Isotropía del espacio}: $\vr_i\to\vr_i+\varepsilon\,\bm n\times\vr_i$ da $\ I=\sum_i\vp_i\cdot(\bm n\times\vr_i)=\bm n\cdot\sum_i\vr_i\times\vp_i$; se conserva el momento angular $\bm\ell$.
+\item \emph{Homogeneidad del tiempo}: $\pd Lt=0$; se conserva $h$.
+\end{enumerate}
+\end{corolario}
+
+\subsection{Partícula relativista}
+\begin{problema}{10}[Lagrangiano relativista][prob:10]
+Una partícula en una dimensión tiene $L=-mc^2\sqrt{1-\dot x^2/c^2}+Fx$, con $F$ constante. (a)~Hallar $p_x$ y la energía conservada. (b)~Si parte del reposo en $x(0)=0$, hallar $v(t)$ y $x(t)$. (c)~Comprobar el límite $Ft\ll mc$ y que $v\to c$ cuando $t\to\infty$.
+\end{problema}
+\begin{resolucion}
+Escribimos $\gamma=(1-\dot x^2/c^2)^{-1/2}$.
+\begin{apartados}
+\item \paso{Momento}:
+\[p_x=\pd L{\dot x}=-mc^2\cdot\tfrac12\Bigl(1-\frac{\dot x^2}{c^2}\Bigr)^{-1/2}\Bigl(-\frac{2\dot x}{c^2}\Bigr)\ \Rightarrow\ \res{p_x=\frac{m\dot x}{\sqrt{1-\dot x^2/c^2}}=\gamma m\dot x}\]
+\paso{Energía}: $\pd Lt=0$, luego se conserva
+\[h=p_x\dot x-L=\gamma m\dot x^2+\frac{mc^2}\gamma-Fx=\gamma m\Bigl[\dot x^2+c^2\Bigl(1-\frac{\dot x^2}{c^2}\Bigr)\Bigr]-Fx\ \Rightarrow\ \res{h=\gamma mc^2-Fx}\]
+Aquí $L\neq T-V$: lo que define el lagrangiano es que dé las ecuaciones correctas.
+\item \paso{Velocidad}: $\dot p_x=\pd Lx=F$ y $p_x(0)=0$ dan $\gamma mv=Ft$. Elevando al cuadrado,
+\[\frac{m^2v^2}{1-v^2/c^2}=F^2t^2\ \Rightarrow\ v^2\Bigl(m^2+\frac{F^2t^2}{c^2}\Bigr)=F^2t^2\ \Rightarrow\ \res{v(t)=\frac{Ft/m}{\sqrt{1+(Ft/mc)^2}}}\]
+\paso{Posición}: con $w=1+(Ft'/mc)^2$, $\dd w=\frac{2F^2t'}{m^2c^2}\dd t'$,
+\[x(t)=\int_0^t\frac{Ft'/m}{\sqrt{1+(Ft'/mc)^2}}\dd t'=\frac{mc^2}{2F}\int\frac{\dd w}{\sqrt w}\ \Rightarrow\ \res{x(t)=\frac{mc^2}F\Biggl[\sqrt{1+\Bigl(\frac{Ft}{mc}\Bigr)^2}-1\Biggr]}\]
+\paso{Comprobación}: $\gamma mc^2=mc^2\sqrt{1+(Ft/mc)^2}=mc^2+Fx$, es decir, $h=mc^2$ constante.
+\item \paso{Límite no relativista}, $Ft\ll mc$: $\ v\simeq\dfrac{Ft}m,\qquad x\simeq\dfrac{mc^2}F\cdot\dfrac12\Bigl(\dfrac{Ft}{mc}\Bigr)^2=\dfrac{Ft^2}{2m}.$
+
+\paso{Tiempos largos}: $\ v=\dfrac{c}{\sqrt{1+(mc/Ft)^2}}\simeq c\Bigl[1-\dfrac12\Bigl(\dfrac{mc}{Ft}\Bigr)^2\Bigr]\to c,\qquad x\simeq ct-\dfrac{mc^2}F.$
+\end{apartados}
+En el plano $(ct,x)$ el movimiento es una hipérbola, $\bigl(x+\frac{mc^2}F\bigr)^2-c^2t^2=\bigl(\frac{mc^2}F\bigr)^2$ (figura~\ref{fig:rel}).
+\end{resolucion}
+
+\begin{figure}[!htb]\centering
+\begin{tikzpicture}
+\begin{axis}[oscuro,name=a,width=7.4cm,height=5.8cm,xmin=0,xmax=5,ymin=0,ymax=1.6,xlabel={$Ft/mc$},ylabel={$v/c$},title={(a) Velocidad},legend pos=south east]
+\addplot[acc,line width=1.2pt,domain=0:5,samples=90]{x/sqrt(1+x^2)}; \addlegendentry{relativista}
+\addplot[c4,dashed,line width=0.8pt,domain=0:1.6,samples=2]{x}; \addlegendentry{$Ft/m$}
+\addplot[muted,densely dotted,line width=0.8pt,domain=0:5,samples=2]{1}; \addlegendentry{$c$}
+\end{axis}
+\begin{axis}[oscuro,at={(a.right of south east)},anchor=left of south west,xshift=0.2cm,width=7.4cm,height=5.8cm,xmin=0,xmax=5,ymin=0,ymax=5,xlabel={$Ft/mc$},ylabel={$Fx/mc^2$},title={(b) Posición},legend pos=north west]
+\addplot[acc,line width=1.2pt,domain=0:5,samples=90]{sqrt(1+x^2)-1}; \addlegendentry{relativista}
+\addplot[c4,dashed,line width=0.8pt,domain=0:3.162,samples=50]{x^2/2}; \addlegendentry{$Ft^2/2m$}
+\addplot[muted,densely dotted,line width=0.8pt,domain=1:5,samples=2]{x-1}; \addlegendentry{asíntota}
+\end{axis}
+\end{tikzpicture}
+\caption{Problema \pr{10}: movimiento con fuerza constante.}\label{fig:rel}
+\end{figure}
+
+\section{Ligaduras con multiplicadores}
+A veces interesa la fuerza de ligadura, o la ligadura no se puede integrar. Entonces no se eliminan coordenadas: se añaden multiplicadores.
+
+\begin{teorema}[Ecuaciones de Lagrange con multiplicadores][teo:mult]
+Si las $n$ coordenadas cumplen $k$ ligaduras lineales en las velocidades,
+\begin{equation}\sum_{j=1}^na_{lj}(\bm q,t)\,\dot q_j+a_{l0}(\bm q,t)=0,\qquad l=1,\dots,k,\label{eq:nohol}\end{equation}
+el movimiento cumple
+\begin{equation}\res{\dv{}t\pd L{\dot q_j}-\pd L{q_j}=\sum_{l=1}^k\lambda_l(t)\,a_{lj}}\label{eq:lagmult}\end{equation}
+Son $n+k$ ecuaciones para $q_j$ y $\lambda_l$. Si la ligadura es holónoma, $f_l(\bm q,t)=0$, se toma $a_{lj}=\pd{f_l}{q_j}$. El segundo miembro es la fuerza generalizada de ligadura.
+\end{teorema}
+\begin{demostracion}
+\begin{enumerate}
+\item D'Alembert, como en el teorema \ref{teo:Q}: $\displaystyle\sum_j\Bigl(\dv{}t\pd L{\dot q_j}-\pd L{q_j}\Bigr)\delta q_j=0$, pero ahora las $\delta q_j$ no son independientes: a $t$ fijo cumplen $\sum_ja_{lj}\,\delta q_j=0$.
+\item Restamos $\sum_l\lambda_l\sum_ja_{lj}\,\delta q_j=0$, con $\lambda_l$ por determinar:
+\[\sum_j\Bigl(\dv{}t\pd L{\dot q_j}-\pd L{q_j}-\sum_l\lambda_la_{lj}\Bigr)\delta q_j=0.\]
+\item Hay $k$ coordenadas dependientes; elegimos las $k$ funciones $\lambda_l$ para que se anulen sus paréntesis. Las otras $n-k$ variaciones son independientes, así que los demás también se anulan.
+\end{enumerate}
+En la última transparencia falta el $\dv{}t$ delante de $\pd L{\dot q_j}$ en esta ecuación.
+\end{demostracion}
+
+\begin{ejemplo}[Un gnomo sobre una seta]
+Un gnomo resbala sin rozamiento desde lo alto de una seta semiesférica de radio $R$. ¿Cuándo pierde el contacto? Con $\varphi$ medido desde la horizontal (figura~\ref{fig:gnomo}a) y la ligadura $f=r-R=0$:
+\begin{enumerate}
+\item \paso{Lagrangiano sin imponer la ligadura}: $\ L=\tfrac12m(\dot r^2+r^2\dot\varphi^2)-mgr\sin\varphi.$
+\item \paso{Ecuaciones} \eqref{eq:lagmult}, con $\pd fr=1$ y $\pd f\varphi=0$:
+\[m\ddot r-mr\dot\varphi^2+mg\sin\varphi=\lambda,\qquad\dv{}t(mr^2\dot\varphi)+mgr\cos\varphi=0.\]
+\item \paso{Imponemos} $r=R$: $\ \lambda=m(g\sin\varphi-R\dot\varphi^2)$, que es la reacción normal.
+\item \paso{Energía}, desde el reposo arriba: $\ \tfrac12mR^2\dot\varphi^2=mgR(1-\sin\varphi)$, luego
+\[\res{\lambda=mg\,(3\sin\varphi-2)}\]
+\end{enumerate}
+La seta sólo puede empujar. El contacto se pierde cuando $\lambda=0$, en $\sin\varphi=\frac23$, $\varphi\simeq41{,}8\grad$, a una altura $\frac23R$.
+\end{ejemplo}
+
+\begin{figure}[!htb]\centering
+\begin{tikzpicture}
+\begin{scope}[scale=1.05]
+\def\R{2.25}\pgfmathsetmacro{\pc}{asin(2/3)}
+\fill[c5,opacity=0.10] (-\R,0) arc[start angle=180,end angle=0,radius=\R]--cycle; \draw[c5,line width=0.9pt] (-\R,0) arc[start angle=180,end angle=0,radius=\R];
+\draw[muted,line width=0.6pt] (-2.9,0)--(3.4,0);
+\pgfmathsetmacro{\vx}{\R*cos(\pc)}\pgfmathsetmacro{\vy}{\R*sin(\pc)}
+\draw[aux] (0,0)--(\pc:\R); \draw[aux] (0,0)--(0,\R);
+% vuelo tras despegar: v² = 2gR/3, dirección (sen, -cos)
+\pgfmathsetmacro{\vv}{sqrt(2*\R/3)}
+\draw[gold,line width=1pt,domain=0:0.87,samples=40,variable=\t] plot ({\vx+\vv*sin(\pc)*\t},{\vy-\vv*cos(\pc)*\t-0.5*\t*\t});
+\draw[gold,line width=1pt] (90:\R) arc[start angle=90,end angle=\pc,radius=\R];
+\foreach \f in {90,75,60}{\node[punto=sky,minimum size=5pt] at (\f:\R){};} \node[punto=gold,minimum size=6.5pt] at (\pc:\R){};
+\draw[vec,acc] (60:\R)--(60:\R+0.62) node[et,text=acc,right=0pt]{$\lambda\,\hr$};
+\draw[fg,line width=0.5pt] (0:0.7) arc[start angle=0,end angle=\pc,radius=0.7]; \node[et] at (20:0.98){$\varphi$};
+\node[et,anchor=north west] at ($(0,0)!0.62!(\pc:\R)+(0.02,0.02)$){$R$};
+\node[et] at (0.1,-0.5){(a)};
+\end{scope}
+\begin{axis}[oscuro,xshift=5.4cm,yshift=-0.15cm,width=6.6cm,height=4.8cm,xmin=0,xmax=90,ymin=-2.1,ymax=1.1,x dir=reverse,xlabel={$\varphi$ (grados)},ylabel={$\lambda/mg$},xtick={0,30,60,90},title={(b) Reacción}]
+\addplot[acc,line width=1.1pt,domain=41.81:90,samples=50]{3*sin(x)-2}; \addplot[muted,dashed,line width=0.7pt,domain=0:41.81,samples=50]{3*sin(x)-2};
+\addplot[only marks,mark=*,mark size=2pt,gold] coordinates{(41.81,0)};
+\end{axis}
+\end{tikzpicture}
+\caption{(a) El gnomo se despega en $\sin\varphi=2/3$ (dorado) y sigue una parábola. (b) El multiplicador es la fuerza de ligadura; más allá de $\lambda=0$ (a trazos) la solución con $r=R$ ya no es física.}\label{fig:gnomo}
+\end{figure}
+
+\begin{ejemplo}[Disco que rueda por un plano inclinado]
+Disco homogéneo de masa $M$ y radio $R$ que rueda sin deslizar; $y$ es la distancia recorrida hacia abajo y $\theta$ el ángulo girado. Ligadura $f=y-R\theta=0$.
+\[L=\tfrac12M\dot y^2+\tfrac12\bigl(\tfrac12MR^2\bigr)\dot\theta^2+Mgy\sin\alpha,\]
+\[M\ddot y-Mg\sin\alpha=\lambda,\qquad\tfrac12MR^2\ddot\theta=-\lambda R.\]
+Con $\ddot y=R\ddot\theta$, la segunda da $\lambda=-\frac12M\ddot y$; en la primera, $\frac32\ddot y=g\sin\alpha$:
+\[\res{\ddot y=\tfrac23\,g\sin\alpha,\qquad\lambda=-\tfrac13Mg\sin\alpha}\]
+$\lambda$ es la fuerza de rozamiento estático, y $-\lambda R$ su momento respecto del centro. No trabaja, así que la energía se conserva.
+\end{ejemplo}
+
+\begin{ejemplo}[Un patín que no baja la cuesta (ligadura no holónoma)][ej:patin]
+Un patín de masa $m$ y momento de inercia $I$ está sobre un plano liso inclinado un ángulo $\alpha$, con $x$ cuesta abajo e $y$ horizontal. Sólo puede avanzar en la dirección de la cuchilla, $(\cos\theta,\sin\theta)$:
+\[\dot x\sin\theta-\dot y\cos\theta=0,\qquad L=\tfrac12m(\dot x^2+\dot y^2)+\tfrac12I\dot\theta^2+mgx\sin\alpha.\]
+\begin{enumerate}
+\item \paso{Ecuaciones} \eqref{eq:lagmult}, con $a_x=\sin\theta$, $a_y=-\cos\theta$, $a_\theta=0$:
+\[m\ddot x=mg\sin\alpha+\lambda\sin\theta,\qquad m\ddot y=-\lambda\cos\theta,\qquad I\ddot\theta=0.\]
+\item \paso{Giro}: $\theta=\omega t$ (tomamos $\theta(0)=0$ y el patín inicialmente quieto en el origen).
+\item \paso{Velocidad a lo largo de la cuchilla} $u$, con $\dot x=u\cos\theta$, $\dot y=u\sin\theta$. Multiplicando las dos primeras por $\cos\theta$ y $\sin\theta$ y sumando, $\lambda$ desaparece:
+\[\dot u=\ddot x\cos\theta+\ddot y\sin\theta=g\sin\alpha\cos\omega t\ \Rightarrow\ u=\frac{g\sin\alpha}\omega\sin\omega t.\]
+\item \paso{Integrando} $\dot x=u\cos\omega t$ y $\dot y=u\sin\omega t$, con $\rho\defeq\dfrac{g\sin\alpha}{4\omega^2}$:
+\[\res{x=\rho\,(1-\cos2\omega t),\qquad y=\rho\,(2\omega t-\sin2\omega t)}\]
+\end{enumerate}
+Otra cicloide, como en la braquistócrona. El patín nunca baja más de $2\rho$ y avanza, de media, \emph{en horizontal} con velocidad $2\rho\omega$ (figura~\ref{fig:patin}). La fuerza de la cuchilla es $\lambda=-2mg\sin\alpha\sin\omega t$.
+\end{ejemplo}
+
+\begin{figure}[!htb]\centering
+\begin{tikzpicture}
+\begin{axis}[limpio,axis equal image,width=15cm,xmin=-0.9,xmax=20.4,ymin=-2.9,ymax=0.9,axis x line=middle,axis y line=none,xtick=\empty,ytick=\empty,xlabel={$y$ (horizontal)},x label style={at={(axis cs:20.4,0.2)},anchor=south east},clip=false]
+\addplot[acc,line width=1.1pt,domain=0:1080,samples=240]({pi/180*x-sin(x)},{-(1-cos(x))});
+\pgfplotsinvokeforeach{45,90,135,180,225,270,315,405,450,495,540,585,630,675,765,810,855,900,945,990,1035}{\edef\tmp{\noexpand\draw[gold,line width=1.5pt] (axis cs:{pi/180*#1-sin(#1)-0.42*sin(#1/2)},{-(1-cos(#1))+0.42*cos(#1/2)})--(axis cs:{pi/180*#1-sin(#1)+0.42*sin(#1/2)},{-(1-cos(#1))-0.42*cos(#1/2)});}\tmp}
+\draw[->,muted,line width=0.5pt] (axis cs:-0.9,0)--(axis cs:-0.9,-2.9) node[et,anchor=west]{$x$ (cuesta abajo)};
+\draw[<->,muted,line width=0.4pt] (axis cs:19.4,-0.05)--(axis cs:19.4,-2.0) node[midway,right,et]{$2\rho$};
+\end{axis}
+\end{tikzpicture}
+\caption{Ejemplo \ref{ej:patin}: trayectoria del patín. Los segmentos dorados son la cuchilla, que gira a velocidad constante.}\label{fig:patin}
+\end{figure}
+
+\section{Resumen operativo}
+\begin{table}[!htb]\centering\tablaest
+\caption{Fórmulas del tema.}
+\renewcommand{\arraystretch}{1.7}\begin{tabular}{ll}
+\toprule\fila{Situación}&\fila{Resultado}\\\lin
+Euler--Lagrange&$\frac{\mathrm d}{\mathrm dt}\frac{\partial F}{\partial\dot q}-\frac{\partial F}{\partial q}=0$;\quad si $F$ no depende de $t$: $\dot q\frac{\partial F}{\partial\dot q}-F=\cte$\\
+Condición integral&Euler--Lagrange para $F+\lambda G$, con $\int G\dd x=\ell$\\
+Lagrangiano&$L=T-V$;\quad $L\sim L+\dot F(\bm q,t)$\\
+Fuerza generalizada&$Q_j=\sum_i\vF_i\cdot\frac{\partial\vr_i}{\partial q_j}$;\quad $\frac{\mathrm d}{\mathrm dt}\frac{\partial T}{\partial\dot q_j}-\frac{\partial T}{\partial q_j}=Q_j$\\
+Potencial generalizado&$Q_j=-\frac{\partial U}{\partial q_j}+\frac{\mathrm d}{\mathrm dt}\frac{\partial U}{\partial\dot q_j}$;\quad Lorentz: $U=q\phi-\frac qc\vA\cdot\vv$\\
+Coordenada cíclica&$\frac{\partial L}{\partial q_j}=0\Rightarrow p_j=\frac{\partial L}{\partial\dot q_j}=\cte$\\
+Función energía&$h=\sum_jp_j\dot q_j-L=T_2-T_0+V$;\quad $\dot h=-\frac{\partial L}{\partial t}$\\
+Noether&$q_j\to q_j+\varepsilon\psi_j\ \Rightarrow\ \sum_jp_j\psi_j=\cte$\\
+Multiplicadores&$\frac{\mathrm d}{\mathrm dt}\frac{\partial L}{\partial\dot q_j}-\frac{\partial L}{\partial q_j}=\sum_l\lambda_la_{lj}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htb]\centering\tablaest
+\caption{Mapa del seminario.}
+\begin{tabular}{lll}
+\toprule\fila{Tipo}&\fila{Problemas}&\fila{Herramienta}\\\lin
+Variacional con condición integral&\pr{1}&teorema~\ref{teo:iso}, Beltrami\\
+Extremo de un tiempo de recorrido&\pr{9}&ejemplo de la distancia mínima\\
+Construir $L$ con un grado de libertad&\pr{5}, \pr{6}, \pr{7}&ecuaciones \eqref{eq:lag}\\
+Construir $L$ con dos grados de libertad&\pr{2}, \pr{8}&\eqref{eq:lag} y coordenadas cíclicas\\
+Propiedades del lagrangiano&\pr{3}, \pr{4}&regla de la cadena, ecuación \eqref{eq:Ugen}\\
+Lagrangiano no estándar&\pr{10}&teorema~\ref{teo:h}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{errores}
+\begin{itemize}
+\item Confundir $\dv{}t$ con $\pd{}t$: $\dv{}t\pd L{\dot q}$ actúa también sobre $q(t)$ y $\dot q(t)$.
+\item Sustituir una integral primera ($\dot\varphi=p_\varphi/mr^2$) en $L$ antes de derivar: las ecuaciones que salen son falsas. Se sustituye en las ecuaciones.
+\item Imponer la ligadura en $L$ cuando se buscan los multiplicadores: primero se deriva, después se impone.
+\item Calcular $T$ en un sistema no inercial.
+\item Dar por hecho que $h=E$ con ligaduras que dependen del tiempo, o que $p_j$ es siempre $mv$.
+\end{itemize}
+\end{errores}
+
+\section{Referencias}
+\begin{enumerate}[label=\textcolor{acc}{[\arabic*]},leftmargin=2em]
+\item J.\,B. Marion, \emph{Dinámica clásica de las partículas y sistemas}, Reverté, caps.~6, 7 y 10.
+\item H. Goldstein, C. Poole y J. Safko, \emph{Mecánica clásica}, Reverté, caps.~1 y 2.
+\item L.\,D. Landau y E.\,M. Lifshitz, \emph{Mecánica} (Curso de Física Teórica, vol.~1), Reverté, \S\S1--10.
+\item D. Martín Guerrero, \emph{Tema 5. Mecánica de Lagrange y principio de Hamilton} (apuntes previos).
+\item Mecánica I (100810), \emph{Tema 5: Principios variacionales y mecánica lagrangiana} (transparencias) y \emph{Problemas del Tema 5}, Universidad de Salamanca.
+\end{enumerate}
+\end{document}

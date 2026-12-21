@@ -1,0 +1,935 @@
+\documentclass[11pt,twoside]{article}
+\usepackage{mecanica}
+\tema{4}{Mecánica orbital y campos de fuerzas centrales}{Mecánica orbital y fuerzas centrales}
+\graphicspath{{./}}
+\begin{document}
+\portada{4}{Mecánica orbital y campos\\ de fuerzas centrales}{Momento angular y potencial efectivo \;·\; Órbitas de Kepler \;·\; Vector de Laplace--Runge--Lenz\\ Estabilidad y precesión \;·\; Sección eficaz y dispersión de Rutherford}{portada4}{$\displaystyle E=\tfrac12 m\dot r^2+\frac{L^2}{2mr^2}+U(r),\qquad r(\varphi)=\frac{\ell}{1+e\cos(\varphi-\varphi_0)},\qquad \dv{\sigma}{\Omega}=\frac{b}{\sin\theta}\norm{\dv{b}{\theta}}$}{16.4cm}
+\indicetema
+
+\section{Campos de fuerzas centrales}
+El tema 3 redujo el problema de dos cuerpos al de una partícula de masa $\mu$ sometida a una fuerza dirigida hacia un centro fijo. Aquí resolvemos ese problema. Escribimos $m$ para la masa; para dos cuerpos basta con sustituir $m\to\mu$.
+
+\subsection{Fuerza central y conservación del momento angular}
+\begin{definicion}[Fuerza central][def:central]
+Una fuerza es \emph{central}, con centro en $O$, si depende sólo de la distancia a $O$ y va dirigida según el vector de posición:
+\begin{equation}\vF(\vr)=F(r)\,\hr,\qquad r=\norm{\vr},\qquad \hr=\frac{\vr}{r}.\end{equation}
+Es atractiva si $F<0$ y repulsiva si $F>0$.
+\end{definicion}
+
+\begin{ejemplo}[Tres fuerzas centrales]
+Newton, Coulomb y Yukawa (interacción apantallada, con alcance $a$):
+\begin{equation*}\vF=-\frac{GMm}{r^3}\,\vr,\qquad \vF=\frac{1}{4\pi\varepsilon_0}\frac{Qq}{r^3}\,\vr,\qquad U(r)=\frac{k}{r}\,\e^{-r/a}.\end{equation*}
+Las transparencias escriben la ley de Newton sin el signo menos; hace falta para que sea atractiva.
+\end{ejemplo}
+
+\begin{proposicion}[Integrales primeras][prop:integrales]
+Si $\vF=F(r)\hr$:
+\begin{enumerate}[label=(\roman*)]
+\item la fuerza es conservativa, con $\displaystyle U(r)=-\int_{r_0}^{r}F(r')\dd r'$ \ y \ $F=-\dv{U}{r}$;
+\item el momento angular respecto de $O$ se conserva, $\dot{\vL}=\bm 0$, y el movimiento es plano;
+\item en polares sobre ese plano,
+\begin{equation}\res{L=mr^2\dot\varphi=\cte}\label{eq:L}\end{equation}
+\end{enumerate}
+\end{proposicion}
+\begin{demostracion}
+\begin{enumerate}
+\item \paso{Conservativa}: $\vF\cdot\dd\vr=F(r)\,\hr\cdot\dd\vr=F(r)\dd r$, porque $\vr\cdot\dd\vr=\tfrac12\dd(\vr\cdot\vr)=r\dd r$. Es una diferencial exacta, $-\dd U$.
+\item \paso{Momento angular}: $\displaystyle \dv{\vL}{t}=\dv{}{t}(m\vr\times\vv)=m\underbrace{\vv\times\vv}_{\bm 0}+\vr\times\vF=rF(r)\,\underbrace{\hr\times\hr}_{\bm 0}=\bm 0.$
+\item \paso{Movimiento plano}: $\vL\cdot\vr=m(\vr\times\vv)\cdot\vr=0$ en todo instante. Con $\vL$ constante, $\vr(t)$ está siempre en el plano por $O$ perpendicular a $\vL$. Si $\vL=\bm0$, el movimiento es una recta por $O$.
+\item \paso{Polares}: con $\vr=r\hr$ y $\vv=\dot r\,\hr+r\dot\varphi\,\hf$,
+\[\vL=mr\,\hr\times(\dot r\,\hr+r\dot\varphi\,\hf)=mr^2\dot\varphi\,\kk.\tag*{\qedg}\]\qedno
+\end{enumerate}
+\end{demostracion}
+
+\subsection{Segunda ley de Kepler}
+\begin{teorema}[Ley de las áreas][teo:areas]
+En cualquier campo central, el radio vector barre áreas iguales en tiempos iguales:
+\begin{equation}\res{\dv{A}{t}=\frac{L}{2m}=\cte}\label{eq:areas}\end{equation}
+\end{teorema}
+\begin{demostracion}
+En $\dd t$ el radio vector barre el triángulo de lados $\vr$ y $\dd\vr$ (figura~\ref{fig:areas}):
+\[\dd A=\tfrac12\norm{\vr\times\dd\vr}=\tfrac12\norm{\vr\times\vv}\dd t=\frac{L}{2m}\dd t.\tag*{\qedg}\]\qedno
+\end{demostracion}
+
+\begin{figure}[!htb]\centering
+\begin{tikzpicture}[scale=1]
+% izquierda: triángulo elemental
+\begin{scope}
+\coordinate (O) at (0,0);
+\coordinate (A) at (42:3.0); \coordinate (B) at (62:3.15);
+\fill[acc,opacity=0.16] (O)--(A)--(B)--cycle;
+\draw[muted,line width=0.5pt] plot[smooth,domain=20:88] ({(2.85+0.0042*(\x-20))*cos(\x)},{(2.85+0.0042*(\x-20))*sin(\x)});
+\draw[vec,fg] (O)--(A) node[pos=0.55,below right=-1pt,et]{$\vr(t)$};
+\draw[vec,sky] (O)--(B) node[pos=0.62,left=2pt,et,text=sky]{$\vr(t+\dd t)$};
+\draw[vec,gold] (A)--(B) node[pos=0.45,above right=0pt,et,text=gold]{$\dd\vr$};
+\node[punto] at (O){}; \node[et,below left=0pt] at (O){$O$};
+\node[et,text=acc] at (52:1.95){$\dd A$};
+\node[et] at (1.3,-0.75){(a)};
+\end{scope}
+% derecha: elipse e=0.6 con sectores de igual área (Kepler)
+\begin{scope}[xshift=8.6cm,yshift=1.45cm]
+\def\a{2.75}\def\ex{0.6}\def\b{2.2}
+\draw[sky,line width=0.9pt] (0,0) ellipse ({\a} and {\b});
+\coordinate (F) at ({\a*\ex},0);
+\foreach \u/\w in {-46.05/46.05, 162.1/197.9}{
+ \fill[acc,opacity=0.20] (F)--plot[domain=\u:\w,samples=40] ({\a*cos(\x)},{\b*sin(\x)})--cycle;
+ \draw[acc,line width=0.5pt] (F)--({\a*cos(\u)},{\b*sin(\u)}) (F)--({\a*cos(\w)},{\b*sin(\w)});}
+\node[punto=gold,minimum size=6pt] at (F){}; 
+\draw[->,muted,line width=0.5pt] (0.55,-1.12) node[etm,below]{centro de fuerzas}--(1.55,-0.12);
+\node[etm,anchor=west] at (2.95,0){$\Delta t$}; \node[etm,anchor=east] at (-2.95,0){$\Delta t$};
+\node[et] at (0,-2.75){(b)};
+\end{scope}
+\end{tikzpicture}
+\caption{(a) Área elemental barrida en $\dd t$. (b) Órbita kepleriana con $e=0{,}6$: los dos sectores tienen la misma área y se recorren en el mismo tiempo, así que la partícula va más deprisa cerca del centro.}\label{fig:areas}
+\end{figure}
+
+\begin{problema}{7}[Fuerza central más rozamiento][prob:7]
+Una partícula de masa $m$ está sujeta a $\bm f_1=\frac{\vr}{r}f(r)$ y a $\bm f_2=-\lambda\vv$, con $\lambda>0$. Si su momento angular inicial es $\vL_0$, hallar $\vL(t)$.
+\end{problema}
+\begin{resolucion}
+\begin{enumerate}
+\item \paso{Momento de cada fuerza}:
+\[\vr\times\bm f_1=\frac{f(r)}{r}\,\vr\times\vr=\bm0,\qquad \vr\times\bm f_2=-\lambda\,\vr\times\vv=-\frac{\lambda}{m}\,(\vr\times m\vv)=-\frac{\lambda}{m}\,\vL.\]
+\item \paso{Ecuación para $\vL$}: $\displaystyle\dv{\vL}{t}=-\frac{\lambda}{m}\vL.$ Es lineal y está desacoplada componente a componente, $\dfrac{\dd L_i}{L_i}=-\dfrac{\lambda}{m}\dd t$.
+\item \paso{Integrando} entre $0$ y $t$:
+\[\res{\vL(t)=\vL_0\,\e^{-\lambda t/m}}\]
+\end{enumerate}
+La dirección de $\vL$ no cambia: el movimiento sigue siendo plano. Su módulo decae con tiempo característico $m/\lambda$, sea cual sea $f(r)$, y la velocidad areolar decae con él (figura~\ref{fig:roz}).
+\end{resolucion}
+
+\begin{figure}[!htb]\centering
+\begin{tikzpicture}
+\begin{axis}[oscuro,name=a,width=6.4cm,height=6.0cm,axis equal image,xmin=-1.15,xmax=1.15,ymin=-1.1,ymax=1.1,xlabel={$x/r_0$},ylabel={$y/r_0$},ytick={-1,0,1},xtick={-1,0,1},title={(a) Órbita}]
+\addplot[mesh,point meta=explicit,colormap name=arco,line width=0.8pt] table[x=x,y=y,meta=t]{datos/espiral.dat};
+\addplot[only marks,mark=*,mark size=1.6pt,gold] coordinates{(0,0)};
+\end{axis}
+\begin{axis}[oscuro,at={(a.right of south east)},anchor=left of south west,xshift=0.5cm,width=7.6cm,height=6.0cm,xmin=0,xmax=13,ymin=0,ymax=1.08,xlabel={$t$},ylabel={$L/L_0$},title={(b) Momento angular},legend pos=north east]
+\addplot[acc,line width=2.6pt,opacity=0.45] table[x=t,y=L]{datos/espiral.dat}; \addlegendentry{simulación}
+\addplot[fg,dashed,line width=0.7pt] table[x=t,y=exacta]{datos/espiral.dat}; \addlegendentry{$\e^{-\lambda t/m}$}
+\end{axis}
+\end{tikzpicture}
+\caption{Problema \pr{7} con $f(r)=-1/r^2$, $m=1$, $\lambda=0{,}12$ (integración numérica). El color indica el tiempo, de azul a rojo.}\label{fig:roz}
+\end{figure}
+
+\begin{problema}{8}[Planeta en una nube de polvo][prob:8]
+Un planeta de masa $m$ está en órbita circular alrededor del Sol, de masa $M$. Entre ambos hay una distribución uniforme de polvo de densidad $\rho$. Demostrar que su efecto es el de una fuerza central atractiva $F_p=-mkr$, con $k=\frac{4\pi\rho G}{3}$.
+\end{problema}
+\begin{resolucion}
+\begin{enumerate}
+\item \paso{Simetría}: el polvo tiene simetría esférica alrededor del Sol, así que su campo es radial y sólo depende de $r$, $\bm g_p=g_p(r)\,\hr$.
+\item \paso{Teorema de Gauss} para la gravitación, $\oint_S\bm g\cdot\dd\bm S=-4\pi G M_{\mathrm{int}}$, sobre una esfera de radio $r$:
+\[g_p(r)\,4\pi r^2=-4\pi G\,\Bigl(\tfrac43\pi r^3\rho\Bigr)\quad\Longrightarrow\quad g_p(r)=-\frac{4\pi G\rho}{3}\,r.\]
+Sólo cuenta el polvo interior a la órbita; las capas exteriores no ejercen fuerza neta.
+\item \paso{Fuerza sobre el planeta}:
+\[\res{\vF_p=m\,\bm g_p=-mk\,\vr,\qquad k=\frac{4\pi\rho G}{3}}\]
+\item \paso{Ecuación de movimiento completa}: $\ m(\ddot r-r\dot\varphi^2)=-\dfrac{GMm}{r^2}-mkr$. En la órbita circular de radio $r_0$,
+\begin{equation}\dot\varphi^2=\omega_0^2+k,\qquad \omega_0^2\defeq\frac{GM}{r_0^3}:\label{eq:polvo}\end{equation}
+el planeta gira algo más deprisa que sin polvo. En la sección \ref{sec:apsidal} vemos que, además, la órbita deja de cerrarse.\qedfin
+\end{enumerate}
+\end{resolucion}
+
+\section{Reducción a un problema unidimensional}
+\subsection{Ecuaciones del movimiento y potencial efectivo}
+\begin{teorema}[Potencial efectivo][teo:uef]
+La coordenada radial se mueve como una partícula en una dimensión con el \emph{potencial efectivo}
+\begin{equation}\res{\Uef(r)=U(r)+\frac{L^2}{2mr^2}}\qquad\res{E=\tfrac12m\dot r^2+\Uef(r)=\cte}\label{eq:E}\end{equation}
+\end{teorema}
+\begin{demostracion}
+\begin{enumerate}
+\item \paso{Segunda ley en polares} (tema 1), con $\bm a=(\ddot r-r\dot\varphi^2)\hr+(2\dot r\dot\varphi+r\ddot\varphi)\hf$:
+\begin{equation}m(\ddot r-r\dot\varphi^2)=F(r),\qquad m(2\dot r\dot\varphi+r\ddot\varphi)=\frac1r\dv{}{t}(mr^2\dot\varphi)=0.\label{eq:newtonpolar}\end{equation}
+La segunda es \eqref{eq:L}.
+\item \paso{Eliminamos $\dot\varphi$} con $\dot\varphi=L/(mr^2)$:
+\[m\ddot r-\frac{L^2}{mr^3}+\dv{U}{r}=0\quad\Longleftrightarrow\quad m\ddot r=-\dv{\Uef}{r}.\]
+\item \paso{Multiplicamos por $\dot r$}:
+\[\dot r\Bigl(m\ddot r-\frac{L^2}{mr^3}+\dv Ur\Bigr)=\dv{}{t}\Bigl[\tfrac12m\dot r^2+\frac{L^2}{2mr^2}+U(r)\Bigr]=0.\]
+\item La constante es la energía, porque $\tfrac12mv^2=\tfrac12m\dot r^2+\tfrac12mr^2\dot\varphi^2=\tfrac12m\dot r^2+\dfrac{L^2}{2mr^2}$.\qedfin
+\end{enumerate}
+\end{demostracion}
+
+Las dos integrales primeras, $E$ y $L$, reducen el problema a dos \emph{cuadraturas}. De \eqref{eq:E}, $\dot r=\pm\sqrt{\frac2m\,[E-\Uef(r)]}$; separando variables, y con \eqref{eq:L}:
+\begin{equation}t-t_0=\pm\sqrt{\frac m2}\int_{r_0}^{r}\frac{\dd r'}{\sqrt{E-\Uef(r')}},\qquad \varphi-\varphi_0=\frac Lm\int_{t_0}^{t}\frac{\dd t'}{r^2(t')}.\label{eq:cuad}\end{equation}
+Y la órbita, dividiendo $\dot\varphi$ entre $\dot r$:
+\begin{equation}\varphi-\varphi_0=\pm\int_{r_0}^{r}\frac{L\dd r'}{r'^2\sqrt{2m\,[E-\Uef(r')]}}.\label{eq:cuadorb}\end{equation}
+
+\subsection{Descripción cualitativa}
+\begin{proposicion}[Lectura del diagrama $\Uef(r)$][prop:cual]
+\begin{enumerate}[label=(\roman*)]
+\item El movimiento sólo es posible donde $E\ge\Uef(r)$.
+\item En los \emph{puntos de retroceso}, $E=\Uef(r)$, se anula $\dot r$ pero no la velocidad: $v=r\dot\varphi=L/(mr)$.
+\item Con dos puntos de retroceso, $r_1\le r\le r_2$, la órbita es \emph{ligada} (acotada). Con uno solo, la partícula llega del infinito, alcanza $r_1$ y se aleja: es \emph{no ligada}.
+\item Donde $\Uef'(r_0)=0$ y $E=\Uef(r_0)$, la órbita es \emph{circular}.
+\end{enumerate}
+\end{proposicion}
+
+\begin{figure}[!htb]\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=1 by 2,vertical sep=0.55cm,x descriptions at=edge bottom},width=11.6cm,height=5.0cm,limpio,xmin=0,xmax=7.4,xtick=\empty,ytick=\empty,clip=false]
+\nextgroupplot[ymin=-0.62,ymax=0.62,ylabel={$\Uef(r)$},y label style={at={(axis description cs:-0.02,0.95)},rotate=-90,anchor=east},axis x line=middle]
+\addplot[muted,dashed,line width=0.5pt,domain=1.0:7.2,samples=80]{0.5/x^2}; 
+\addplot[muted,dashed,line width=0.5pt,domain=1.75:7.2,samples=80]{-1/x};
+\addplot[fg,line width=1.1pt,domain=0.388:7.2,samples=200]{0.5/x^2-1/x};
+\node[etm,anchor=west] at (axis cs:1.32,0.33){$L^2/2mr^2$}; \node[etm,anchor=west] at (axis cs:3.05,-0.52){$U=-k/r$}; \draw[muted,line width=0.35pt] (axis cs:3.03,-0.52)--(axis cs:2.12,-0.485);
+\addplot[c5,line width=0.7pt] coordinates{(0.4142,0.5)(7.2,0.5)}; \node[et,text=c5,anchor=south east] at (axis cs:7.2,0.5){$E_1>0$};
+\addplot[c0,line width=0.7pt] coordinates{(0.6126,-0.3)(2.7208,-0.3)}; \node[et,text=c0,anchor=west] at (axis cs:4.35,-0.335){$E_2<0$};
+\draw[c0,line width=0.35pt] (axis cs:4.3,-0.335)--(axis cs:2.79,-0.302);
+\addplot[only marks,mark=*,mark size=1.7pt,gold] coordinates{(1,-0.5)}; 
+\foreach \x in {0.6126,2.7208}{\edef\tmp{\noexpand\draw[c0,dashed,line width=0.4pt] (axis cs:\x,-0.3)--(axis cs:\x,-1.36);}\tmp}
+\draw[gold,dashed,line width=0.4pt] (axis cs:1,-0.5)--(axis cs:1,-1.36);
+\nextgroupplot[ymin=-1.5,ymax=1.5,ylabel={$\dot r$},y label style={at={(axis description cs:-0.02,0.95)},rotate=-90,anchor=east},axis x line=middle,xlabel={$r$},x label style={at={(axis description cs:1.0,0.5)},anchor=west}]
+\addplot[c0,line width=0.8pt,domain=0.6126:2.7208,samples=160]{sqrt(max(0,2*(-0.3-0.5/x^2+1/x)))}; \addplot[c0,line width=0.8pt,domain=0.6126:2.7208,samples=160]{-sqrt(max(0,2*(-0.3-0.5/x^2+1/x)))};
+\addplot[c1,line width=0.8pt,domain=0.7764:1.4040,samples=120]{sqrt(max(0,2*(-0.4587-0.5/x^2+1/x)))};\addplot[c1,line width=0.8pt,domain=0.7764:1.4040,samples=120]{-sqrt(max(0,2*(-0.4587-0.5/x^2+1/x)))};
+\addplot[c3,line width=0.8pt,domain=0.5:7.2,samples=220]{sqrt(max(0,2*(-0.5/x^2+1/x)))}; \addplot[c3,line width=0.8pt,domain=0.5:7.2,samples=220]{-sqrt(max(0,2*(-0.5/x^2+1/x)))};
+\addplot[c5,line width=0.8pt,domain=0.41422:7.2,samples=240]{sqrt(max(0,2*(0.5-0.5/x^2+1/x)))}; \addplot[c5,line width=0.8pt,domain=0.41422:7.2,samples=240]{-sqrt(max(0,2*(0.5-0.5/x^2+1/x)))};
+\addplot[only marks,mark=*,mark size=1.7pt,gold] coordinates{(1,0)};
+\node[et,text=c5,anchor=south] at (axis cs:6.2,1.16){$E_1$}; \node[et,text=c3,anchor=north] at (axis cs:6.2,0.52){$E=0$}; \node[et,text=c0,anchor=west] at (axis cs:2.78,-0.24){$E_2$};
+\node[et,anchor=north] at (axis cs:0.5,-1.5){$r_1$}; \node[et,anchor=north,text=gold] at (axis cs:1.03,-1.5){$r_0$}; \node[et,anchor=north] at (axis cs:2.72,-1.5){$r_2$};
+\draw[c0,dashed,line width=0.4pt] (axis cs:0.6126,1.5)--(axis cs:0.6126,-1.5) (axis cs:2.7208,1.5)--(axis cs:2.7208,-1.5); \draw[gold,dashed,line width=0.4pt] (axis cs:1,1.5)--(axis cs:1,-1.5);
+\end{groupplot}
+\end{tikzpicture}
+\caption{Potencial efectivo de $U=-k/r$ (arriba) y trazas en el plano $(r,\dot r)$ (abajo). Con $E_2<0$ la traza es cerrada y $r$ oscila entre $r_1$ y $r_2$; con $E_1>0$ hay un solo punto de retroceso. $E=0$ separa ambos regímenes. En $r_0$ (dorado) la órbita es circular.}\label{fig:uef}
+\end{figure}
+
+\begin{problema}{2}[Fuerza $-Kr^3$][prob:2]
+Una partícula se mueve bajo la acción de $\vF=-Kr^3\,\hr$, con $K>0$. Hallar la energía potencial y determinar para qué valor de $E$ la órbita es una circunferencia.
+\end{problema}
+\begin{resolucion}
+\begin{enumerate}
+\item \paso{Energía potencial}, con $U(0)=0$: $\displaystyle U(r)=-\int_0^r(-Kr'^3)\dd r'=\tfrac14Kr^4.$
+\item \paso{Potencial efectivo}: $\displaystyle\Uef(r)=\tfrac14Kr^4+\frac{L^2}{2mr^2}\to+\infty$ para $r\to0$ y $r\to\infty$. Todas las órbitas con $L\neq0$ son ligadas.
+\item \paso{Órbita circular}, $\Uef'(r_0)=0$:
+\[Kr_0^3-\frac{L^2}{mr_0^3}=0\quad\Longrightarrow\quad r_0^6=\frac{L^2}{mK},\qquad \frac{L^2}{m}=Kr_0^6.\]
+Es la condición $K r_0^3=mv^2/r_0$. Es un mínimo: $\Uef''(r_0)=3Kr_0^2+\dfrac{3L^2}{mr_0^4}=6Kr_0^2>0$.
+\item \paso{Energía}: con $L^2/m=Kr_0^6$,
+\[E=\tfrac14Kr_0^4+\tfrac12Kr_0^4=\tfrac34Kr_0^4,\qquad r_0^4=\Bigl(\frac{L^2}{mK}\Bigr)^{2/3},\]
+\[\res{U(r)=\tfrac14Kr^4,\qquad E_{\mathrm{circ}}=\tfrac34Kr_0^4=\tfrac34\,K^{1/3}\Bigl(\frac{L^2}{m}\Bigr)^{2/3}}\]
+\end{enumerate}
+\paso{Comprobación} con el teorema del virial (tema 2): para $U\propto r^4$, $2\langle T\rangle=4\langle U\rangle$, es decir $T=2U$ y $E=3U=\tfrac34Kr_0^4$.
+\end{resolucion}
+
+\subsection{Ecuación de Binet}
+\begin{proposicion}[Ecuación diferencial de la órbita][prop:binet]
+Con $u\defeq1/r$ como función de $\varphi$ y $L\neq0$,
+\begin{equation}\res{\dv{^2u}{\varphi^2}+u=-\frac{m}{L^2u^2}\,F\!\left(\frac1u\right)}\label{eq:binet}\end{equation}
+\end{proposicion}
+\begin{demostracion}
+\begin{enumerate}
+\item \paso{Cambio de variable} $t\to\varphi$ con $\dot\varphi=Lu^2/m$:
+\[\dot r=\dv{}{\varphi}\Bigl(\frac1u\Bigr)\dot\varphi=-\frac{u'}{u^2}\,\frac{Lu^2}{m}=-\frac Lm\,u',\qquad \ddot r=-\frac Lm\,u''\,\dot\varphi=-\frac{L^2}{m^2}\,u^2u''.\]
+\item \paso{Sustituimos} en $m\ddot r-mr\dot\varphi^2=F$, con $r\dot\varphi^2=\dfrac1u\,\dfrac{L^2u^4}{m^2}$: $\ -\dfrac{L^2u^2}{m}\,(u''+u)=F(1/u).$\qedfin
+\end{enumerate}
+\end{demostracion}
+
+\section{Órbitas circulares: estabilidad y precesión}\label{sec:apsidal}
+\subsection{Criterio de estabilidad}
+\begin{proposicion}[Estabilidad de las órbitas circulares][prop:estab]
+Una órbita circular de radio $r_0$ exige $F(r_0)<0$ y $L^2=-mr_0^3F(r_0)$. Es estable si
+\begin{equation}\res{\Uef''(r_0)=-F'(r_0)-\frac{3}{r_0}F(r_0)>0}\label{eq:estab}\end{equation}
+y entonces una perturbación pequeña hace oscilar $r$ alrededor de $r_0$ con frecuencia
+\begin{equation}\omega_r^2=\frac{\Uef''(r_0)}{m}=-\frac1m\Bigl[F'(r_0)+\frac{3F(r_0)}{r_0}\Bigr].\label{eq:wr}\end{equation}
+\end{proposicion}
+\begin{demostracion}
+\begin{enumerate}
+\item \paso{Radio}: $\Uef'(r_0)=-F(r_0)-\dfrac{L^2}{mr_0^3}=0$.
+\item \paso{Segunda derivada}, eliminando $L^2$: $\ \Uef''(r_0)=-F'(r_0)+\dfrac{3L^2}{mr_0^4}=-F'(r_0)-\dfrac{3F(r_0)}{r_0}.$
+\item \paso{Perturbación} $r=r_0+x$, $\norm x\ll r_0$, con $L$ fijo. Linealizando $m\ddot r=-\Uef'(r)$:
+\[m\ddot x=-\Uef'(r_0)-\Uef''(r_0)\,x+O(x^2)=-\Uef''(r_0)\,x.\]
+Si $\Uef''(r_0)>0$, $x$ oscila con la frecuencia \eqref{eq:wr}; si es negativa, $x$ crece exponencialmente.\qedfin
+\end{enumerate}
+\end{demostracion}
+
+\begin{ejemplo}[Leyes de potencia][ej:pot]
+Para $F=-kr^n$ con $k>0$,
+\[\Uef''(r_0)=nkr_0^{n-1}+3kr_0^{n-1}=(n+3)\,kr_0^{n-1}>0\quad\iff\quad\res{n>-3}\]
+La gravedad ($n=-2$) y el oscilador ($n=1$) lo son; una atracción $-k/r^4$ no.
+\end{ejemplo}
+
+\begin{problema}{3}[Potencial apantallado][prob:3]
+Determinar la estabilidad de las órbitas circulares en el campo $U(r)=-\frac kr\e^{-r/a}$, con $k,a>0$.
+\end{problema}
+\begin{resolucion}
+Escribimos $x\defeq r/a$.
+\begin{enumerate}
+\item \paso{Fuerza}:
+\[F(r)=-\dv Ur=\dv{}{r}\Bigl(\frac kr\e^{-r/a}\Bigr)=-k\,\e^{-r/a}\Bigl(\frac1{r^2}+\frac1{ar}\Bigr)<0.\]
+\item \paso{Derivada de la fuerza}:
+\begin{align*}F'(r)&=\frac ka\,\e^{-r/a}\Bigl(\frac1{r^2}+\frac1{ar}\Bigr)-k\,\e^{-r/a}\Bigl(-\frac2{r^3}-\frac1{ar^2}\Bigr)\\
+&=k\,\e^{-r/a}\Bigl(\frac2{r^3}+\frac2{ar^2}+\frac1{a^2r}\Bigr).\end{align*}
+\item \paso{Criterio} \eqref{eq:estab}:
+\begin{align*}\Uef''(r)&=-F'-\frac{3F}{r}=k\,\e^{-r/a}\Bigl(-\frac2{r^3}-\frac2{ar^2}-\frac1{a^2r}+\frac3{r^3}+\frac3{ar^2}\Bigr)\\
+&=\frac{k\,\e^{-r/a}}{r^3}\Bigl(1+\frac ra-\frac{r^2}{a^2}\Bigr)=\frac{k\,\e^{-x}}{r^3}\,(1+x-x^2).\end{align*}
+\item \paso{Signo}: $1+x-x^2>0$ para $0<x<\dfrac{1+\sqrt5}2$, luego
+\[\res{\text{estables}\iff r_0<\frac{1+\sqrt5}{2}\,a\simeq1{,}618\,a}\]
+El radio límite es la razón áurea, $\phi$, en unidades de $a$.
+\item \paso{Existencia}: el radio y el momento angular están ligados por \[L^2=-mr^3F=mka\,x(1+x)\,\e^{-x}.\]
+Su derivada,
+\[\dv{}{x}\bigl[x(1+x)\e^{-x}\bigr]=(1+x-x^2)\,\e^{-x},\]
+se anula en el mismo punto. Por eso, si $L^2<L^2_{\text{máx}}=mka\,\phi^3\e^{-\phi}\simeq0{,}840\,mka$ hay dos órbitas circulares, una estable (interior) y otra inestable (exterior); si $L^2>L^2_{\text{máx}}$, ninguna (figura~\ref{fig:yuk}).\qedfin
+\end{enumerate}
+\end{resolucion}
+
+\begin{figure}[!htb]\centering
+\begin{tikzpicture}
+\begin{axis}[oscuro,name=a,width=7.7cm,height=6.2cm,xmin=0.2,xmax=6,ymin=-0.32,ymax=0.32,xlabel={$r/a$},ylabel={$\Uef\,a/k$},title={(a) Potencial efectivo},legend pos=north east]
+\addplot[c0,domain=0.2:6,samples=220]{0.5/(2*x^2)-exp(-x)/x}; \addlegendentry{$0{,}50$}
+\addplot[c2,domain=0.2:6,samples=220]{0.7/(2*x^2)-exp(-x)/x}; \addlegendentry{$0{,}70$}
+\addplot[c3,domain=0.2:6,samples=220]{0.84/(2*x^2)-exp(-x)/x}; \addlegendentry{$0{,}84$}
+\addplot[c5,domain=0.2:6,samples=220]{1.0/(2*x^2)-exp(-x)/x}; \addlegendentry{$1{,}00$}
+\end{axis}
+\begin{axis}[oscuro,at={(a.right of south east)},anchor=left of south west,xshift=0.2cm,width=7.5cm,height=6.2cm,xmin=0,xmax=6,ymin=0,ymax=1,xlabel={$r_0/a$},ylabel={$L^2/(mka)$},title={(b) Órbitas circulares},legend pos=north east]
+\addplot[acc,line width=1.1pt,domain=0:1.618,samples=80]{x*(1+x)*exp(-x)}; \addlegendentry{estables}
+\addplot[rojo,dashed,line width=1.1pt,domain=1.618:6,samples=90]{x*(1+x)*exp(-x)}; \addlegendentry{inestables}
+\addplot[gold,densely dotted,line width=0.7pt] coordinates{(1.618,0)(1.618,0.84)};
+\addplot[only marks,mark=*,mark size=1.8pt,gold] coordinates{(1.618,0.84)};
+\node[et,text=gold,anchor=south west,font=\footnotesize] at (axis cs:1.68,0.02){$r_0=\phi a$};
+\end{axis}
+\end{tikzpicture}
+\caption{Problema \pr{3}. (a) $\Uef$ para varios valores de $L^2/(mka)$: el mínimo y el máximo se acercan hasta fundirse en $0{,}84$. (b) Relación entre el radio de la órbita circular y $L^2$; la rama estable acaba en el máximo.}\label{fig:yuk}
+\end{figure}
+
+\subsection{Ángulo apsidal y precesión}
+\begin{definicion}[Ángulo apsidal][def:aps]
+Los \emph{ápsides} son los puntos de distancia extrema al centro. El \emph{ángulo apsidal} $\Phi$ es el que gira el radio vector entre un mínimo y el máximo siguiente. Por \eqref{eq:cuadorb},
+\begin{equation}\Phi=\int_{r_1}^{r_2}\frac{L\dd r}{r^2\sqrt{2m\,[E-\Uef(r)]}}.\label{eq:Phi}\end{equation}
+\end{definicion}
+La órbita es simétrica respecto de cada ápside, así que se construye repitiendo el mismo arco. Se cierra si y sólo si $\Phi/\pi\in\mathbb Q$. Si no, el perihelio gira en cada oscilación radial un ángulo
+\begin{equation}\res{\Delta\varphi=2\Phi-2\pi}\label{eq:prec}\end{equation}
+
+\begin{proposicion}[Órbitas casi circulares][prop:aps]
+Para una órbita próxima a la circular estable de radio $r_0$,
+\begin{equation}\res{\Phi=\pi\,\frac{\dot\varphi}{\omega_r}=\pi\Bigl[3+\frac{r_0F'(r_0)}{F(r_0)}\Bigr]^{-1/2}}\qquad \text{si }F=-kr^n,\quad \Phi=\frac{\pi}{\sqrt{n+3}}.\label{eq:Phin}\end{equation}
+\end{proposicion}
+\begin{demostracion}
+Entre un mínimo y un máximo de $r$ pasa medio periodo radial, $\pi/\omega_r$, durante el que $\dot\varphi\simeq L/(mr_0^2)$ es constante. Con $L^2=-mr_0^3F(r_0)$ queda $\dot\varphi^2=-F(r_0)/(mr_0)$, y de \eqref{eq:wr}
+\[\frac{\omega_r^2}{\dot\varphi^2}=\frac{F'(r_0)+3F(r_0)/r_0}{F(r_0)/r_0}=3+\frac{r_0F'(r_0)}{F(r_0)}.\]
+Para $F=-kr^n$, $r_0F'/F=n$.
+\end{demostracion}
+
+\begin{figure}[!htb]\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=4 by 1,horizontal sep=0.12cm},width=5.45cm,height=5.45cm,axis equal image,hide axis,xmin=-1.08,xmax=1.08,ymin=-1.08,ymax=1.08,title style={font=\small,text=fg,at={(0.5,-0.02)},anchor=north,align=center}]
+\nextgroupplot[title={$F\propto-r$\\[1pt]\footnotesize\textcolor{muted}{$\Phi=90\grad$}}] \addplot[mesh,point meta=explicit,colormap name=arco,line width=0.9pt] table[x=x,y=y,meta=s]{datos/ros_osc.dat}; \addplot[only marks,mark=*,mark size=1.3pt,fg] coordinates{(0,0)};
+\nextgroupplot[title={$F\propto-r^{-1}$\\[1pt]\footnotesize\textcolor{muted}{$\Phi=122{,}3\grad$}}] \addplot[mesh,point meta=explicit,colormap name=arco,line width=0.7pt] table[x=x,y=y,meta=s]{datos/ros_log.dat}; \addplot[only marks,mark=*,mark size=1.3pt,fg] coordinates{(0,0)};
+\nextgroupplot[title={$F\propto-r^{-2}$\\[1pt]\footnotesize\textcolor{muted}{$\Phi=180\grad$}}] \addplot[mesh,point meta=explicit,colormap name=arco,line width=0.9pt] table[x=x,y=y,meta=s]{datos/ros_kep.dat}; \addplot[only marks,mark=*,mark size=1.3pt,fg] coordinates{(0,0)};
+\nextgroupplot[title={$F\propto-r^{-5/2}$\\[1pt]\footnotesize\textcolor{muted}{$\Phi=259{,}7\grad$}}] \addplot[mesh,point meta=explicit,colormap name=arco,line width=0.7pt] table[x=x,y=y,meta=s]{datos/ros_nk.dat}; \addplot[only marks,mark=*,mark size=1.3pt,fg] coordinates{(0,0)};
+\end{groupplot}
+\end{tikzpicture}
+\caption{Órbitas integradas numéricamente para cuatro leyes de fuerza; el color avanza con el tiempo. Se cierran el oscilador ($\Phi=\pi/2$) y Kepler ($\Phi=\pi$). En las otras dos el perihelio precesa, hacia atrás si $\Phi<\pi$ y hacia delante si $\Phi>\pi$.}\label{fig:rosetas}
+\end{figure}
+
+\begin{observacion}[Teorema de Bertrand]
+Los únicos potenciales centrales en los que \emph{todas} las órbitas ligadas son cerradas son $U=-k/r$ y $U=\tfrac12kr^2$ (se admite). Por eso una precesión, por pequeña que sea, delata que la fuerza no es exactamente kepleriana: los $43''$ por siglo de Mercurio fueron la primera prueba de la relatividad general.
+\end{observacion}
+
+\begin{ejemplo}[Precesión por el polvo del problema \pr{8}]
+Con $F=-\frac{GMm}{r^2}-mkr$ y \eqref{eq:polvo}, la ecuación \eqref{eq:wr} da
+\[\omega_r^2=-\Bigl[\frac{2GM}{r_0^3}-k\Bigr]+3\Bigl[\frac{GM}{r_0^3}+k\Bigr]=\omega_0^2+4k.\]
+Como $\dot\varphi^2=\omega_0^2+k<\omega_r^2$, el perihelio \emph{retrocede}. Para $k\ll\omega_0^2$,
+\[\Delta\varphi=2\pi\Bigl[\sqrt{\frac{\omega_0^2+k}{\omega_0^2+4k}}-1\Bigr]\simeq2\pi\Bigl[\Bigl(1+\frac{k}{2\omega_0^2}\Bigr)\Bigl(1-\frac{2k}{\omega_0^2}\Bigr)-1\Bigr]\simeq\res{-\frac{3\pi k}{\omega_0^2}=-\frac{4\pi^2\rho\,r_0^3}{M}}\tag*{\qedg}\]\qedno
+\end{ejemplo}
+
+\begin{problema}{10}[Precesión con una fuerza $-k/r$][prob:10]
+Resolver el movimiento de precesión del perihelio de una partícula de masa $m$ sometida a $\vF=-\frac kr\hr$, con $k>0$.
+\end{problema}
+\begin{resolucion}
+\begin{enumerate}
+\item \paso{Potencial}: $U(r)=k\ln(r/r_*)$, con $r_*$ una longitud de referencia arbitraria. Crece sin límite, así que todas las órbitas son ligadas. El potencial efectivo es
+\[\Uef(r)=k\ln\frac r{r_*}+\frac{L^2}{2mr^2}.\]
+\item \paso{Órbita circular}: $\Uef'(r_0)=\dfrac k{r_0}-\dfrac{L^2}{mr_0^3}=0\ \Rightarrow\ r_0^2=\dfrac{L^2}{mk}.$ Como $mv^2/r_0=k/r_0$, la velocidad $v_0=\sqrt{k/m}$ es la misma para todos los radios: es la curva de rotación plana de las galaxias (tema 2).
+\item \paso{Oscilación radial}: $\Uef''(r_0)=-\dfrac k{r_0^2}+\dfrac{3L^2}{mr_0^4}=\dfrac{2k}{r_0^2}$, luego
+\[\omega_r=\sqrt{\frac{2k}{mr_0^2}},\qquad\dot\varphi=\frac L{mr_0^2}=\sqrt{\frac k{mr_0^2}}\quad\Longrightarrow\quad \omega_r=\sqrt2\,\dot\varphi.\]
+\item \paso{Órbita casi circular}. En la variable de Binet, $F(1/u)=-ku$ y \eqref{eq:binet} queda
+\[u''+u=\frac{mk}{L^2u}=\frac{u_0^2}{u},\qquad u_0\defeq\frac1{r_0}.\]
+Con $u=u_0(1+\eta)$, $\norm\eta\ll1$: $\ \eta''+1+\eta=(1+\eta)^{-1}\simeq1-\eta\ \Rightarrow\ \eta''+2\eta=0$. Tomando $\varphi=0$ en un perihelio,
+\[\res{r(\varphi)\simeq\frac{r_0}{1+\epsilon\cos(\sqrt2\,\varphi)}}\qquad\epsilon\ll1.\]
+\item \paso{Precesión}: el perihelio se repite cuando $\sqrt2\,\varphi=2\pi N$, es decir, cada $2\Phi=\sqrt2\,\pi\simeq254{,}6\grad$:
+\[\res{\Phi=\frac\pi{\sqrt2}\simeq127{,}3\grad,\qquad\Delta\varphi=(\sqrt2-2)\,\pi\simeq-105{,}4\grad}\]
+El perihelio retrocede. Como $\sqrt2$ es irracional, la órbita no se cierra nunca y llena la corona $r_1\le r\le r_2$.
+\item \paso{Órbitas de excentricidad finita}. En los ápsides $E=\Uef(r_1)=\Uef(r_2)$, y con $q\defeq r_1/r_2$ se obtiene $\ L^2=2mk\,r_2^2\,\dfrac{\ln(1/q)}{q^{-2}-1}$. Llevado a \eqref{eq:Phi}, con $s=r/r_2$ y $\Lambda^2\defeq\dfrac{\ln(1/q)}{q^{-2}-1}$,
+\[\Phi(q)=\int_q^1\frac{\Lambda\dd s}{s^2\sqrt{\Lambda^2(1-s^{-2})-\ln s}},\]
+que ya no depende de $m$, $k$ ni $r_2$: la precesión sólo depende de la \emph{forma} de la órbita. La figura~\ref{fig:log} muestra la integral calculada numéricamente. Va de $\pi/\sqrt2$ para $q\to1$ a $\pi/2$ para $q\to0$, donde la partícula casi atraviesa el centro.\qedfin
+\end{enumerate}
+\end{resolucion}
+
+\begin{figure}[!htb]\centering
+\begin{tikzpicture}
+\begin{axis}[name=a,width=5.2cm,height=5.2cm,axis equal image,hide axis,xmin=-1.08,xmax=1.08,ymin=-1.08,ymax=1.08,title style={font=\small,text=fg},title={(a) $q=0{,}7$}]
+\addplot[mesh,point meta=explicit,colormap name=arco,line width=0.6pt] table[x=x,y=y,meta=s]{datos/log_7.dat}; \draw[muted,dashed,line width=0.4pt] (axis cs:0,0) circle[radius=1] (axis cs:0,0) circle[radius=0.7]; \addplot[only marks,mark=*,mark size=1.3pt,fg] coordinates{(0,0)};
+\end{axis}
+\begin{axis}[name=b,at={(a.outer east)},anchor=outer west,xshift=0.35cm,width=5.2cm,height=5.2cm,axis equal image,hide axis,xmin=-1.08,xmax=1.08,ymin=-1.08,ymax=1.08,title style={font=\small,text=fg},title={(b) $q=0{,}3$}]
+\addplot[mesh,point meta=explicit,colormap name=arco,line width=0.6pt] table[x=x,y=y,meta=s]{datos/log_3.dat}; \draw[muted,dashed,line width=0.4pt] (axis cs:0,0) circle[radius=1] (axis cs:0,0) circle[radius=0.3]; \addplot[only marks,mark=*,mark size=1.3pt,fg] coordinates{(0,0)};
+\end{axis}
+\begin{axis}[oscuro,at={(b.outer east)},anchor=outer west,xshift=0.1cm,width=6.3cm,height=5.4cm,xmin=0,xmax=1,ymin=88,ymax=132,ytick={90,100,...,130},xlabel={$q=r_1/r_2$},ylabel={$\Phi$ (grados)},title={(c) Ángulo apsidal}]
+\addplot[acc,line width=1.1pt] table[x=q,y=phi]{datos/apsidal_log.dat};
+\addplot[gold,dashed,line width=0.6pt] coordinates{(0,127.28)(1,127.28)}; \addplot[muted,dashed,line width=0.6pt] coordinates{(0,90)(1,90)};
+\node[et,text=gold,anchor=north west,font=\footnotesize] at (axis cs:0.02,127){$\pi/\sqrt2$}; \node[etm,anchor=south east] at (axis cs:0.98,90){$\pi/2$};
+\end{axis}
+\end{tikzpicture}
+\caption{Problema \pr{10}. (a), (b) Órbitas con $F=-k/r$ entre las circunferencias $r_1$ y $r_2$. (c) Ángulo apsidal en función del cociente entre distancias extremas.}\label{fig:log}
+\end{figure}
+
+\section{Oscilador armónico tridimensional}
+\begin{proposicion}[Solución][prop:osc]
+Para $\vF=-k\vr$, $U=\tfrac12kr^2$ y $\omega^2=k/m$,
+\begin{equation}\res{\vr(t)=\bm A\cos\omega t+\bm B\sin\omega t}\qquad \bm A=\vr_0,\quad\bm B=\frac{\vv_0}\omega,\label{eq:osc}\end{equation}
+\begin{equation}E=\frac k2\,(A^2+B^2),\qquad\vL=m\omega\,(\bm A\times\bm B).\label{eq:oscEL}\end{equation}
+\end{proposicion}
+\begin{demostracion}
+\begin{enumerate}
+\item $m\ddot{\vr}=-k\vr$ son tres osciladores independientes de la misma frecuencia. Las condiciones iniciales $\vr(0)=\bm A$ y $\vv(0)=\omega\bm B$ fijan las constantes.
+\item \paso{Energía}: con $\vv=\omega(-\bm A\sin\omega t+\bm B\cos\omega t)$ y $m\omega^2=k$,
+\begin{align*}E&=\tfrac12k\bigl(A^2\sin^2\omega t+B^2\cos^2\omega t-2\bm A\cdot\bm B\sin\omega t\cos\omega t\bigr)\\&\quad+\tfrac12k\bigl(A^2\cos^2\omega t+B^2\sin^2\omega t+2\bm A\cdot\bm B\sin\omega t\cos\omega t\bigr)=\tfrac12k(A^2+B^2).\end{align*}
+\item \paso{Momento angular}: $\vr\times\vv=\omega\,(\bm A\times\bm B\cos^2\omega t-\bm B\times\bm A\sin^2\omega t)=\omega\,\bm A\times\bm B.$\qedfin
+\end{enumerate}
+\end{demostracion}
+
+\begin{proposicion}[La órbita es una elipse centrada en $O$][prop:oscel]
+Existen vectores ortogonales $\bm C$, $\bm D$ tales que $\vr(t)=\bm C\cos(\omega t-\theta)+\bm D\sin(\omega t-\theta)$, con
+\begin{equation}\begin{pmatrix}\bm C\\\bm D\end{pmatrix}=\begin{pmatrix}\cos\theta&\sin\theta\\-\sin\theta&\cos\theta\end{pmatrix}\begin{pmatrix}\bm A\\\bm B\end{pmatrix},\qquad\tan2\theta=\frac{2\,\bm A\cdot\bm B}{A^2-B^2}.\label{eq:CD}\end{equation}
+En los ejes de $\bm C$ y $\bm D$ la órbita es $\ \dfrac{x^2}{C^2}+\dfrac{y^2}{D^2}=1.$
+\end{proposicion}
+\begin{demostracion}
+\begin{enumerate}
+\item \paso{La expresión es la misma}. Desarrollando $\cos(\omega t-\theta)$ y $\sin(\omega t-\theta)$:
+\[\vr=(\bm C\cos\theta-\bm D\sin\theta)\cos\omega t+(\bm C\sin\theta+\bm D\cos\theta)\sin\omega t,\]
+y los paréntesis son $\bm A$ y $\bm B$, porque la matriz de \eqref{eq:CD} es un giro y su inversa es la traspuesta.
+\item \paso{Ortogonalidad}:
+\[\bm C\cdot\bm D=(B^2-A^2)\sin\theta\cos\theta+\bm A\cdot\bm B\,(\cos^2\theta-\sin^2\theta)=\tfrac12(B^2-A^2)\sin2\theta+\bm A\cdot\bm B\cos2\theta=0,\]
+que es la condición sobre $\tan2\theta$ (si $A=B$, $\theta=\pi/4$).
+\item \paso{Elipse}: con $\bm C=C\,\ii$ y $\bm D=D\,\jj$, $x=C\cos(\omega t-\theta)$, $y=D\sin(\omega t-\theta)$; se eleva al cuadrado y se suma.\qedfin
+\end{enumerate}
+\end{demostracion}
+
+\begin{ejemplo}[Semiejes a partir de los datos iniciales]
+Con $\bm A=(3,0)$ y $\bm B=(1,\,1{,}5)$ (unidades arbitrarias): $\bm A\cdot\bm B=3$, $A^2=9$, $B^2=3{,}25$. Entonces
+\[\tan2\theta=\frac{6}{5{,}75}\ \Rightarrow\ \theta\simeq23{,}1\grad,\qquad \bm C\simeq(3{,}15,\,0{,}59),\quad\bm D\simeq(-0{,}26,\,1{,}38),\]
+con $C\simeq3{,}21$ y $D\simeq1{,}40$. \paso{Comprobación}: $CD\simeq4{,}5=\norm{\bm A\times\bm B}$ (el momento angular) y $C^2+D^2\simeq12{,}25=A^2+B^2$ (la energía). Es la figura~\ref{fig:osc}.
+\end{ejemplo}
+
+\begin{figure}[!htb]\centering
+\begin{tikzpicture}[scale=1.05]
+\def\c{3.2096}\def\d{1.4020}\def\g{10.56}
+\draw[eje] (-4.0,0)--(4.2,0) node[etm,right]{$x$}; \draw[eje] (0,-1.95)--(0,2.2) node[etm,above]{$y$};
+\draw[sky,line width=1pt,rotate=\g] (0,0) ellipse ({\c} and {\d});
+\draw[vec,fg] (0,0)--(3,0) node[pos=0.5,below,et]{$\bm A=\vr_0$};
+\draw[vec,fg] (0,0)--(1,1.5) node[et,above right=-1pt]{$\bm B=\vv_0/\omega$};
+\draw[vec,acc] (0,0)--(3.153,0.588) node[et,text=acc,above=1pt,pos=0.62]{$\bm C$};
+\draw[vec,gold] (0,0)--(-0.258,1.379) node[et,text=gold,above left=-1pt]{$\bm D$};
+\draw[->,sky,line width=0.8pt] ({3},{0})--++(0.42,0.63) node[et,text=sky,above right=-2pt,pos=1.0]{$\vv_0$};
+\node[punto] at (0,0){}; \node[et,below left=0pt] at (0,0){$O$};
+\end{tikzpicture}
+\caption{Oscilador tridimensional: la elipse está centrada en $O$, no en un foco. $\bm C$ y $\bm D$ son los semiejes.}\label{fig:osc}
+\end{figure}
+
+\begin{observacion}[Dos periodos distintos]
+La elipse del oscilador tiene el centro de fuerzas en su \emph{centro}: $r$ pasa por dos máximos en cada vuelta y $\Phi=\pi/2$. En la de Kepler está en un \emph{foco}: hay un solo máximo y $\Phi=\pi$. Es lo que dice \eqref{eq:Phin} con $n=1$ y $n=-2$. Además, el periodo del oscilador, $2\pi/\omega$, no depende del tamaño de la órbita.
+\end{observacion}
+
+\section{Potencial de Coulomb y órbitas de Kepler}
+Tomamos $U(r)=s\,\dfrac kr$ con $k>0$, donde $s=-1$ es el caso atractivo (gravedad, con $k=GMm$, o cargas de distinto signo) y $s=+1$ el repulsivo.
+
+\subsection{Cónicas}
+\begin{definicion}[Cónica][def:conica]
+Lugar geométrico de los puntos cuya distancia a un punto fijo (el \emph{foco}) es $e$ veces su distancia a una recta fija (la \emph{directriz}). Con el origen en el foco y $\varphi$ medido desde el vértice más próximo,
+\begin{equation}\res{r(\varphi)=\frac{\ell}{1+e\cos\varphi}}\qquad\text{es decir,}\quad\frac1r=B+A\cos\varphi,\quad B=\frac1\ell,\ A=\frac e\ell.\label{eq:conica}\end{equation}
+$e$ es la \emph{excentricidad} y $\ell=r(\pi/2)$ el \emph{semilado recto}.
+\end{definicion}
+
+\begin{table}[!htb]\centering\tablaest
+\caption{Las cuatro cónicas. $r$ y $r'$ son las distancias a los dos focos (en la parábola, $r'$ es la distancia a la directriz).}\label{tab:conicas}
+\begin{tabular}{lllll}
+\toprule
+\fila{Cónica}&\fila{$e$}&\fila{Propiedad}&\fila{$\ell$}&\fila{Puntos de retroceso}\\
+\lin
+Circunferencia&$0$&$r=\cte$&$a$&$r=a$\\
+Elipse&$0<e<1$&$r+r'=2a$&$a(1-e^2)$&$r_{1,2}=a(1\mp e)$\\
+Parábola&$1$&$r=r'$&$2r_1$&$r_1=\ell/2$\\
+Hipérbola (rama próxima)&$>1$&$r'-r=2a$&$a(e^2-1)$&$r_1=a(e-1)$\\
+Hipérbola (rama lejana)&$>1$&$r-r'=2a$&$a(e^2-1)$&$r_1=a(e+1)$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htb]\centering
+\begin{tikzpicture}
+\begin{axis}[name=a,width=8.2cm,height=7.0cm,axis equal image,hide axis,xmin=-3.7,xmax=1.6,ymin=-2.35,ymax=2.35,clip=true]
+\addplot[c0,domain=0:360,samples=100]({cos(x)},{sin(x)});
+\addplot[c1,domain=0:360,samples=140]({1.4/(1+0.4*cos(x))*cos(x)},{1.4/(1+0.4*cos(x))*sin(x)});
+\addplot[c2,domain=0:360,samples=160]({1.65/(1+0.65*cos(x))*cos(x)},{1.65/(1+0.65*cos(x))*sin(x)});
+\addplot[c3,domain=-131:131,samples=160]({2/(1+cos(x))*cos(x)},{2/(1+cos(x))*sin(x)});
+\addplot[c5,domain=-104:104,samples=160]({2.8/(1+1.8*cos(x))*cos(x)},{2.8/(1+1.8*cos(x))*sin(x)});
+\addplot[muted,dashed,line width=0.4pt] coordinates{(-3.7,0)(1.35,0)};
+\addplot[only marks,mark=*,mark size=1.8pt,gold] coordinates{(0,0)}; \addplot[only marks,mark=*,mark size=1.3pt,fg] coordinates{(1,0)};
+\node[et,text=c0,anchor=north,font=\footnotesize] at (axis cs:0,0.99){$0$}; \node[et,text=c1,anchor=north,font=\footnotesize] at (axis cs:-0.667,1.51){$0{,}4$}; \node[et,text=c2,anchor=north,font=\footnotesize] at (axis cs:-1.857,2.15){$0{,}65$};
+\coordinate (pa) at (axis cs:-0.38,2.35); \coordinate (hi) at (axis cs:0.243,2.35);
+\node[et,text=gold,anchor=north west] at (axis cs:0,-0.03){$F$};
+\end{axis}
+\node[et,text=c3,anchor=south,font=\footnotesize] at (pa){$e=1$}; \node[et,text=c5,anchor=south west,font=\footnotesize] at ($(hi)+(-0.1,0)$){$1{,}8$};
+\begin{scope}[xshift=9.4cm,yshift=2.75cm,scale=0.92]
+\def\a{2.75}\def\ex{0.6}\def\b{2.2}
+\draw[sky,line width=0.9pt] (0,0) ellipse ({\a} and {\b});
+\coordinate (F) at (1.65,0); \coordinate (G) at (-1.65,0); \coordinate (P) at ({\a*cos(68)},{\b*sin(68)});
+\draw[aux] (-2.75,0)--(2.75,0) (0,-2.2)--(0,2.2);
+\draw[acc,line width=0.8pt] (F)--(P) node[pos=0.5,right,et,text=acc]{$r$}; \draw[teal,line width=0.8pt] (G)--(P) node[pos=0.5,above left=-2pt,et,text=teal]{$r'$};
+\node[punto=gold] at (F){}; \node[punto=muted] at (G){}; \node[punto] at (P){};
+\node[et,text=gold,below] at (F){$F$}; \node[etm,below] at (G){$F'$};
+\draw[|<->|,muted,line width=0.4pt] (-2.75,-2.55)--(0,-2.55) node[midway,below,et]{$a$}; \draw[|<->|,muted,line width=0.4pt] (0,-2.55)--(1.65,-2.55) node[midway,below,et]{$ae$};
+\draw[|<->|,muted,line width=0.4pt] (-3.05,0)--(-3.05,2.2) node[midway,left,et]{$b$};
+\end{scope}
+\end{tikzpicture}
+\caption{Izquierda: cónicas con el mismo foco y el mismo perihelio para varias excentricidades. Derecha: elementos de la elipse, con $b=a\sqrt{1-e^2}$.}\label{fig:conicas}
+\end{figure}
+
+\subsection{Ecuación de la órbita}
+\begin{teorema}[Órbitas de Kepler][teo:kepler]
+En el potencial $U=sk/r$ las órbitas son cónicas con un foco en el centro de fuerzas:
+\begin{equation}\res{r(\varphi)=\frac{\ell}{e\cos(\varphi-\varphi_0)-s}}\qquad\res{\ell=\frac{L^2}{mk},\qquad e=\sqrt{1+\frac{2EL^2}{mk^2}}}\label{eq:orbita}\end{equation}
+\end{teorema}
+\begin{demostracion}
+\begin{enumerate}
+\item \paso{Energía en la variable $u=1/r$}. De $\dot r=-\dfrac Lmu'$ (proposición~\ref{prop:binet}),
+\[E=\frac{L^2}{2m}\,(u'^2+u^2)+sku\quad\Longrightarrow\quad u'^2+u^2+\frac{2msk}{L^2}\,u=\frac{2mE}{L^2}.\]
+\item \paso{Cambio} $z=\ell u+s$, con $\ell=L^2/(mk)$ y $s^2=1$. Multiplicando por $\ell^2$:
+\[(\ell u')^2+(\ell u)^2+2s(\ell u)=\frac{2mE}{L^2}\,\ell^2=\frac{2E\ell}{k}\quad\Longrightarrow\quad z'^2+(z-s)^2+2s(z-s)=\frac{2E\ell}k,\]
+\[z'^2+z^2=1+\frac{2E\ell}k=1+\frac{2EL^2}{mk^2}\defeq e^2.\]
+\item \paso{Integramos}: $\dfrac{\dd z}{\sqrt{e^2-z^2}}=\mp\dd\varphi\ \Rightarrow\ z=e\cos(\varphi-\varphi_0)$. Deshaciendo el cambio, $\ell/r=e\cos(\varphi-\varphi_0)-s$.\qedfin
+\end{enumerate}
+\end{demostracion}
+
+\begin{corolario}[Clasificación, caso atractivo][cor:clas]
+Con $s=-1$, comparando \eqref{eq:orbita} con la tabla~\ref{tab:conicas}:
+\begin{equation}\begin{aligned}E&=-\tfrac{mk^2}{2L^2}&&\text{circunferencia }(e=0),&\qquad E&=0&&\text{parábola }(e=1),\\ -\tfrac{mk^2}{2L^2}<E&<0&&\text{elipse }(0<e<1),&E&>0&&\text{hipérbola }(e>1).\end{aligned}\end{equation}
+En la elipse, el semieje mayor depende sólo de la energía, y el semilado recto, sólo del momento angular:
+\begin{equation}\res{a=-\frac{k}{2E}}\qquad L^2=mk\,a(1-e^2).\label{eq:aE}\end{equation}
+\end{corolario}
+\begin{demostracion}
+\begin{enumerate}
+\item El mínimo de $\Uef=-\dfrac kr+\dfrac{L^2}{2mr^2}$ está en $r_0=\dfrac{L^2}{mk}=\ell$ y vale $-\dfrac{mk^2}{2L^2}$: es la menor energía posible y da $e=0$.
+\item De $e^2-1=\dfrac{2E\ell}k$ y $\ell=a(1-e^2)$: $\ a=\dfrac\ell{1-e^2}=-\dfrac k{2E}$.
+\item \paso{Los puntos de retroceso lo confirman}. $E=\Uef(r)$ es $\ \norm E r^2-kr+\dfrac{L^2}{2m}=0$, de donde
+\begin{equation}r_{1,2}=\frac k{2\norm E}\Biggl(1\mp\sqrt{1-\frac{2\norm E L^2}{mk^2}}\Biggr)=a(1\mp e).\end{equation}
+Ambos son positivos porque $e<1$.\qedfin
+\end{enumerate}
+\end{demostracion}
+
+\begin{problema}{1}[Excentricidad a partir de las velocidades angulares][prob:1]
+Una partícula describe una órbita elíptica bajo una fuerza $F\sim r^{-2}$. Sea $n$ el cociente entre las velocidades angulares a distancia máxima y mínima del foco. Demostrar que $e=-\frac{\sqrt n-1}{\sqrt n+1}$.
+\end{problema}
+\begin{resolucion}
+\begin{enumerate}
+\item \paso{Conservación de $L$} \eqref{eq:L}: $\dot\varphi=\dfrac{L}{mr^2}$, luego
+\[n=\frac{\dot\varphi(r_2)}{\dot\varphi(r_1)}=\frac{r_1^2}{r_2^2}\le1.\]
+\item \paso{Distancias extremas} de la elipse, $r_1=a(1-e)$ y $r_2=a(1+e)$:
+\[\sqrt n=\frac{1-e}{1+e}.\]
+\item \paso{Despejamos}: $\sqrt n\,(1+e)=1-e\ \Rightarrow\ e\,(1+\sqrt n)=1-\sqrt n$, y
+\[\res{e=\frac{1-\sqrt n}{1+\sqrt n}=-\frac{\sqrt n-1}{\sqrt n+1}}\]
+\end{enumerate}
+El signo menos compensa que $n<1$. \paso{Ejemplo}: para la Tierra, $e=0{,}0167$ da $n=0{,}935$: en julio (afelio) avanza un $6{,}5$~\% menos de ángulo por día que en enero.
+\end{resolucion}
+
+\subsection{Vector de Laplace--Runge--Lenz}
+\begin{problema}{6}[Conservación del vector LRL][prob:6]
+Demostrar que el vector de Laplace--Runge--Lenz, $\vA=\vp\times\vL-mk\,\frac{\vr}{r}$, se conserva en el potencial $U(r)=-k/r$.
+\end{problema}
+\begin{resolucion}
+\begin{enumerate}
+\item \paso{Primer término}: $\dot{\vL}=\bm0$ y $\dot{\vp}=-\dfrac{k}{r^3}\,\vr$, así que
+\[\dv{}{t}(\vp\times\vL)=\dot{\vp}\times\vL=-\frac{k}{r^3}\,\vr\times\bigl[\vr\times m\dot{\vr}\bigr].\]
+\item \paso{Doble producto vectorial}, $\bm a\times(\bm b\times\bm c)=\bm b(\bm a\cdot\bm c)-\bm c(\bm a\cdot\bm b)$, con $\vr\cdot\dot{\vr}=r\dot r$:
+\[\vr\times(\vr\times\dot{\vr})=\vr\,(\vr\cdot\dot{\vr})-\dot{\vr}\,r^2=r\dot r\,\vr-r^2\dot{\vr}.\]
+\[\dv{}{t}(\vp\times\vL)=-\frac{mk}{r^3}\,(r\dot r\,\vr-r^2\dot{\vr})=mk\Bigl(\frac{\dot{\vr}}r-\frac{\dot r\,\vr}{r^2}\Bigr).\]
+\item \paso{Segundo término}: $\ \displaystyle\dv{}{t}\Bigl(\frac{\vr}{r}\Bigr)=\frac{\dot{\vr}}r-\frac{\dot r\,\vr}{r^2}.$
+\item \paso{Restando},
+\[\res{\dv{\vA}t=mk\Bigl(\frac{\dot{\vr}}r-\frac{\dot r\vr}{r^2}\Bigr)-mk\Bigl(\frac{\dot{\vr}}r-\frac{\dot r\vr}{r^2}\Bigr)=\bm0}\]
+\end{enumerate}
+El paso 1 es el único en el que interviene la fuerza, y la cancelación exige exactamente $F\propto r^{-2}$.
+\end{resolucion}
+
+\begin{proposicion}[Significado de $\vA$][prop:lrl]
+$\vA$ está en el plano de la órbita, apunta del centro de fuerzas al perihelio y su módulo es
+\begin{equation}\res{A=mk\,e}\end{equation}
+\end{proposicion}
+\begin{demostracion}
+\begin{enumerate}
+\item \paso{En el plano}: $\vA\cdot\vL=(\vp\times\vL)\cdot\vL-\frac{mk}r\,\vr\cdot\vL=0$.
+\item \paso{Producto con $\vr$}, siendo $\varphi$ el ángulo entre $\vA$ y $\vr$, y con $\vr\cdot(\vp\times\vL)=(\vr\times\vp)\cdot\vL=L^2$:
+\[Ar\cos\varphi=L^2-mkr\quad\Longrightarrow\quad\frac1r=\frac{mk}{L^2}\Bigl(1+\frac A{mk}\cos\varphi\Bigr).\]
+Es la ecuación \eqref{eq:conica} con $\ell=L^2/(mk)$ y $e=A/(mk)$. El mínimo de $r$ está en $\varphi=0$, en la dirección de $\vA$.\qedfin
+\end{enumerate}
+\end{demostracion}
+
+\begin{figure}[!htb]\centering
+\begin{tikzpicture}[scale=0.98]
+% elipse e=0.6, a=3.2, b=2.56, foco en el origen, perihelio a la derecha (x = r cos phi)
+\def\a{3.2}\def\ex{0.6}\def\b{2.56}
+\draw[sky,line width=1pt] ({-\a*\ex},0) ellipse ({\a} and {\b});
+\draw[aux] (-5.12,0)--(1.28,0);
+\node[punto=gold,minimum size=6pt] at (0,0){}; \node[et,text=gold,below left=2pt] at (0,0){$F$};
+\foreach \f/\n in {112/1,180/2,300/3}{
+  \pgfmathsetmacro{\r}{\a*(1-\ex*\ex)/(1+\ex*cos(\f))}
+  \coordinate (P\n) at ({\r*cos(\f)},{\r*sin(\f)});
+  % p x L ∝ (e + cos f, sin f);  -mk r̂ ∝ -(cos f, sin f); A ∝ (e,0). escala 1.5
+  \draw[muted,line width=0.4pt] (0,0)--(P\n);
+  \draw[->,acc,line width=0.8pt] (P\n)--++({1.5*(\ex+cos(\f))},{1.5*sin(\f)}) coordinate (Q\n);
+  \draw[->,teal,line width=0.8pt] (Q\n)--++({-1.5*cos(\f)},{-1.5*sin(\f)}) coordinate (R\n);
+  \draw[->,gold,line width=1.1pt] (P\n)--(R\n);
+  \node[punto] at (P\n){};}
+\node[et,text=acc,anchor=east] at ($(P1)!0.6!(Q1)+(-0.05,0.05)$){$\vp\times\vL$}; \node[et,text=teal,anchor=west] at ($(Q1)!0.35!(R1)+(0.06,0.05)$){$-mk\,\hr$}; \node[et,text=gold,anchor=west] at ($(R1)+(0.03,0)$){$\vA$};
+\node[et,text=gold,anchor=south] at ($(P2)!0.6!(R2)+(0.2,0.05)$){$\vA$};
+\node[et,text=acc,anchor=north east] at ($(P3)!0.6!(Q3)+(0.02,0)$){$\vp\times\vL$}; \node[et,text=teal,anchor=west] at ($(Q3)!0.4!(R3)+(0.08,0.02)$){$-mk\,\hr$}; \node[et,text=gold,anchor=south] at ($(R3)+(0.12,0)$){$\vA$};
+\draw[->,gold,line width=1.1pt] (0,0)--(0.9,0);
+\node[etm,anchor=west] at (1.36,0){perihelio};
+\end{tikzpicture}
+\caption{Vector LRL en tres puntos de una órbita con $e=0{,}6$. $\vp\times\vL$ (azul) y $-mk\hr$ (turquesa) cambian; su suma $\vA$ (dorado) no.}\label{fig:lrl}
+\end{figure}
+
+\subsection{Tercera ley de Kepler}
+\begin{teorema}[Tercera ley][teo:tercera]
+En una órbita elíptica de semieje mayor $a$, el periodo cumple
+\begin{equation}\res{\Bigl(\frac{T}{2\pi}\Bigr)^2=\frac mk\,a^3}\qquad\text{para la gravedad, }k=GMm,\quad T^2=\frac{4\pi^2}{GM}\,a^3.\label{eq:kepler3}\end{equation}
+\end{teorema}
+\begin{demostracion}
+\begin{enumerate}
+\item \paso{Área de la elipse}: $A=\pi ab=\pi a^2\sqrt{1-e^2}$. Por \eqref{eq:areas}, $\ \dfrac L{2m}=\dfrac AT\ \Rightarrow\ T=\dfrac{2\pi m\,a^2\sqrt{1-e^2}}{L}.$
+\item \paso{Al cuadrado}, con $L^2=mk\,a(1-e^2)$ de \eqref{eq:aE}:
+\[T^2=\frac{4\pi^2m^2a^4(1-e^2)}{mk\,a(1-e^2)}=\frac{4\pi^2m}{k}\,a^3.\tag*{\qedg}\]\qedno
+\end{enumerate}
+\end{demostracion}
+
+\begin{observacion}[Masa finita del Sol]
+Para dos cuerpos la masa que se mueve es $\mu=\frac{mM}{m+M}$ y $k=GmM$, luego $\mu/k=1/[G(M+m)]$. En \eqref{eq:kepler3} hay que cambiar $M\to M+m$: la constante $T^2/a^3$ varía ligeramente de un planeta a otro. La corrección mayor es la de Júpiter, $m/M\simeq10^{-3}$.
+\end{observacion}
+
+\begin{figure}[!htb]\centering
+\begin{tikzpicture}
+\begin{axis}[oscuro,name=a,width=8.4cm,height=6.4cm,xmode=log,ymode=log,xmin=0.25,xmax=50,ymin=0.09,ymax=900,xlabel={$a$ (UA)},ylabel={$T$ (años)},title={(a) Sistema solar},xtick={0.3,1,3,10,30},xticklabels={0{,}3,1,3,10,30},ytick={0.1,1,10,100},yticklabels={0{,}1,1,10,100},minor tick style={draw=none}]
+\addplot[muted,dashed,line width=0.7pt,domain=0.25:50,samples=2]{x^1.5};
+\addplot[only marks,mark=*,mark size=1.9pt,acc] coordinates{(.387,.241)(.723,.615)(1,1)(1.524,1.881)(5.203,11.862)(9.537,29.457)(19.19,84.02)(30.07,164.8)};
+\foreach \n/\x/\y in {Mercurio/.387/.241,Tierra/1/1,Júpiter/5.203/11.862,Saturno/9.537/29.457}{\edef\tmp{\noexpand\node[etm,anchor=west,fill=bg,inner sep=1pt] at (axis cs:\x*1.2,\y*0.76){\n};}\tmp}
+\node[etm,anchor=south east,fill=bg,inner sep=1pt] at (axis cs:0.66,0.72){Venus}; \node[etm,anchor=south east,fill=bg,inner sep=1pt] at (axis cs:1.39,2.2){Marte}; \node[etm,anchor=south east,fill=bg,inner sep=1pt] at (axis cs:17.4,98){Urano}; \node[etm,anchor=south east,fill=bg,inner sep=1pt] at (axis cs:27.2,195){Neptuno};
+\node[et,anchor=south east,font=\footnotesize] at (axis cs:3.0,9){pendiente $\tfrac32$};
+\end{axis}
+\begin{axis}[oscuro,at={(a.right of south east)},anchor=left of south west,xshift=0.2cm,width=6.6cm,height=6.4cm,xmin=0,xmax=2,ymin=-65,ymax=65,xlabel={$M/\pi$},ylabel={$\varphi-M$ (grados)},title={(b) Anomalía verdadera},legend pos=north east,xtick={0,0.5,1,1.5,2}]
+\addplot[c5] table[x=M,y expr=\thisrow{ex}*57.29578]{datos/anom_5000.dat}; \addlegendentry{$e=0{,}5$}
+\addplot[c0] table[x=M,y expr=\thisrow{ex}*57.29578]{datos/anom_2056.dat}; \addlegendentry{$e=0{,}206$}
+\addplot[c5,dashed,line width=0.6pt] table[x=M,y expr=\thisrow{lin}*57.29578]{datos/anom_5000.dat};
+\addplot[c0,dashed,line width=0.6pt] table[x=M,y expr=\thisrow{lin}*57.29578]{datos/anom_2056.dat};
+\end{axis}
+\end{tikzpicture}
+\caption{(a) Tercera ley: los ocho planetas sobre la recta $T=a^{3/2}$. (b) Problema \pr{4}: diferencia entre la anomalía verdadera $\varphi$ y la media $M=\omega t$. Línea continua, exacta; discontinua, orden lineal $2e\sin\omega t$. La curva azul es Mercurio.}\label{fig:kepler3}
+\end{figure}
+
+\subsection{Posición en función del tiempo}
+\begin{problema}{4}[Anomalía $\varphi(t)$ a orden lineal en $e$][prob:4]
+Determinar la ecuación que debe satisfacer la anomalía $\varphi(t)$ para una fuerza $F\sim r^{-2}$ que produce órbitas elípticas y desarrollarla en serie de la excentricidad $e$ hasta orden lineal.
+\end{problema}
+\begin{resolucion}
+\begin{enumerate}
+\item \paso{Ecuación diferencial}. Sustituimos la elipse $r=\dfrac{a(1-e^2)}{1+e\cos\varphi}$ en $mr^2\dot\varphi=L$:
+\[\dot\varphi=\frac L{mr^2}=\frac{L}{ma^2(1-e^2)^2}\,(1+e\cos\varphi)^2.\]
+\item \paso{Frecuencia media} $\omega=2\pi/T$. De $\dfrac L{2m}=\dfrac{\pi a^2\sqrt{1-e^2}}T$ sale $\dfrac L{ma^2}=\omega\sqrt{1-e^2}$, y
+\[\res{\dot\varphi=\omega\,\frac{(1+e\cos\varphi)^2}{(1-e^2)^{3/2}}}\qquad\omega^2=\frac{k}{ma^3}.\]
+\item \paso{Forma integral}, con el paso por el perihelio en $t=0$: $\displaystyle\ \omega t=(1-e^2)^{3/2}\int_0^\varphi\frac{\dd\varphi'}{(1+e\cos\varphi')^2}.$
+\item \paso{Desarrollo}: $(1-e^2)^{3/2}=1+O(e^2)$ y $(1+e\cos\varphi')^{-2}=1-2e\cos\varphi'+O(e^2)$, luego
+\[\omega t=\varphi-2e\sin\varphi+O(e^2).\]
+\item \paso{Inversión}: a orden cero $\varphi=\omega t$; en el término de orden $e$ basta con ese valor,
+\[\res{\varphi(t)=\omega t+2e\sin\omega t+O(e^2)}\qquad r(t)=a\,(1-e\cos\omega t)+O(e^2).\]
+\end{enumerate}
+\paso{Comprobación}: derivando, $\dot\varphi=\omega(1+2e\cos\omega t)$, que es la ecuación del paso 2 a primer orden. Para la Tierra la corrección máxima es $2e=1{,}91\grad$ y el error del orden lineal, $0{,}02\grad$ (figura~\ref{fig:kepler3}b).
+\end{resolucion}
+
+\begin{proposicion}[Ecuación de Kepler][prop:ecK]
+Con la \emph{anomalía excéntrica} $\psi$, definida por $r=a(1-e\cos\psi)$, el tiempo es exactamente
+\begin{equation}\res{\omega t=\psi-e\sin\psi}\qquad\tan\frac\varphi2=\sqrt{\frac{1+e}{1-e}}\,\tan\frac\psi2.\label{eq:ecK}\end{equation}
+\end{proposicion}
+\begin{demostracion}
+\begin{enumerate}
+\item \paso{Cuadratura \eqref{eq:cuad}} con $E=-\dfrac k{2a}$ y $\dfrac{L^2}{2m}=\dfrac{ka(1-e^2)}2$:
+\[t=\sqrt{\frac m2}\int_{r_1}^r\frac{r'\dd r'}{\sqrt{-\frac{k}{2a}r'^2+kr'-\frac{ka(1-e^2)}2}}=\sqrt{\frac{ma}{k}}\int_{r_1}^r\frac{r'\dd r'}{\sqrt{a^2e^2-(r'-a)^2}}.\]
+\item \paso{Cambio} $r'-a=-ae\cos\psi'$, $\dd r'=ae\sin\psi'\dd\psi'$:
+\[t=\sqrt{\frac{ma}k}\int_0^\psi a(1-e\cos\psi')\dd\psi'=\sqrt{\frac{ma^3}{k}}\,(\psi-e\sin\psi),\qquad\sqrt{\frac{ma^3}k}=\frac1\omega.\]
+\item \paso{Relación con $\varphi$}: igualando $a(1-e\cos\psi)=\dfrac{a(1-e^2)}{1+e\cos\varphi}$ se obtiene $\cos\varphi=\dfrac{\cos\psi-e}{1-e\cos\psi}$, y con $\tan^2\frac\varphi2=\dfrac{1-\cos\varphi}{1+\cos\varphi}$ resulta \eqref{eq:ecK}.\qedfin
+\end{enumerate}
+\end{demostracion}
+La ecuación $\omega t=\psi-e\sin\psi$ no tiene solución elemental para $\psi(t)$: la órbita es exacta, pero la trayectoria hay que calcularla numéricamente.
+
+\subsection{Tres cuerpos: la solución de Lagrange}
+\begin{problema}{5}[Tres masas en un triángulo equilátero][prob:5]
+Tres masas puntuales $m_1,m_2,m_3$ interaccionan gravitatoriamente. (a)~Escribir las ecuaciones del movimiento. (b)~El sistema puede rotar en su plano con distancias constantes e iguales, $d$. Determinar la velocidad angular.
+\end{problema}
+\begin{resolucion}
+Sean $\vr_i$ las posiciones respecto del CM y $\vr_{ij}=\vr_i-\vr_j$.
+\begin{enumerate}[label=\textcolor{acc}{(\alph*)}]
+\item \paso{Ecuaciones}, para $i=1,2,3$:
+\[\res{\ddot{\vr}_i=-G\sum_{j\ne i}m_j\,\frac{\vr_i-\vr_j}{\norm{\vr_i-\vr_j}^3}}\]
+Son nueve ecuaciones de segundo orden acopladas. Se conservan $\vP=\bm0$, $\vL$ y $E$, que no bastan para integrarlas en general.
+\item \paso{Distancias iguales}, $\norm{\vr_{ij}}=d$. La fuerza se simplifica sumando y restando el término $j=i$ y usando $\sum_jm_j\vr_j=\bm0$ (origen en el CM):
+\[\ddot{\vr}_i=-\frac G{d^3}\sum_{j}m_j(\vr_i-\vr_j)=-\frac G{d^3}\Bigl(\vr_i\sum_jm_j-\underbrace{\sum_jm_j\vr_j}_{\bm0}\Bigr)=-\frac{GM}{d^3}\,\vr_i,\]
+con $M=m_1+m_2+m_3$.
+Cada masa siente una fuerza \emph{central} dirigida al CM. Una rotación rígida con velocidad angular $\omega$ cumple $\ddot{\vr}_i=-\omega^2\vr_i$ para las tres a la vez si
+\[\res{\omega=\sqrt{\frac{G\,(m_1+m_2+m_3)}{d^3}}}\]
+\end{enumerate}
+El resultado vale para masas cualesquiera. Coincide con la tercera ley para dos cuerpos, $\omega^2=G(m_1+m_2)/d^3$, cuando $m_3\to0$: $m_3$ ocupa entonces los puntos de Lagrange $L_4$ o $L_5$.
+\end{resolucion}
+
+\begin{figure}[!htb]\centering
+\begin{tikzpicture}
+\begin{axis}[name=a,width=7.6cm,height=7.0cm,axis equal image,hide axis,xmin=-1.12,xmax=1.35,ymin=-1.18,ymax=1.18,title style={font=\small,text=fg},title={(a) Una masa dominante}]
+\draw[muted,line width=0.4pt,densely dotted] (axis cs:-0.0099,0) circle[radius=1];
+\pgfplotsinvokeforeach{2,5}{\addplot[c0,line width=0.45pt] table[x=x,y=y]{datos/tro_#1.dat};}
+\pgfplotsinvokeforeach{1,4}{\addplot[c1,line width=0.45pt] table[x=x,y=y]{datos/tro_#1.dat};}
+\pgfplotsinvokeforeach{0,3}{\addplot[c3,line width=0.45pt] table[x=x,y=y]{datos/tro_#1.dat};}
+\addplot[muted,dashed,line width=0.4pt] coordinates{(-0.0099,0)(0.9901,0)(0.4901,0.866)(-0.0099,0)(0.4901,-0.866)(0.9901,0)};
+\addplot[only marks,mark=*,mark size=3.4pt,gold] coordinates{(-0.0099,0)}; \addplot[only marks,mark=*,mark size=1.9pt,fg] coordinates{(0.9901,0)};
+\node[et,text=gold,anchor=east] at (axis cs:-0.07,0){$m_1$}; \node[et,anchor=west] at (axis cs:1.03,0){$m_2$}; \node[et,anchor=south west] at (axis cs:0.60,0.93){$L_4$}; \node[et,anchor=north west] at (axis cs:0.60,-0.93){$L_5$};
+\end{axis}
+\begin{axis}[name=b,at={(a.outer east)},anchor=outer west,xshift=0.6cm,width=7.8cm,height=6.1cm,axis equal image,hide axis,xmin=-1.45,xmax=1.45,ymin=-1.1,ymax=1.1,title style={font=\small,text=fg},title={(b) Masas iguales},clip=true]
+\addplot[c0,line width=0.55pt] table[x=x1,y=y1]{datos/tres_in.dat}; \addplot[c2,line width=0.55pt] table[x=x2,y=y2]{datos/tres_in.dat}; \addplot[c4,line width=0.55pt] table[x=x3,y=y3]{datos/tres_in.dat};
+\addplot[muted,dashed,line width=0.4pt] coordinates{(-0.5,-0.2887)(0.5,-0.2887)(0,0.5774)(-0.5,-0.2887)};
+\addplot[only marks,mark=*,mark size=2.1pt,c0] coordinates{(-0.5,-0.2887)}; \addplot[only marks,mark=*,mark size=2.1pt,c2] coordinates{(0.5,-0.2887)}; \addplot[only marks,mark=*,mark size=2.1pt,c4] coordinates{(0,0.5774)};
+\end{axis}
+\end{tikzpicture}
+\caption{Problema \pr{5}: la solución equilátera ligeramente perturbada (integración numérica). (a) $m_2=10^{-2}m_1$, $m_3=10^{-4}m_1$, en el sistema que gira con $\omega$: seis trayectorias de $m_3$, que \emph{libra} alrededor del vértice $L_4$ o $L_5$ del triángulo sin alejarse de él. (b) Masas iguales, en el sistema del CM: una perturbación relativa de $10^{-3}$ en una velocidad acaba destruyendo el triángulo.}\label{fig:tres}
+\end{figure}
+
+\begin{observacion}[Estabilidad]
+La solución equilátera es estable si (criterio de Routh, se admite)
+\[\frac{(m_1+m_2+m_3)^2}{m_1m_2+m_2m_3+m_3m_1}>27:\]
+una de las masas tiene que dominar. En la figura~\ref{fig:tres} el cociente vale $101$ en (a) y $3$ en (b). Sol, Júpiter y los asteroides troyanos lo cumplen de sobra.
+\end{observacion}
+
+\section{Dispersión en un campo central}
+\subsection{Potencial repulsivo y ángulo de dispersión}
+Con $s=+1$, $\Uef=\dfrac kr+\dfrac{L^2}{2mr^2}>0$ decrece siempre: sólo hay movimiento si $E>0$ y nunca hay órbitas ligadas. El único punto de retroceso sale de $Er_1^2-kr_1-\dfrac{L^2}{2m}=0$:
+\begin{equation}r_1=\frac{k}{2E}\Biggl(1+\sqrt{1+\frac{2EL^2}{mk^2}}\Biggr)=a(1+e),\qquad a\defeq\frac k{2E}.\label{eq:r1rep}\end{equation}
+
+\begin{definicion}[Parámetro de impacto, ángulo de dispersión]
+Una partícula llega del infinito con velocidad $v_0\,\ii$ sobre una recta que pasa a distancia $b$ (\emph{parámetro de impacto}) del centro. Sus constantes de movimiento son
+\begin{equation}E=\tfrac12mv_0^2,\qquad L=mv_0b.\end{equation}
+El \emph{ángulo de dispersión} $\theta$ es el que forman las velocidades asintóticas de salida y de entrada.
+\end{definicion}
+
+\begin{proposicion}[Dispersión de Coulomb][prop:coul]
+En $U=\pm k/r$,
+\begin{equation}\res{\tan\frac\theta2=\frac{k}{mv_0^2\,b}}\qquad\sin\frac\theta2=\frac1e.\label{eq:theta}\end{equation}
+\end{proposicion}
+\begin{demostracion}
+\begin{enumerate}
+\item \paso{Asíntotas}. Midiendo $\psi$ desde el eje de simetría de la hipérbola (figura~\ref{fig:disp}), \eqref{eq:orbita} con $s=1$ da $\ell/r=e\cos\psi-1$. Cuando $r\to\infty$, $\psi\to\pm\psi_0$ con $\cos\psi_0=1/e$.
+\item \paso{Geometría}: entre las dos asíntotas el radio vector gira $2\psi_0=\pi-\theta$. Luego $\ \dfrac1e=\cos\psi_0=\cos\Bigl(\dfrac\pi2-\dfrac\theta2\Bigr)=\sin\dfrac\theta2.$
+\item \paso{Excentricidad}: $\ e^2=1+\dfrac{2EL^2}{mk^2}=1+\dfrac{2\cdot\frac12mv_0^2\cdot m^2v_0^2b^2}{mk^2}=1+\Bigl(\dfrac{mv_0^2b}k\Bigr)^2.$
+\item \paso{Combinando}: $\cot^2\dfrac\theta2=\dfrac1{\sin^2\frac\theta2}-1=e^2-1=\Bigl(\dfrac{mv_0^2b}k\Bigr)^2.$
+\end{enumerate}
+En el caso atractivo la órbita es la otra rama de la misma hipérbola y el ángulo es igual en módulo, con la partícula desviada hacia el centro.
+\end{demostracion}
+
+\begin{figure}[!htb]\centering
+\begin{tikzpicture}[scale=0.98]
+% U=k/r, e=1/sin(theta/2), theta=50°, a=0.75: psi0=65°, l=a(e^2-1)
+\pgfmathsetmacro{\th}{50}\pgfmathsetmacro{\e}{1/sin(\th/2)}\pgfmathsetmacro{\l}{0.62*(\e*\e-1)}\pgfmathsetmacro{\pz}{(180-\th)/2}
+\pgfmathsetmacro{\gir}{180-\pz}\pgfmathsetmacro{\bi}{0.62*sqrt(\e*\e-1)}
+\draw[eje] (-5.2,0)--(4.2,0) node[etm,right]{$x$};
+\draw[aux] (-5.2,\bi)--(1.6,\bi);
+\draw[acc,line width=1.1pt] plot[domain=-0.83*\pz:0.83*\pz,samples=120,variable=\p] ({\l/(\e*cos(\p)-1)*cos(\gir-\p)},{\l/(\e*cos(\p)-1)*sin(\gir-\p)});
+\draw[aux] (0,0)--({4.7*cos(\gir)},{4.7*sin(\gir)}) node[et,above,text=muted]{eje de simetría};
+\pgfmathsetmacro{\rm}{0.62*(1+\e)}
+\coordinate (O) at (0,0); \coordinate (Pm) at ({\rm*cos(\gir)},{\rm*sin(\gir)});
+\draw[gold,line width=0.8pt] (O)--(Pm); \node[punto=gold] at (Pm){}; \node[et,text=gold,anchor=west] at ($(O)!0.86!(Pm)+(0.06,0.02)$){$r_1$};
+\draw[aux] (0,0)--({4.4*cos(\th)},{4.4*sin(\th)});
+\draw[->,teal,line width=0.6pt] (180:0.72) arc[start angle=180,end angle=\gir,radius=0.72]; \node[et,text=teal] at (148:0.98){$\psi_0$};
+\draw[->,teal,line width=0.6pt] ({\gir}:0.7) arc[start angle=\gir,end angle=\th,radius=0.7]; \node[et,text=teal] at (83:0.95){$\psi_0$};
+\draw[->,fg,line width=0.6pt] (0:1.15) arc[start angle=0,end angle=\th,radius=1.15]; \node[et] at (25:1.4){$\theta$};
+\draw[|<->|,muted,line width=0.4pt] (-4.55,0)--(-4.55,\bi) node[midway,left,et]{$b$};
+\draw[vec,fg] (-4.35,{\bi+0.42})--++(1.0,0) node[midway,above,et]{$\vv_0$};
+\node[punto,minimum size=6pt] at (O){}; \node[et,below] at (O){$O$};
+\end{tikzpicture}
+\caption{Geometría de la dispersión por un centro repulsivo ($\theta=50\grad$). La órbita es simétrica respecto de la recta que une $O$ con el punto de máxima aproximación $r_1$, y $2\psi_0+\theta=\pi$.}\label{fig:disp}
+\end{figure}
+
+\subsection{Sección eficaz}
+\begin{definicion}[Sección eficaz][def:sec]
+Un haz uniforme de $f$ partículas por unidad de área incide sobre un blanco. Si $\dd N$ salen dentro del ángulo sólido $\dd\Omega$, la \emph{sección eficaz diferencial} y la \emph{total} son
+\begin{equation}\dv\sigma\Omega\defeq\frac1f\,\dv N\Omega,\qquad\sigma\defeq\int\dv\sigma\Omega\dd\Omega=\frac Nf.\end{equation}
+Tienen dimensiones de área: $\sigma$ es el área efectiva que el blanco opone al haz.
+\end{definicion}
+
+\begin{teorema}[Sección eficaz clásica][teo:sec]
+Si $\theta(b)$ es una función monótona,
+\begin{equation}\res{\dv\sigma\Omega=\frac{b}{\sin\theta}\,\norm{\dv b\theta}}\label{eq:sec}\end{equation}
+\end{teorema}
+\begin{demostracion}
+\begin{enumerate}
+\item \paso{Conservación del número de partículas}: las que entran por el anillo $(b,b+\dd b)$ son las que salen entre $\theta$ y $\theta+\dd\theta$ (figura~\ref{fig:anillo}): $\ \dd N=f\cdot2\pi b\,\norm{\dd b}$, es decir, $\dd\sigma=2\pi b\,\norm{\dd b}$.
+\item \paso{Ángulo sólido} del cono correspondiente: $\dd\Omega=2\pi\sin\theta\dd\theta$.
+\item \paso{Cociente}: $\ \dfrac{\dd\sigma}{\dd\Omega}=\dfrac{2\pi b\,\norm{\dd b}}{2\pi\sin\theta\,\norm{\dd\theta}}$. El valor absoluto hace falta porque normalmente $\theta$ decrece con $b$.\qedfin
+\end{enumerate}
+\end{demostracion}
+
+\begin{figure}[!htb]\centering
+\begin{tikzpicture}[scale=0.98]
+\draw[aux] (-5.3,0)--(4.6,0);
+% anillo de entrada
+\fill[acc,opacity=0.22,even odd rule] (-4.3,0) ellipse (0.34 and 1.05) (-4.3,0) ellipse (0.25 and 0.78);
+\draw[acc,line width=0.7pt] (-4.3,0) ellipse (0.34 and 1.05) (-4.3,0) ellipse (0.25 and 0.78);
+\draw[muted,|<->|,line width=0.4pt] (-4.85,0)--(-4.85,0.9) node[midway,left,et]{$b$};
+\node[et,text=acc,anchor=south] at (-4.3,1.12){$2\pi b\dd b$};
+% trayectorias (hipérbolas de Coulomb repulsivas)
+\foreach \bb/\aa in {1.05/0.62,0.78/0.62}{
+ \pgfmathsetmacro{\e}{sqrt(1+(\bb/\aa)^2)}\pgfmathsetmacro{\pz}{acos(1/\e)}\pgfmathsetmacro{\l}{\aa*(\e*\e-1)}\pgfmathsetmacro{\g}{180-\pz}
+ \pgfmathsetmacro{\pmax}{acos((1+\l/4.42)/\e)}
+ \begin{scope}\draw[sky,line width=0.8pt] plot[domain=-\pmax:\pmax,samples=120,variable=\p] ({\l/(\e*cos(\p)-1)*cos(\g-\p)},{\l/(\e*cos(\p)-1)*sin(\g-\p)});\end{scope}}
+% cono de salida
+\pgfmathsetmacro{\ta}{2*atan(0.62/1.05)}\pgfmathsetmacro{\tb}{2*atan(0.62/0.78)}
+\draw[muted,line width=0.4pt] (0,0) circle (2.55);
+\fill[gold,opacity=0.22] (0,0)--(\ta:2.55) arc[start angle=\ta,end angle=\tb,radius=2.55]--cycle;
+\fill[gold,opacity=0.10] (\ta:2.55) arc[start angle=\ta,end angle=\tb,radius=2.55]--(-\tb:2.55) arc[start angle=-\tb,end angle=-\ta,radius=2.55]--cycle;
+\draw[gold,line width=1.6pt] (\ta:2.55) arc[start angle=\ta,end angle=\tb,radius=2.55]; \draw[gold,line width=1.6pt] (-\ta:2.55) arc[start angle=-\ta,end angle=-\tb,radius=2.55];
+\draw[gold,line width=0.4pt,dashed] (\ta:2.55)--(-\ta:2.55) (\tb:2.55)--(-\tb:2.55);
+\draw[->,fg,line width=0.6pt] (0:0.95) arc[start angle=0,end angle=\ta,radius=0.95]; \node[et] at (29:1.2){$\theta$};
+\node[et,text=gold,anchor=west] at (3.0,1.55){$\dd\Omega=2\pi\sin\theta\dd\theta$}; \draw[gold,line width=0.35pt] (2.95,1.6)--(\ta+4:2.62);
+\node[punto,minimum size=6pt] at (0,0){}; \node[et,below left] at (0,0){$O$};
+\end{tikzpicture}
+\caption{Las partículas que entran por el anillo de área $2\pi b\dd b$ salen por la franja de ángulo sólido $2\pi\sin\theta\dd\theta$.}\label{fig:anillo}
+\end{figure}
+
+\begin{problema}{9}[Esfera rígida][prob:9]
+Demostrar que la sección eficaz de colisión de partículas puntuales con una esfera muy masiva de radio $R$ es isótropa.
+\end{problema}
+\begin{resolucion}
+\begin{enumerate}
+\item \paso{Rebote}. La esfera no se mueve y el choque es elástico y liso: el ángulo de reflexión es igual al de incidencia, $\alpha$, medido desde la normal (figura~\ref{fig:esfera}). La velocidad gira
+\[\theta=\pi-2\alpha,\qquad b=R\sin\alpha=R\sin\Bigl(\frac\pi2-\frac\theta2\Bigr)=R\cos\frac\theta2\qquad(b\le R).\]
+\item \paso{Derivada}: $\ \norm{\dfrac{\dd b}{\dd\theta}}=\dfrac R2\sin\dfrac\theta2.$
+\item \paso{Sección eficaz diferencial} \eqref{eq:sec}:
+\[\dv\sigma\Omega=\frac{R\cos\frac\theta2}{\sin\theta}\cdot\frac R2\sin\frac\theta2=\frac{R^2}{2}\,\frac{\sin\frac\theta2\cos\frac\theta2}{2\sin\frac\theta2\cos\frac\theta2}\quad\Longrightarrow\quad\res{\dv\sigma\Omega=\frac{R^2}4}\]
+No depende de $\theta$: la esfera dispersa por igual en todas las direcciones.
+\item \paso{Total}: $\ \sigma=\dfrac{R^2}4\displaystyle\int\dd\Omega=\dfrac{R^2}4\cdot4\pi=\pi R^2$, el área del disco que la esfera presenta al haz. Las partículas con $b>R$ no se desvían.\qedfin
+\end{enumerate}
+\end{resolucion}
+
+\begin{figure}[!htb]\centering
+\begin{tikzpicture}[scale=1]
+\def\R{1.55}
+\begin{scope}
+\draw[aux] (-3.6,0)--(3.2,0);
+\fill[muted,opacity=0.13] (0,0) circle (\R); \draw[muted,line width=0.7pt] (0,0) circle (\R);
+\pgfmathsetmacro{\al}{35}\coordinate (P) at ({-\R*cos(\al)},{\R*sin(\al)});
+\draw[vec,acc] (-3.6,{\R*sin(\al)})--(P); \pgfmathsetmacro{\th}{180-2*\al}
+\draw[vec,acc] (P)--++(\th:2.35);
+\draw[aux] (0,0)--(P)--++({180-\al}:1.55); \draw[aux] (P)--++(1.95,0);
+\draw[fg,line width=0.5pt] ($(P)+(180:0.75)$) arc[start angle=180,end angle={180-\al},radius=0.75]; \node[et] at ($(P)+({180-\al/2}:1.0)$){$\alpha$};
+\draw[fg,line width=0.5pt] ($(P)+({180-\al}:0.62)$) arc[start angle={180-\al},end angle=\th,radius=0.62]; \node[et] at ($(P)+({180-1.5*\al}:0.87)$){$\alpha$};
+\draw[->,gold,line width=0.6pt] ($(P)+(0:0.55)$) arc[start angle=0,end angle=\th,radius=0.55]; \node[et,text=gold] at ($(P)+(50:0.82)$){$\theta$};
+\draw[|<->|,muted,line width=0.4pt] (-3.35,0)--(-3.35,{\R*sin(\al)}) node[midway,left,et]{$b$};
+\node[et,anchor=north east] at ($(0,0)!0.5!(P)+(0.02,0.04)$){$R$};
+\node[punto] at (0,0){}; \node[et] at (-0.2,-2.6){(a)};
+\end{scope}
+\begin{scope}[xshift=6.6cm]
+\fill[muted,opacity=0.13] (0,0) circle (1.0); \draw[muted,line width=0.7pt] (0,0) circle (1.0);
+\foreach \i in {-9,...,9}{\pgfmathsetmacro{\b}{\i/9.5}\pgfmathsetmacro{\al}{asin(\b)}\pgfmathsetmacro{\q}{180-2*\al}\pgfmathsetmacro{\c}{100*abs(\b)}
+ \draw[c5!\c!c0,line width=0.55pt] (-2.5,\b)--({-cos(\al)},\b)--++(\q:{1.55});}
+\node[et] at (0,-2.6){(b)};
+\end{scope}
+\end{tikzpicture}
+\caption{Problema \pr{9}. (a) Rebote en la esfera: $b=R\sin\alpha$ y $\theta=\pi-2\alpha$. (b) Haz uniforme en $b$, coloreado según $b$ (azul, central; rojo, rasante).}\label{fig:esfera}
+\end{figure}
+
+\subsection{Dispersión de Rutherford}
+\begin{teorema}[Fórmula de Rutherford][teo:ruth]
+Para $U=\pm k/r$ y partículas de velocidad $v_0$ en el infinito,
+\begin{equation}\res{\dv\sigma\Omega=\Bigl(\frac{k}{2mv_0^2}\Bigr)^2\frac1{\sin^4(\theta/2)}}\label{eq:ruth}\end{equation}
+\end{teorema}
+\begin{demostracion}
+\begin{enumerate}
+\item De \eqref{eq:theta}, $\ b=\dfrac{k}{mv_0^2}\cot\dfrac\theta2\quad\Longrightarrow\quad\norm{\dfrac{\dd b}{\dd\theta}}=\dfrac{k}{2mv_0^2}\,\dfrac1{\sin^2\frac\theta2}.$
+\item Sustituyendo en \eqref{eq:sec}, con $\sin\theta=2\sin\frac\theta2\cos\frac\theta2$:
+\[\dv\sigma\Omega=\frac{k}{mv_0^2}\,\frac{\cos\frac\theta2}{\sin\frac\theta2}\cdot\frac{1}{2\sin\frac\theta2\cos\frac\theta2}\cdot\frac{k}{2mv_0^2}\,\frac{1}{\sin^2\frac\theta2}=\Bigl(\frac k{2mv_0^2}\Bigr)^2\frac1{\sin^4\frac\theta2}.\tag*{\qedg}\]\qedno
+\end{enumerate}
+\end{demostracion}
+
+\begin{observacion}[La sección eficaz total diverge]
+$\displaystyle\sigma=2\pi\Bigl(\frac{k}{2mv_0^2}\Bigr)^2\int_0^\pi\frac{\sin\theta\dd\theta}{\sin^4(\theta/2)}\,$ no converge en $\theta\to0$, donde el integrando se comporta como $16\,\theta^{-3}$. Toda partícula, por grande que sea $b$, se desvía algo: el potencial de Coulomb tiene alcance infinito. En la práctica los electrones atómicos apantallan el núcleo (Yukawa) y $\sigma$ es finita.
+\end{observacion}
+
+\begin{figure}[!htb]\centering
+\begin{tikzpicture}
+\begin{axis}[name=a,scale only axis,width=5.9cm,height=4.95cm,hide axis,xmin=-6.2,xmax=6.2,ymin=-5.2,ymax=5.2,clip=true,title style={font=\small,text=fg},title={(a) Haz dispersado}]
+\pgfplotsinvokeforeach{0,...,18}{\pgfmathsetmacro{\cc}{abs(#1-9)/9*1000}\addplot[mesh,point meta=\cc,point meta min=0,point meta max=1000,colormap name=arco,line width=0.7pt] table[x=x,y=y]{datos/haz_#1.dat};}
+\addplot[only marks,mark=*,mark size=2pt,fg] coordinates{(0,0)};
+\end{axis}
+\begin{axis}[oscuro,at={(a.outer east)},anchor=outer west,xshift=0.3cm,width=7.6cm,height=6.4cm,ymode=log,xmin=15,xmax=185,ymin=0.12,ymax=500,xtick={30,60,90,120,150,180},ytick={1,10,100},yticklabels={1,10,100},xlabel={$\theta$ (grados)},ylabel={$\dd\sigma/\dd\Omega$},title={(b) $10^6$ trayectorias},legend pos=north east,minor tick style={draw=none}]
+\addplot[only marks,mark=*,mark size=1.5pt,acc,error bars/.cd,y dir=both,y explicit,error bar style={line width=0.4pt}] table[x=th,y=mc,y error=err]{datos/rutherford.dat}; \addlegendentry{simulación}
+\addplot[gold,line width=0.9pt,domain=18:180,samples=140]{0.25/(sin(x/2))^4}; \addlegendentry{Rutherford}
+\addplot[muted,dashed,line width=0.7pt] coordinates{(15,0.25)(185,0.25)}; \addlegendentry{esfera, $R=k/mv_0^2$}
+\end{axis}
+\end{tikzpicture}
+\caption{(a) Órbitas en $U=+k/r$ para varios parámetros de impacto. (b) Sección eficaz obtenida integrando numéricamente $10^6$ trayectorias con $b$ aleatorio y contando ángulos de salida, frente a \eqref{eq:ruth}. Unidades $k=m=v_0=1$.}\label{fig:ruth}
+\end{figure}
+
+\begin{ejemplo}[Tamaño del núcleo]
+Partículas $\alpha$ de $E=5{,}5$~MeV sobre oro ($Z=79$): $k=\dfrac{2\cdot79\,e^2}{4\pi\varepsilon_0}=158\times1{,}44$~MeV\,fm $=227{,}5$~MeV\,fm. En un choque frontal ($b=0$, $e=1$), \eqref{eq:r1rep} da
+\[r_1=\frac kE=\frac{227{,}5}{5{,}5}\ \text{fm}\simeq\res{41\ \text{fm}}\]
+Como \eqref{eq:ruth} se cumplía hasta $\theta\simeq180\grad$, Rutherford concluyó en 1911 que la carga positiva está dentro de un radio menor que éste, unas $10^4$ veces menor que el átomo.
+\end{ejemplo}
+
+\section{Resumen operativo}
+\begin{metodo}{problema de fuerzas centrales}
+\begin{enumerate}
+\item Comprobar que la fuerza es central: $L=mr^2\dot\varphi$ se conserva y el movimiento es plano.
+\item Calcular $U(r)$ y $\Uef(r)=U+\frac{L^2}{2mr^2}$; dibujarlo y situar $E$.
+\item Órbita circular: $\Uef'(r_0)=0$. Estabilidad: $\Uef''(r_0)>0$. Precesión: $\Phi=\pi\dot\varphi/\omega_r$.
+\item Forma de la órbita: Binet \eqref{eq:binet} o energía en $u=1/r$. Para $1/r$, directamente \eqref{eq:orbita}.
+\item Ley horaria: $\dot\varphi=L/(mr^2)$ con $r(\varphi)$ conocida.
+\end{enumerate}
+\end{metodo}
+
+\begin{table}[!htb]\centering\tablaest
+\caption{Fórmulas del tema.}
+\renewcommand{\arraystretch}{1.62}\begin{tabular}{ll}
+\toprule \fila{Situación}&\fila{Resultado}\\ \lin
+Campo central&$L=mr^2\dot\varphi$,\quad $\frac{\dd A}{\dd t}=\frac L{2m}$,\quad $E=\frac12m\dot r^2+\Uef(r)$\\
+Binet&$u''+u=-\frac{m}{L^2u^2}F(1/u)$\\
+Estabilidad&$F'(r_0)+\frac{3F(r_0)}{r_0}<0$;\quad $F=-kr^n$: $n>-3$\\
+Ángulo apsidal&$\Phi\simeq\pi/\sqrt{n+3}$,\quad $\Delta\varphi=2\Phi-2\pi$\\
+Oscilador 3D&$\vr=\bm A\cos\omega t+\bm B\sin\omega t$,\quad $E=\frac k2(A^2+B^2)$\\
+Kepler&$r=\frac{\ell}{1+e\cos\varphi}$,\quad $\ell=\frac{L^2}{mk}$,\quad $e^2=1+\frac{2EL^2}{mk^2}$,\quad $a=-\frac k{2E}$\\
+LRL&$\vA=\vp\times\vL-mk\hr=\cte$,\quad $A=mke$\\
+Tercera ley&$T^2=4\pi^2ma^3/k$\\
+Ley horaria&$\omega t=\psi-e\sin\psi$;\quad $\varphi\simeq\omega t+2e\sin\omega t$\\
+Dispersión&$\frac{\dd\sigma}{\dd\Omega}=\frac b{\sin\theta}\norm{\frac{\dd b}{\dd\theta}}$;\quad Coulomb: $\tan\frac\theta2=\frac k{mv_0^2b}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htb]\centering\tablaest
+\caption{Mapa del seminario.}
+\begin{tabular}{lll}
+\toprule \fila{Tipo}&\fila{Problemas}&\fila{Herramienta}\\ \lin
+Momento angular y fuerza central&\pr{7}, \pr{8}&proposición~\ref{prop:integrales}\\
+Potencial efectivo y órbita circular&\pr{2}, \pr{3}&teorema~\ref{teo:uef}, proposición~\ref{prop:estab}\\
+Precesión&\pr{10}&proposición~\ref{prop:aps}\\
+Órbitas de Kepler&\pr{1}, \pr{4}, \pr{6}&teorema~\ref{teo:kepler}\\
+Tres cuerpos&\pr{5}&proposición~\ref{prop:integrales}, CM\\
+Sección eficaz&\pr{9}&teorema~\ref{teo:sec}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{errores}
+\begin{itemize}
+\item Sustituir $\dot\varphi=L/(mr^2)$ en el \emph{lagrangiano} o cambiar el signo del término centrífugo: en la energía suma, $+\frac{L^2}{2mr^2}$.
+\item Creer que en un punto de retroceso $\vv=\bm0$: sólo se anula $\dot r$.
+\item Estudiar la estabilidad con $U''$ en lugar de $\Uef''$, o variando $L$ a la vez que $r$.
+\item Usar la tercera ley o $a=-k/(2E)$ en órbitas no elípticas.
+\item Olvidar el valor absoluto en $\dd b/\dd\theta$, o confundir $\theta$ (dispersión) con $\varphi$ (posición).
+\end{itemize}
+\end{errores}
+
+\section{Referencias}
+\begin{enumerate}[label=\textcolor{acc}{[\arabic*]},leftmargin=2em]
+\item J.\,B. Marion, \emph{Dinámica clásica de las partículas y sistemas}, Reverté, caps.~8 y 9.
+\item L.\,D. Landau y E.\,M. Lifshitz, \emph{Mecánica} (Curso de Física Teórica, vol.~1), Reverté, \S\S14, 15, 18 y 19.
+\item H. Goldstein, C. Poole y J. Safko, \emph{Mecánica clásica}, Reverté, cap.~3.
+\item Mecánica I (100810), \emph{Tema 4: Movimiento en un campo de fuerzas centrales} (transparencias) y \emph{Problemas del Tema 4}, Universidad de Salamanca.
+\end{enumerate}
+\end{document}

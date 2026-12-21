@@ -1,0 +1,660 @@
+\documentclass[11pt,twoside]{article}
+\usepackage{mecanica}
+\tema{6}{Mecánica hamiltoniana}{Mecánica hamiltoniana}
+\begin{document}
+\portada{6}{Mecánica hamiltoniana}{Hamiltoniano y ecuaciones canónicas \;·\; Espacio de fases\\ Teorema de Liouville \;·\; Corchetes de Poisson \;·\; Integrabilidad y caos}{portada6}{$\displaystyle \dot q_i=\pd H{p_i},\qquad\dot p_i=-\pd H{q_i}\qquad\iff\qquad\dv ut=\pb uH+\pd ut$}{16.4cm}
+\indicetema
+
+\section{De Lagrange a Hamilton}
+El lagrangiano describe el sistema con $(\vq,\dot\vq)$ y $n$ ecuaciones de segundo orden. Hamilton usa $(\vq,\vp)$ y $2n$ ecuaciones de primer orden. La información es la misma; lo que cambia es la geometría.
+
+\subsection{Transformación de Legendre}
+\begin{definicion}[Momento conjugado y espacio de fases][def:fases]
+Sea $L(\vq,\dot\vq,t)$ el lagrangiano de un sistema de $n$ grados de libertad. El \emph{momento conjugado} de $q_i$ es
+\begin{equation}p_i\defeq\pd L{\dot q_i}(\vq,\dot\vq,t),\qquad\det\Bigl(\frac{\partial^2L}{\partial\dot q_i\,\partial\dot q_j}\Bigr)\neq0,\label{eq:mom}\end{equation}
+y la condición permite despejar $\dot\vq=\dot\vq(\vq,\vp,t)$. El \emph{espacio de configuración}, de dimensión $n$, es el de las $\vq$; el \emph{espacio de fases}, de dimensión $2n$, es el de los pares $(\vq,\vp)$.
+\end{definicion}
+
+\begin{definicion}[Hamiltoniano][def:H]
+Es la transformada de Legendre de $L$ respecto de las velocidades, escrita en las variables $(\vq,\vp,t)$:
+\begin{equation}\res{H(\vq,\vp,t)\defeq\sum_{i=1}^np_i\dot q_i-L}\qquad\text{con }\dot\vq=\dot\vq(\vq,\vp,t).\label{eq:H}\end{equation}
+\end{definicion}
+
+\begin{figure}[!htb]\centering
+\begin{tikzpicture}
+\begin{axis}[limpio,name=a,width=7.6cm,height=5.9cm,xmin=-0.35,xmax=2.75,ymin=-1.35,ymax=3.1,xtick=\empty,ytick=\empty,axis lines=middle,xlabel={$\dot q$},ylabel={$L$},x label style={at={(axis cs:2.75,0)},anchor=west},y label style={at={(axis cs:0,3.1)},anchor=south},clip=false]
+\addplot[sky,line width=1.1pt,domain=-0.35:2.42,samples=60]{0.5*x^2};
+\addplot[gold,line width=0.9pt,domain=-0.12:2.55,samples=2]{1.4*x-0.98};
+\draw[aux] (axis cs:1.4,0)--(axis cs:1.4,0.98); \node[punto=gold] at (axis cs:1.4,0.98){};
+\node[et,anchor=north] at (axis cs:1.4,-0.05){$\dot q(p)$};
+\draw[|<->|,c5,line width=0.5pt] (axis cs:-0.18,0)--(axis cs:-0.18,-0.98) node[midway,left,et,text=c5]{$H(p)$};
+\node[et,text=sky,anchor=east] at (axis cs:2.05,2.35){$L(\dot q)$}; \node[et,text=gold,anchor=west] at (axis cs:2.05,1.55){pendiente $p$};
+\node[et] at (axis cs:1.2,-1.75){(a)};
+\end{axis}
+\begin{axis}[limpio,name=b,at={(a.south east)},anchor=south west,xshift=1.7cm,width=7.6cm,height=5.9cm,xmin=-0.35,xmax=2.75,ymin=-1.35,ymax=3.1,xtick=\empty,ytick=\empty,axis lines=middle,xlabel={$\dot q$},ylabel={},x label style={at={(axis cs:2.75,0)},anchor=west},clip=false]
+\begin{scope}\clip (axis cs:-0.35,-1.35) rectangle (axis cs:2.6,3.05);
+\pgfplotsinvokeforeach{0,0.2,...,2.6}{\addplot[c2,opacity=0.75,line width=0.4pt,domain=-0.35:2.6,samples=2]{#1*x-0.5*#1^2};}
+\end{scope}
+\node[et] at (axis cs:1.2,-1.75){(b)};
+\end{axis}
+\end{tikzpicture}
+\caption{Transformación de Legendre de $L=\frac12m\dot q^2$. (a) La tangente de pendiente $p$ corta el eje vertical en $-H(p)$. (b) Las rectas $p\,\dot q-H(p)$ reconstruyen $L$ como envolvente: $H$ guarda toda la información.}\label{fig:leg}
+\end{figure}
+
+\subsection{Ecuaciones de Hamilton}
+\begin{teorema}[Ecuaciones canónicas][teo:ham]
+Las $n$ ecuaciones de Lagrange equivalen a las $2n$ ecuaciones de primer orden
+\begin{equation}\res{\dot q_i=\pd H{p_i},\qquad\dot p_i=-\pd H{q_i}}\qquad i=1,\dots,n.\label{eq:ham}\end{equation}
+Además,
+\begin{equation}\pd Ht\Big|_{\vq,\vp}=-\pd Lt\Big|_{\vq,\dot\vq},\qquad\dv Ht=\pd Ht.\label{eq:dHdt}\end{equation}
+\end{teorema}
+\begin{demostracion}
+\begin{enumerate}
+\item \paso{Diferencial de \eqref{eq:H}}. Los términos en $\dd\dot q_i$ se cancelan por la definición de $p_i$:
+\begin{align*}\dd H&=\sum_i\Bigl[\dot q_i\dd p_i+p_i\dd\dot q_i-\pd L{q_i}\dd q_i-\pd L{\dot q_i}\dd\dot q_i\Bigr]-\pd Lt\dd t\\
+&=\sum_i\Bigl[\dot q_i\dd p_i-\pd L{q_i}\dd q_i\Bigr]-\pd Lt\dd t.\end{align*}
+Sólo aparecen $\dd q_i$, $\dd p_i$ y $\dd t$: $H$ es función de $(\vq,\vp,t)$.
+\item \paso{Por otro lado}, $\ \dd H=\displaystyle\sum_i\Bigl[\pd H{p_i}\dd p_i+\pd H{q_i}\dd q_i\Bigr]+\pd Ht\dd t$. Los diferenciales son independientes, así que
+\[\dot q_i=\pd H{p_i},\qquad\pd H{q_i}=-\pd L{q_i},\qquad\pd Ht=-\pd Lt.\]
+\item \paso{Dinámica}: hasta aquí todo es álgebra. La ecuación de Lagrange es $\dot p_i=\dv{}t\pd L{\dot q_i}=\pd L{q_i}$, y con el paso 2, $\dot p_i=-\pd H{q_i}$. El razonamiento se lee igual al revés.
+\item \paso{Derivada total}, usando \eqref{eq:ham}:
+\[\dv Ht=\sum_i\Bigl[\pd H{q_i}\dot q_i+\pd H{p_i}\dot p_i\Bigr]+\pd Ht=\sum_i\Bigl[\pd H{q_i}\pd H{p_i}-\pd H{p_i}\pd H{q_i}\Bigr]+\pd Ht=\pd Ht.\tag*{\qedg}\]\qedno
+\end{enumerate}
+\end{demostracion}
+
+\begin{corolario}[Integrales primeras inmediatas][cor:int]
+\begin{enumerate}[label=(\roman*)]
+\item Si $\pd H{q_j}=0$ ($q_j$ cíclica), entonces $p_j=\cte$.
+\item Si $\pd Ht=0$ (sistema autónomo), entonces $H=\cte$.
+\end{enumerate}
+\end{corolario}
+
+\subsection{Significado físico}
+\begin{proposicion}[Hamiltoniano y energía][prop:HE]
+Con $T=T_2+T_1+T_0$ (grados en $\dot q$) y $V=V(\vq,t)$,
+\begin{equation}H=T_2-T_0+V.\end{equation}
+Si el sistema es \emph{natural}, $T=T_2=\tfrac12\dot\vq^{\mathsf T}\!A(\vq)\,\dot\vq$, entonces
+\begin{equation}\res{H=T+V=\tfrac12\,\vp^{\mathsf T}\!A^{-1}(\vq)\,\vp+V(\vq,t)}\label{eq:HTV}\end{equation}
+\end{proposicion}
+\begin{demostracion}
+\begin{enumerate}
+\item \paso{Euler}, para funciones homogéneas de grado $n$: $\ \sum_i\dot q_i\pd{T_n}{\dot q_i}=nT_n$. Como $V$ no depende de $\dot\vq$, $\sum_ip_i\dot q_i=2T_2+T_1$ y
+\[H=2T_2+T_1-(T_2+T_1+T_0-V)=T_2-T_0+V.\]
+\item \paso{Caso natural}: $\vp=\pd T{\dot\vq}=A\dot\vq$, con $A$ simétrica e invertible. Entonces $\dot\vq=A^{-1}\vp$ y
+\[T=\tfrac12(A^{-1}\vp)^{\mathsf T}A\,(A^{-1}\vp)=\tfrac12\vp^{\mathsf T}A^{-1}\vp.\tag*{\qedg}\]\qedno
+\end{enumerate}
+\end{demostracion}
+
+\noindent Que $H$ se conserve y que $H$ sea la energía son dos preguntas distintas (tabla~\ref{tab:HE}).
+
+\begin{table}[!htb]\centering\tablaest
+\caption{Las cuatro combinaciones posibles.}\label{tab:HE}
+\begin{tabular}{lll}
+\toprule&\fila{$H=E$ (natural)}&\fila{$H\neq E$ (no natural)}\\\lin
+\fila{$H=\cte$ (autónomo)}&péndulo, oscilador, Kepler&cuenta en una varilla con $\omega$ impuesta\\
+\fila{$H\neq\cte$}&muelle con $k=k(t)$&péndulo con soporte acelerado\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{metodo}{ecuaciones de Hamilton}
+\begin{enumerate}
+\item Elegir $\vq$ y escribir $L=T-V$.
+\item Momentos $p_i=\pd L{\dot q_i}$, y \emph{despejar} $\dot q_i(\vq,\vp,t)$.
+\item $H=\sum_ip_i\dot q_i-L$; si el sistema es natural, directamente $H=T+V$ con \eqref{eq:HTV}. En $H$ no puede quedar ninguna velocidad.
+\item Integrales primeras: coordenadas cíclicas y $\pd Ht=0$ (corolario~\ref{cor:int}).
+\item Ecuaciones \eqref{eq:ham}; se resuelven, o se reducen a cuadraturas con las integrales primeras.
+\end{enumerate}
+\end{metodo}
+
+\section{Sistemas de un grado de libertad}
+\begin{problema}{5}[Caída libre][prob:5]
+Hallar las ecuaciones del movimiento y las cantidades conservadas para una partícula de masa $m$ que cae desde una altura $z$ en el seno de un campo gravitatorio, usando el formalismo hamiltoniano.
+\end{problema}
+\begin{resolucion}
+Coordenadas cartesianas con $z$ hacia arriba; altura inicial $z_0$, desde el reposo.
+\begin{enumerate}
+\item \paso{Lagrangiano y momentos}: $\ L=\tfrac12m(\dot x^2+\dot y^2+\dot z^2)-mgz$,
+\[p_x=m\dot x,\quad p_y=m\dot y,\quad p_z=m\dot z\quad\Rightarrow\quad\dot x=\frac{p_x}m,\quad\dot y=\frac{p_y}m,\quad\dot z=\frac{p_z}m.\]
+\item \paso{Hamiltoniano}:
+\begin{align*}H&=p_x\dot x+p_y\dot y+p_z\dot z-L=\frac{p_x^2+p_y^2+p_z^2}m-\frac{p_x^2+p_y^2+p_z^2}{2m}+mgz\\
+&\Rightarrow\ \res{H=\frac{p_x^2+p_y^2+p_z^2}{2m}+mgz}\end{align*}
+\item \paso{Ecuaciones de Hamilton}:
+\begin{align*}\dot x&=\pd H{p_x}=\frac{p_x}m,&\dot y&=\pd H{p_y}=\frac{p_y}m,&\dot z&=\pd H{p_z}=\frac{p_z}m,\\
+\dot p_x&=-\pd Hx=0,&\dot p_y&=-\pd Hy=0,&\dot p_z&=-\pd Hz=-mg.\end{align*}
+\item \paso{Cantidades conservadas}: $x$, $y$ son cíclicas y $\pd Ht=0$:
+\[\res{p_x=\cte,\qquad p_y=\cte,\qquad H=E=\cte}\]
+Hay dos más que dependen de $t$ de forma explícita, y equivalen a las condiciones iniciales:
+\[A=p_z+mgt=p_z(0),\qquad B=z-\frac{p_z}mt-\tfrac12gt^2=z(0).\]
+\item \paso{Solución} con $\vp(0)=\bm0$: $\ p_z=-mgt$, y $\ \dot z=-gt\ $ da
+\[\res{z(t)=z_0-\tfrac12gt^2}\qquad p_x=p_y=0.\]
+\item \paso{Órbita en el espacio de fases}, eliminando $t$ con $H=mgz_0$:
+\[z=z_0-\frac{p_z^2}{2m^2g}:\]
+una familia de parábolas trasladadas (figura~\ref{fig:fas}a). Llega al suelo con $p_z=-m\sqrt{2gz_0}$.\qedfin
+\end{enumerate}
+\end{resolucion}
+
+\begin{problema}{3}[Oscilador armónico][prob:3]
+Un oscilador armónico ejecuta oscilaciones con un potencial $U(q)=\frac12kq^2$. Hallar las ecuaciones de Hamilton y las cantidades conservadas.
+\end{problema}
+\begin{resolucion}
+\begin{enumerate}
+\item \paso{Hamiltoniano}: $L=\tfrac12m\dot q^2-\tfrac12kq^2$, $\ p=m\dot q$, $\ \dot q=p/m$:
+\[H=p\,\frac pm-\frac{p^2}{2m}+\tfrac12kq^2\ \Rightarrow\ \res{H=\frac{p^2}{2m}+\tfrac12kq^2}\]
+\item \paso{Ecuaciones}:
+\[\res{\dot q=\pd Hp=\frac pm,\qquad\dot p=-\pd Hq=-kq}\]
+\item \paso{Solución}. Derivando la primera y sustituyendo la segunda, con $\omega^2\defeq k/m$,
+\[\ddot q=\frac{\dot p}m=-\omega^2q\ \Rightarrow\ q=C\sin(\omega t+\delta),\qquad p=m\dot q=m\omega C\cos(\omega t+\delta).\]
+\item \paso{Energía}: $\pd Ht=0$, luego $H=E=\cte$:
+\[E=\frac{m^2\omega^2C^2\cos^2(\omega t+\delta)}{2m}+\tfrac12kC^2\sin^2(\omega t+\delta)=\tfrac12kC^2.\]
+\item \paso{Segunda constante}. De $\ \dfrac{m\omega q}p=\tan(\omega t+\delta)\ $ se despeja la fase inicial:
+\[\res{\delta=\arctan\frac{m\omega q}p-\omega t}\]
+Con $E$ y $\delta$ queda fijado el movimiento: dos constantes para $2n=2$ condiciones iniciales.
+\item \paso{Órbitas}. $H=E$ es una elipse de semiejes $\sqrt{2E/k}$ y $\sqrt{2mE}$ (figura~\ref{fig:fas}b). Su área es
+\[\oint p\dd q=\pi\sqrt{\frac{2E}k}\sqrt{2mE}=2\pi E\sqrt{\frac mk}=\frac{2\pi E}\omega.\]
+\item \paso{Forma compleja}. Con $\ a\defeq\dfrac{m\omega q+\iu p}{\sqrt{2m\omega}}\ $ las dos ecuaciones reales son una:
+\[\dot a=\frac{\omega p-\iu kq}{\sqrt{2m\omega}}=-\iu\omega\,\frac{m\omega q+\iu p}{\sqrt{2m\omega}}=-\iu\omega a\ \Rightarrow\ a(t)=a(0)\,\e^{-\iu\omega t},\qquad H=\omega\norm a^2.\]
+El punto gira en el espacio de fases con velocidad angular constante, en sentido horario.\qedfin
+\end{enumerate}
+\end{resolucion}
+
+\begin{figure}[!htb]\centering
+\begin{tikzpicture}
+\begin{axis}[limpio,name=a,width=7.9cm,height=6.2cm,axis lines=middle,xmin=-0.15,xmax=2.35,ymin=-2.4,ymax=2.5,xtick=\empty,ytick=\empty,xlabel={$z$},ylabel={$p_z$},x label style={at={(axis cs:2.35,0)},anchor=west},y label style={at={(axis cs:0,2.5)},anchor=south},title={(a) Caída libre},title style={yshift=10pt},clip=false]
+\pgfplotsinvokeforeach{0,1,2,3,4}{\pgfmathsetmacro{\z}{0.6+0.35*#1}\pgfmathsetmacro{\m}{sqrt(2*\z)}\edef\temp{\noexpand\addplot[c#1,line width=0.9pt,domain=-\m:\m,samples=60,postaction={decorate,decoration={markings,mark=at position 0.72 with {\noexpand\arrowreversed{Stealth[length=4pt]}}}}] ({\z-0.5*x^2},{x});}\temp}
+\addplot[only marks,mark=*,mark size=1.5pt,fg] coordinates{(2.0,0)}; \node[et,anchor=south west] at (axis cs:2.0,0.03){$z_0$};
+\end{axis}
+\begin{axis}[limpio,name=b,at={(a.south east)},anchor=south west,xshift=1.4cm,width=7.9cm,height=6.2cm,axis lines=middle,xmin=-2.4,xmax=2.5,ymin=-2.4,ymax=2.5,xtick=\empty,ytick=\empty,xlabel={$q$},ylabel={$p$},x label style={at={(axis cs:2.5,0)},anchor=west},y label style={at={(axis cs:0,2.5)},anchor=south},title={(b) Oscilador armónico},title style={yshift=10pt},clip=false]
+\addplot[draw=none,fill=c3,fill opacity=0.13,domain=0:360,samples=90] ({1.65*sin(x)},{1.45*cos(x)});
+\pgfplotsinvokeforeach{0,1,2,4}{\pgfmathsetmacro{\r}{0.35+0.325*#1*1.0}\edef\temp{\noexpand\addplot[c#1,line width=0.9pt,domain=0:360,samples=90,postaction={decorate,decoration={markings,mark=at position 0.12 with {\noexpand\arrow{Stealth[length=4pt]}}}}] ({1.25*\r*sin(x)},{1.1*\r*cos(x)});}\temp}
+\addplot[c3,line width=1.1pt,domain=0:360,samples=90] ({1.65*sin(x)},{1.45*cos(x)});
+\node[et,text=gold,anchor=west] at (axis cs:1.25,1.95){área $=\frac{2\pi E}{\omega}$}; \draw[gold,line width=0.35pt] (axis cs:1.4,1.72)--(axis cs:0.86,1.0);
+\draw[aux] (axis cs:1.65,0)--(axis cs:1.65,-1.75); \node[et,anchor=north] at (axis cs:1.65,-1.75){$\sqrt{2E/k}$};
+\draw[aux] (axis cs:0,-1.45)--(axis cs:-1.35,-1.45); \node[et,anchor=east] at (axis cs:-1.35,-1.45){$-\sqrt{2mE}$};
+\end{axis}
+\end{tikzpicture}
+\caption{Órbitas de los problemas \pr5 y \pr3 en el espacio de fases. Cada curva es un nivel de $H$ y la flecha indica el sentido del movimiento.}\label{fig:fas}
+\end{figure}
+
+\begin{problema}{6}[Máquina de Atwood][prob:6]
+Resolver el movimiento de la máquina de Atwood ideal con dos masas $m_1$ y $m_2$ usando el formalismo hamiltoniano.
+\end{problema}
+\begin{resolucion}
+Hilo inextensible y polea sin masa (figura~\ref{fig:geo}a). Si $x$ es la profundidad de $m_1$, la de $m_2$ es $\ell-x$.
+\begin{enumerate}
+\item \paso{Lagrangiano}: $\ T=\tfrac12(m_1+m_2)\dot x^2$, $\ V=-m_1gx-m_2g(\ell-x)$. Sin la constante $m_2g\ell$,
+\[L=\tfrac12(m_1+m_2)\dot x^2+(m_1-m_2)gx.\]
+\item \paso{Momento}: $\ p=\pd L{\dot x}=(m_1+m_2)\dot x\ \Rightarrow\ \dot x=\dfrac p{m_1+m_2}$.
+\item \paso{Hamiltoniano}:
+\[H=\frac{p^2}{m_1+m_2}-\frac{p^2}{2(m_1+m_2)}-(m_1-m_2)gx\ \Rightarrow\ \res{H=\frac{p^2}{2(m_1+m_2)}-(m_1-m_2)gx}\]
+\item \paso{Ecuaciones}:
+\[\dot x=\pd Hp=\frac p{m_1+m_2},\qquad\dot p=-\pd Hx=(m_1-m_2)g.\]
+\item \paso{Integración}, primero $p$ y luego $x$:
+\[p(t)=p_0+(m_1-m_2)gt,\qquad\res{x(t)=x_0+\frac{p_0}{m_1+m_2}t+\frac12\,\frac{m_1-m_2}{m_1+m_2}\,gt^2}\]
+\item \paso{Conservación}: $\pd Ht=0$ y el sistema es natural: $H=E$. El momento $p$ sólo se conserva si $m_1=m_2$.
+\item \paso{Tensión}, con la segunda ley para $m_1$:
+\[m_1\ddot x=m_1g-\tau\ \Rightarrow\ \tau=m_1g\Bigl(1-\frac{m_1-m_2}{m_1+m_2}\Bigr)=\frac{2m_1m_2}{m_1+m_2}\,g.\]
+\end{enumerate}
+Es la caída libre del problema \pr5 con gravedad efectiva $\frac{m_1-m_2}{m_1+m_2}g$. Si la polea tiene momento de inercia $I$ y radio $\rho$, basta cambiar $m_1+m_2$ por $m_1+m_2+I/\rho^2$ en $H$.
+\end{resolucion}
+
+\begin{figure}[!htb]\centering
+\begin{tikzpicture}
+\begin{scope}[yshift=0.6cm]
+\draw[muted,line width=0.8pt] (-1.2,0.95)--(1.2,0.95); \foreach \i in {-1.1,-0.9,...,1.15}{\draw[muted,line width=0.4pt] (\i,0.95)--++(0.13,0.15);}
+\draw[muted,line width=0.6pt] (0,0.95)--(0,0); \draw[sky,line width=0.8pt] (0,0) circle (0.55); \node[punto] at (0,0){};
+\draw[sky,line width=0.7pt] (-0.55,0)--(-0.55,-2.1) (0.55,0)--(0.55,-1.3);
+\draw[fill=boxbg,draw=acc,line width=0.8pt] (-0.97,-2.1) rectangle (-0.13,-2.75); \node[et] at (-0.55,-2.425){$m_1$};
+\draw[fill=boxbg,draw=acc,line width=0.8pt] (0.2,-1.3) rectangle (0.9,-1.85); \node[et] at (0.55,-1.575){$m_2$};
+\draw[aux] (-1.7,0)--(1.7,0);
+\draw[|->,gold,line width=0.6pt] (-1.45,0)--(-1.45,-2.425) node[midway,left,et,text=gold]{$x$}; \draw[|->,gold,line width=0.6pt] (1.4,0)--(1.4,-1.575) node[midway,right,et,text=gold]{$\ell-x$};
+\node[et] at (0,-3.4){(a) Problema \pr6};
+\end{scope}
+\begin{scope}[xshift=7.6cm,yshift=1.0cm]
+\def\R{2.7}\def\t{42}
+\fill[muted,opacity=0.10] (-\R-0.35,0)--(-\R,0) arc[start angle=180,end angle=360,radius=\R]--(\R+0.35,0) arc[start angle=0,end angle=-180,radius=\R+0.35]--cycle;
+\draw[sky,line width=1pt] (-\R,0) arc[start angle=180,end angle=360,radius=\R];
+\draw[aux] (-\R,0)--(\R,0) (0,0)--(0,-\R); \node[punto,minimum size=3.5pt] at (0,0){}; \node[et,above=3pt] at (0,0){$O$};
+\coordinate (P) at ({\R*sin(\t)},{-\R*cos(\t)});
+\draw[muted,line width=0.6pt] (0,0)--(P) node[pos=0.55,above right=-1pt,et]{$R$};
+\draw[gold,line width=0.6pt] (0,-0.75) arc[start angle=-90,end angle={-90+\t},radius=0.75]; \node[et,text=gold] at ({1.03*sin(\t/2)},{-1.03*cos(\t/2)}){$\theta$};
+\draw[->,c5,line width=0.9pt] (P)--++(0,-1.15) node[anchor=west,et,text=c5]{$m\bm g$};
+\draw[->,c0,line width=0.9pt] (P)--++({-0.95*sin(\t)},{0.95*cos(\t)}); \node[et,text=c0,anchor=east] at ($(P)+({-0.72*sin(\t)-0.12},{0.72*cos(\t)-0.12})$){$\bm N$};
+\draw[->,c2,line width=0.9pt] (P)--++({0.9*cos(\t)},{0.9*sin(\t)}) node[anchor=west,et,text=c2]{$\hth$};
+\node[punto=gold,minimum size=6pt] at (P){};
+\node[et] at (0,-3.8){(b) Problema \pr4};
+\end{scope}
+\end{tikzpicture}
+\caption{Coordenadas de los problemas \pr6 y \pr4.}\label{fig:geo}
+\end{figure}
+
+\begin{problema}{4}[Cavidad semiesférica en un plano $\varphi=\cte$][prob:4]
+Estudiar el movimiento de una partícula de masa $m$ en una cavidad semiesférica de radio $R$ en un plano constante $\varphi$ usando el formalismo hamiltoniano. Hallar las fuerzas generalizadas.
+\end{problema}
+\begin{resolucion}
+Medimos $\theta$ desde la vertical descendente (figura~\ref{fig:geo}b); no hay rozamiento.
+\begin{enumerate}
+\item \paso{Posición}: $\ \vr=R(\sin\theta\cos\varphi,\,\sin\theta\sin\varphi,\,-\cos\theta)$. Con $\dot\varphi=0$, $\ T=\tfrac12mR^2\dot\theta^2$ y $V=-mgR\cos\theta$.
+\item \paso{Hamiltoniano}: $\ p_\theta=\pd L{\dot\theta}=mR^2\dot\theta\ $ y el sistema es natural:
+\[\res{H=\frac{p_\theta^2}{2mR^2}-mgR\cos\theta}\]
+\item \paso{Ecuaciones}:
+\[\dot\theta=\pd H{p_\theta}=\frac{p_\theta}{mR^2},\qquad\dot p_\theta=-\pd H\theta=-mgR\sin\theta\ \Rightarrow\ \res{\ddot\theta+\frac gR\sin\theta=0}\]
+Es la ecuación de un péndulo de longitud $R$.
+\item \paso{Fuerzas generalizadas} del peso, $\vF=(0,0,-mg)$:
+\begin{align*}Q_\theta&=\vF\cdot\pd{\vr}\theta=(0,0,-mg)\cdot R(\cos\theta\cos\varphi,\,\cos\theta\sin\varphi,\,\sin\theta)=-mgR\sin\theta,\\
+Q_\varphi&=\vF\cdot\pd{\vr}\varphi=(0,0,-mg)\cdot R(-\sin\theta\sin\varphi,\,\sin\theta\cos\varphi,\,0)=0.\end{align*}
+\[\res{Q_\theta=-mgR\sin\theta=\dot p_\theta,\qquad Q_\varphi=0}\]
+$Q_\theta$ es el momento del peso respecto de $O$. Como $Q_\varphi=0$, $p_\varphi=mR^2\sin^2\theta\,\dot\varphi$ se conserva: si es nulo al principio, el movimiento sigue solo en el plano $\varphi=\cte$, sin fuerza de ligadura.
+\item \paso{Reacción normal}. Liberamos $r$ e imponemos $r=R$ después de derivar:
+\[m\ddot r-mr\dot\theta^2=mg\cos\theta+Q_r^{\text{lig}}\ \Rightarrow\ Q_r^{\text{lig}}=-(mg\cos\theta+mR\dot\theta^2)=-N.\]
+Con $H=E=-mgR\cos\theta_0$ (se suelta en reposo en $\theta_0$),
+\[\dot\theta^2=\frac{2g}R(\cos\theta-\cos\theta_0)\ \Rightarrow\ \res{N=mg\,(3\cos\theta-2\cos\theta_0)}\]
+Desde el borde, $\theta_0=\frac\pi2$, la normal en el fondo es $3mg$.
+\item \paso{Período}. Con $1-\cos\theta=2\sin^2\frac\theta2$ y $\kappa\defeq\sin\frac{\theta_0}2$, $\ \dot\theta^2=\dfrac{4g}R\bigl(\kappa^2-\sin^2\tfrac\theta2\bigr)$. El cambio $\sin\frac\theta2=\kappa\sin u$ da
+\[\tfrac12\cos\tfrac\theta2\dd\theta=\kappa\cos u\dd u,\qquad\dot\theta=2\sqrt{\tfrac gR}\,\kappa\cos u,\]
+\[\mathcal T=4\int_0^{\theta_0}\frac{\dd\theta}{\dot\theta}=4\sqrt{\frac Rg}\int_0^{\pi/2}\frac{\dd u}{\sqrt{1-\kappa^2\sin^2u}}=2\pi\sqrt{\frac Rg}\Bigl(1+\frac{\kappa^2}4+\frac{9\kappa^4}{64}+\cdots\Bigr).\]
+Para $\theta_0\to0$, $\mathcal T\to2\pi\sqrt{R/g}$. Desde el borde ($\kappa^2=\frac12$), $\mathcal T=7{,}416\sqrt{R/g}$: un $18{,}0$\,\% más.\qedfin
+\end{enumerate}
+\end{resolucion}
+
+\begin{ejemplo}[Tres hamiltonianos no evidentes]
+\begin{enumerate}
+\item \paso{Varilla horizontal con $\varphi=\omega t$ impuesto}: $\ L=\tfrac12m(\dot r^2+\omega^2r^2)$, $\ p=m\dot r$,
+\[H=\frac{p^2}{2m}-\tfrac12m\omega^2r^2=T_2-T_0\neq E,\qquad H=\cte.\]
+\item \paso{Carga en un campo electromagnético}: $\ L=\tfrac12mv^2-q\phi+\frac qc\vA\cdot\vv$, $\ \vp=m\vv+\frac qc\vA$,
+\[H=\vp\cdot\vv-L=mv^2+\frac qc\vA\cdot\vv-\tfrac12mv^2+q\phi-\frac qc\vA\cdot\vv=\frac{1}{2m}\Bigl(\vp-\frac qc\vA\Bigr)^{\!2}+q\phi.\]
+\item \paso{Partícula relativista}: $\ L=-mc^2\sqrt{1-v^2/c^2}-V$, $\ \vp=\gamma m\vv$. Con $\gamma=\sqrt{1+p^2/m^2c^2}$,
+\[H=\gamma mv^2+\frac{mc^2}\gamma+V=\gamma mc^2+V=\sqrt{m^2c^4+p^2c^2}+V.\tag*{\qedg}\]\qedno
+\end{enumerate}
+\end{ejemplo}
+
+\section{Coordenadas cíclicas y reducción}
+\begin{proposicion}[Reducción][prop:red]
+Si $q_n$ es cíclica en $H$, entonces $p_n=\alpha=\cte$ y las demás variables cumplen las ecuaciones de Hamilton de $\ h(q_1,\dots,q_{n-1},p_1,\dots,p_{n-1},t)\defeq H\big|_{p_n=\alpha}$, con $n-1$ grados de libertad. Después,
+\begin{equation}q_n(t)=q_n(0)+\int_0^t\pd H{p_n}\dd t'.\end{equation}
+\end{proposicion}
+\begin{demostracion}
+$\dot p_n=-\pd H{q_n}=0$. Para $i<n$, las derivadas $\pd H{q_i}$ y $\pd H{p_i}$ se toman con $p_n$ fijo, así que coinciden con las de $h$. La última es $\dot q_n=\pd H{p_n}$ integrada.
+\end{demostracion}
+
+\begin{observacion}[En $L$ no se puede]
+Las derivadas de $L$ se toman con $\dot q_n$ fijo, no con $p_n$. Sustituir $\dot\varphi=p_\varphi/mr^2$ en $L=\frac12m(\dot r^2+r^2\dot\varphi^2)-U$ da un término centrífugo con el signo cambiado. En $H$ la sustitución es legítima.
+\end{observacion}
+
+\begin{problema}{1}[Potencial central en dos dimensiones][prob:1]
+Calcular el hamiltoniano de una partícula que en dos dimensiones se mueve bajo la acción de un potencial central $U(r)$.
+\end{problema}
+\begin{resolucion}
+\begin{enumerate}
+\item \paso{Lagrangiano en polares}: $\ x=r\cos\varphi$, $y=r\sin\varphi$,
+\[\dot x^2+\dot y^2=(\dot r\cos\varphi-r\dot\varphi\sin\varphi)^2+(\dot r\sin\varphi+r\dot\varphi\cos\varphi)^2=\dot r^2+r^2\dot\varphi^2,\]
+\[L=\tfrac12m(\dot r^2+r^2\dot\varphi^2)-U(r).\]
+\item \paso{Momentos}:
+\[p_r=\pd L{\dot r}=m\dot r\ \Rightarrow\ \dot r=\frac{p_r}m;\qquad p_\varphi=\pd L{\dot\varphi}=mr^2\dot\varphi\ \Rightarrow\ \dot\varphi=\frac{p_\varphi}{mr^2}.\]
+\item \paso{Hamiltoniano}:
+\[H=p_r\dot r+p_\varphi\dot\varphi-L=\frac{p_r^2}m+\frac{p_\varphi^2}{mr^2}-\frac{p_r^2}{2m}-\frac{p_\varphi^2}{2mr^2}+U(r),\]
+\[\res{H=\frac{p_r^2}{2m}+\frac{p_\varphi^2}{2mr^2}+U(r)}\]
+\item \paso{Ecuaciones}:
+\begin{align*}\dot r&=\frac{p_r}m,&\dot p_r&=\frac{p_\varphi^2}{mr^3}-U'(r),\\
+\dot\varphi&=\frac{p_\varphi}{mr^2},&\dot p_\varphi&=0.\end{align*}
+\item \paso{Conservación}: $\varphi$ cíclica y $\pd Ht=0$. Son constantes $p_\varphi=L_z$ y $H=E$.
+\item \paso{Reducción} (proposición~\ref{prop:red}): queda un grado de libertad,
+\[h(r,p_r)=\frac{p_r^2}{2m}+\Uef(r),\qquad\Uef(r)=U(r)+\frac{p_\varphi^2}{2mr^2},\]
+el potencial efectivo del tema 4. En la figura~\ref{fig:cen}, el caso de Kepler: las órbitas acotadas son curvas cerradas, y la circular es un punto.
+\item \paso{Comprobación en cartesianas}. Con $p_r=\frac{xp_x+yp_y}r$ y $p_\varphi=xp_y-yp_x$,
+\[p_r^2+\frac{p_\varphi^2}{r^2}=\frac{(xp_x+yp_y)^2+(xp_y-yp_x)^2}{r^2}=\frac{(x^2+y^2)(p_x^2+p_y^2)}{r^2}=p_x^2+p_y^2,\]
+y resulta $H=\dfrac{p_x^2+p_y^2}{2m}+U\bigl(\sqrt{x^2+y^2}\bigr)$. Es el mismo $H$, pero aquí ninguna coordenada es cíclica.\qedfin
+\end{enumerate}
+\end{resolucion}
+
+\begin{figure}[!htb]\centering
+\begin{tikzpicture}
+\begin{axis}[oscuro,name=a,width=8.6cm,height=6.2cm,xmin=0,xmax=7,ymin=-1.25,ymax=1.25,xlabel={$r$},ylabel={$p_r$},title={(a) Plano $(r,p_r)$ reducido}]
+\pgfplotsinvokeforeach{0,1,2}{\pgfmathsetmacro{\E}{ifthenelse(#1==0,0.42,ifthenelse(#1==1,0.30,0.17))}\pgfmathsetmacro{\a}{1/(2*\E)}\pgfmathsetmacro{\ec}{sqrt(1-2*\E)}\pgfmathsetmacro{\s}{sqrt(1/\a)}\edef\temp{\noexpand\addplot[c#1,line width=1pt,domain=0:360,samples=140] ({\a*(1-\ec*cos(x))},{\s*\ec*sin(x)/(1-\ec*cos(x))});}\temp}
+\addplot[gold,line width=1.1pt,domain=-3.6:3.6,samples=140] ({0.5*(1+x^2)},{2*x/(1+x^2)});
+\addplot[c4,line width=1pt,domain=-1.95:1.95,samples=140] ({2.5*(1.1832*cosh(x)-1)},{0.63246*1.1832*sinh(x)/(1.1832*cosh(x)-1)});
+\addplot[c5,line width=1pt,domain=-2.6:2.6,samples=140] ({1*(1.41421*cosh(x)-1)},{1.41421*sinh(x)/(1.41421*cosh(x)-1)});
+\addplot[only marks,mark=*,mark size=1.6pt,fg] coordinates{(1,0)};
+\end{axis}
+\begin{axis}[oscuro,name=b,at={(a.south east)},anchor=south west,xshift=1.6cm,width=6.6cm,height=6.2cm,xmin=0,xmax=7,ymin=-0.62,ymax=0.72,xlabel={$r$},ylabel={$\Uef$},title={(b) Potencial efectivo},ytick={-0.5,0,0.5}]
+\addplot[sky,line width=1.1pt,domain=0.36:7,samples=200]{0.5/x^2-1/x};
+\foreach \E/\c/\ra/\rb in {-0.42/c0/0.714/1.667,-0.30/c1/0.6126/2.7208,-0.17/c2/0.5512/5.3312,0/gold/0.5/7,0.2/c4/0.458/7,0.5/c5/0.41421/7}{\edef\temp{\noexpand\draw[\c,line width=0.8pt] (axis cs:\ra,\E)--(axis cs:\rb,\E);}\temp}
+\addplot[only marks,mark=*,mark size=1.6pt,fg] coordinates{(1,-0.5)};
+\end{axis}
+\end{tikzpicture}
+\caption{Problema \pr1 con $U=-k/r$ ($m=k=p_\varphi=1$). Los colores emparejan cada energía con su curva $h(r,p_r)=E$: elipses ($E<0$), parábola (dorado) e hipérbolas ($E>0$).}\label{fig:cen}
+\end{figure}
+
+\begin{problema}{2}[Partícula en un cilindro][prob:2]
+Estudiar el movimiento de una partícula de masa $m$ limitada a moverse sobre la superficie del cilindro definido por la ecuación $x^2+y^2=R^2$ bajo la fuerza $\vF=-k\vr$.
+\end{problema}
+\begin{resolucion}
+\begin{enumerate}
+\item \paso{Coordenadas}: $\ \vr=(R\cos\varphi,\,R\sin\varphi,\,z)$, dos grados de libertad.
+\item \paso{Potencial}: $\vF=-\nabla V$ con
+\[V=\tfrac12k(x^2+y^2+z^2)=\tfrac12k(R^2+z^2).\]
+\item \paso{Lagrangiano y momentos}: $\ L=\tfrac12m(R^2\dot\varphi^2+\dot z^2)-\tfrac12k(R^2+z^2)$,
+\[p_\varphi=mR^2\dot\varphi\ \Rightarrow\ \dot\varphi=\frac{p_\varphi}{mR^2};\qquad p_z=m\dot z\ \Rightarrow\ \dot z=\frac{p_z}m.\]
+\item \paso{Hamiltoniano} (sistema natural):
+\[\res{H=\frac{p_\varphi^2}{2mR^2}+\frac{p_z^2}{2m}+\tfrac12kz^2+\tfrac12kR^2}\]
+\item \paso{Ecuaciones}:
+\begin{align*}\dot\varphi&=\frac{p_\varphi}{mR^2},&\dot p_\varphi&=-\pd H\varphi=0,\\
+\dot z&=\frac{p_z}m,&\dot p_z&=-\pd Hz=-kz.\end{align*}
+\item \paso{Solución}, con $\omega\defeq\sqrt{k/m}$:
+\[\res{\varphi(t)=\varphi_0+\frac{p_\varphi}{mR^2}\,t,\qquad z(t)=C\cos(\omega t+\delta)}\]
+Rotación uniforme y oscilación armónica, desacopladas (figura~\ref{fig:cil}).
+\item \paso{Cantidades conservadas}: $\ p_\varphi=L_z\ $ ($\varphi$ cíclica), $\ H=E\ $ y, por el desacoplo, $\ E_z=\dfrac{p_z^2}{2m}+\tfrac12kz^2=\tfrac12kC^2$.
+\item \paso{Órbita}. Eliminando $t$, con $\Omega\defeq p_\varphi/mR^2$,
+\[z(\varphi)=C\cos\Bigl[\frac\omega\Omega(\varphi-\varphi_0)+\delta\Bigr]:\]
+en el cilindro desarrollado es una sinusoide. Se cierra si y sólo si $\omega/\Omega\in\mathbb Q$.
+\item \paso{Fuerza de ligadura}. En la dirección radial, $\ -mR\dot\varphi^2=-kR+N$:
+\[N=kR-mR\dot\varphi^2=kR-\frac{p_\varphi^2}{mR^3},\]
+constante. Se anula si $\Omega=\omega$: entonces la partícula describe, aun sin cilindro, una elipse del oscilador tridimensional.\qedfin
+\end{enumerate}
+\end{resolucion}
+
+\begin{figure}[!htb]\centering
+\begin{tikzpicture}
+\begin{scope}[scale=1.75]
+\pgfmathsetmacro{\ce}{cos(20)}\pgfmathsetmacro{\se}{sin(20)}\pgfmathsetmacro{\h}{1.32*\ce}
+\fill[muted,opacity=0.07] (-1,-\h) arc[start angle=180,end angle=360,x radius=1,y radius=\se]--(1,\h) arc[start angle=0,end angle=180,x radius=1,y radius=\se]--cycle;
+\draw[muted,line width=0.5pt] (0,\h) ellipse[x radius=1,y radius=\se]; \draw[muted,line width=0.5pt] (-1,-\h) arc[start angle=180,end angle=360,x radius=1,y radius=\se]; \draw[aux] (1,-\h) arc[start angle=0,end angle=180,x radius=1,y radius=\se];
+\draw[muted,line width=0.5pt] (-1,-\h)--(-1,\h) (1,-\h)--(1,\h); \draw[aux] (0,-\h)--(0,\h); \draw[->,muted,line width=0.5pt] (0,\h)--(0,{\h+0.58}) node[right,et]{$z$};
+\draw[gold,opacity=0.55,densely dashed,line width=0.6pt] plot[smooth] file{datos/cil_ocu_xy.dat};
+\foreach \f in {1,2,3}{\IfFileExists{datos/cil_vis\f.dat}{\draw[gold,line width=1.1pt] plot[smooth] file{datos/cil_vis\f.dat};}{}}
+\draw[|->,sky,line width=0.6pt] (0,\h)--(1,\h) node[midway,above=-1pt,et,text=sky]{$R$};
+\node[et] at (0,{\h+0.98}){(a) Órbita};
+\end{scope}
+\begin{axis}[oscuro,name=b,at={(3.6cm,-2.35cm)},anchor=south west,width=8.4cm,height=6.2cm,xmin=0,xmax=2,ymin=-1.3,ymax=1.3,xlabel={$\varphi/\pi$},ylabel={$z/R$},xtick={0,0.5,1,1.5,2},title={(b) Cilindro desarrollado}]
+\addplot[gold,line width=1.1pt] table[x=phi,y=z]{datos/cil_plano.dat};
+\end{axis}
+\end{tikzpicture}
+\caption{Problema \pr2 con $\omega/\Omega=3{,}23$ y $C=1{,}05R$. (a) Órbita sobre el cilindro; a trazos, la parte de atrás. (b) Cilindro desarrollado.}\label{fig:cil}
+\end{figure}
+
+\section{Espacio de fases}
+\subsection{Flujo hamiltoniano}
+\begin{definicion}[Flujo][def:flujo]
+Con $\bm\xi=(\vq,\vp)\in\R^{2n}$, las ecuaciones \eqref{eq:ham} son un único sistema de primer orden,
+\begin{equation}\dot{\bm\xi}=J\,\nabla H(\bm\xi,t),\qquad J=\begin{pmatrix}0&\mathbf 1_n\\-\mathbf 1_n&0\end{pmatrix}.\label{eq:flujo}\end{equation}
+El \emph{flujo} $\Phi_t$ lleva cada condición inicial $\bm\xi_0$ a $\bm\xi(t)$.
+\end{definicion}
+
+\begin{proposicion}[Órbitas de un sistema autónomo][prop:orb]
+\begin{enumerate}[label=(\roman*)]
+\item Por cada punto pasa una única órbita: dos órbitas no se cortan.
+\item Las órbitas están contenidas en las superficies $H=E$.
+\item Los puntos de equilibrio son los de $\nabla H=\bm0$. Para $H=\dfrac{p^2}{2m}+V(q)$: mínimo de $V$, \emph{centro}; máximo de $V$, \emph{punto de silla}.
+\end{enumerate}
+\end{proposicion}
+\begin{demostracion}
+\begin{enumerate}
+\item (i) es el teorema de existencia y unicidad para \eqref{eq:flujo}. (ii) es $\dot H=\nabla H\cdot J\nabla H=0$, porque $J$ es antisimétrica.
+\item (iii) Cerca de $(q_0,0)$ con $V'(q_0)=0$, y con $q=q_0+x$,
+\[\dv{}t\begin{pmatrix}x\\p\end{pmatrix}=\begin{pmatrix}0&\frac1m\\-V''(q_0)&0\end{pmatrix}\begin{pmatrix}x\\p\end{pmatrix}\ \Rightarrow\ \lambda^2=-\frac{V''(q_0)}m.\]
+Si $V''>0$, $\lambda=\pm\iu\omega$: elipses. Si $V''<0$, $\lambda=\pm\norm\lambda$ reales: una dirección se acerca y otra se aleja.\qedfin
+\end{enumerate}
+\end{demostracion}
+
+\begin{ejemplo}[Retrato de fases del péndulo][ej:pend]
+Es el problema \pr4 con la esfera completa. En unidades $m=R=g=1$, $\ H=\tfrac12p^2-\cos q$ (figura~\ref{fig:pend}).
+\begin{enumerate}
+\item \paso{Equilibrios}: $(0,0)$, centro, con $E=-1$; $(\pm\pi,0)$, silla, con $E=1$.
+\item \paso{Separatriz} $E=1$: $\ p^2=2(1+\cos q)=4\cos^2\tfrac q2\ \Rightarrow\ p=\pm2\cos\tfrac q2$. Separa oscilación ($-1<E<1$) y rotación ($E>1$).
+\item \paso{Movimiento en ella}: $\ \dot q=2\cos\tfrac q2$ con $q(0)=0$ se integra a
+\[\int_0^q\frac{\dd q'}{2\cos(q'/2)}=\ln\tan\Bigl(\frac q4+\frac\pi4\Bigr)=t\ \Rightarrow\ \res{q(t)=4\arctan\e^t-\pi}\]
+Tarda un tiempo infinito en llegar arriba: las órbitas no se cortan, tampoco en la silla.\qedfin
+\end{enumerate}
+\end{ejemplo}
+
+\begin{figure}[!htb]\centering
+\begin{tikzpicture}
+\begin{axis}[oscuro,width=13.4cm,height=7.0cm,xmin=-3.1416,xmax=3.1416,ymin=-2.9,ymax=2.9,grid=none,xlabel={$q$},ylabel={$p$},xtick={-3.1416,-1.5708,0,1.5708,3.1416},xticklabels={$-\pi$,$-\frac\pi2$,$0$,$\frac\pi2$,$\pi$},clip=false]
+\pgfplotsinvokeforeach{0,1,2,3,4}{\addplot[c0,opacity=0.95,line width=0.8pt] table[x=q,y=p]{datos/pend_#1.dat};}
+\pgfplotsinvokeforeach{6,7,8}{\addplot[c4,line width=0.8pt,unbounded coords=jump] table[x=q,y=p]{datos/pend_#1.dat};}
+\addplot[gold,line width=1.5pt,unbounded coords=jump] table[x=q,y=p]{datos/pend_5.dat};
+\draw[->,c4,line width=0.9pt] (axis cs:-0.02,2.6458)--(axis cs:0.06,2.6458); \draw[->,c4,line width=0.9pt] (axis cs:0.02,-2.6458)--(axis cs:-0.06,-2.6458);
+\draw[->,c0,line width=0.9pt] (axis cs:-0.02,1.4142)--(axis cs:0.06,1.4142); \draw[->,c0,line width=0.9pt] (axis cs:0.02,-1.4142)--(axis cs:-0.06,-1.4142);
+\addplot[only marks,mark=*,mark size=2pt,fg] coordinates{(0,0)(-3.1416,0)(3.1416,0)};
+\node[etm,anchor=west] at (axis cs:3.25,0){silla}; \node[etm,anchor=west,text=c4] at (axis cs:3.25,1.75){rotación}; \node[etm,anchor=west,text=gold] at (axis cs:3.25,0.75){separatriz}; \draw[gold,line width=0.35pt] (axis cs:3.22,0.75)--(axis cs:2.45,0.68);
+\end{axis}
+\end{tikzpicture}
+\caption{Retrato de fases del péndulo: niveles $E=-0{,}8;\,-0{,}4;\,0;\,0{,}4;\,0{,}8$ (oscilación, azul), $E=1$ (separatriz, dorado) y $E=1{,}4;\,1{,}9;\,2{,}5$ (rotación, naranja). Los bordes $q=\pm\pi$ son el mismo punto.}\label{fig:pend}
+\end{figure}
+
+\subsection{Teorema de Liouville}
+\begin{teorema}[Liouville][teo:liou]
+El flujo hamiltoniano conserva el volumen del espacio de fases, aunque $H$ dependa del tiempo:
+\begin{equation}\res{\int_{\Phi_t(D)}\dd^nq\dd^np=\int_D\dd^nq\dd^np\qquad\forall D,\ \forall t}\end{equation}
+\end{teorema}
+\begin{demostracion}
+\begin{enumerate}
+\item \paso{El campo no tiene divergencia}:
+\[\nabla_{\!\xi}\cdot\dot{\bm\xi}=\sum_i\Bigl(\pd{\dot q_i}{q_i}+\pd{\dot p_i}{p_i}\Bigr)=\sum_i\Bigl(\frac{\partial^2H}{\partial q_i\partial p_i}-\frac{\partial^2H}{\partial p_i\partial q_i}\Bigr)=0.\]
+\item \paso{Jacobiano en $\dd t$}. De $\bm\xi(t+\dd t)=\bm\xi+\dot{\bm\xi}\dd t$, y con $\det(\mathbf 1+\varepsilon M)=1+\varepsilon\operatorname{tr}M+O(\varepsilon^2)$,
+\[\det\pd{\bm\xi(t+\dd t)}{\bm\xi(t)}=1+\dd t\,\nabla_{\!\xi}\cdot\dot{\bm\xi}+O(\dd t^2)=1+O(\dd t^2).\]
+\item \paso{Tiempo finito}. Sea $\mathcal J(t)=\det\pd{\bm\xi(t)}{\bm\xi_0}$. Por la regla de la cadena, $\dot{\mathcal J}=\mathcal J\,\nabla_{\!\xi}\cdot\dot{\bm\xi}=0$ y $\mathcal J(0)=1$: $\mathcal J\equiv1$.\qedfin
+\end{enumerate}
+\end{demostracion}
+
+\begin{observacion}[Lectura]
+Un conjunto de condiciones iniciales se mueve como un fluido incompresible: se deforma, pero no se comprime. Un sistema hamiltoniano no puede tener atractores. Con rozamiento, $\dot p=-V'-\lambda p$ da divergencia $-\lambda$ y el área decae como $\e^{-\lambda t}$.
+\end{observacion}
+
+\begin{figure}[!htb]\centering
+\begin{tikzpicture}
+\begin{axis}[oscuro,name=a,width=8.1cm,height=6.7cm,xmin=-2.4,xmax=2.4,ymin=-2.05,ymax=2.05,grid=none,xlabel={$q$},ylabel={$p$},title={(a) $t=0$;\ \ $1{,}6$;\ \ $4{,}4$}]
+\pgfplotsinvokeforeach{0,1,2,3,4,5}{\addplot[gridc!60!muted,opacity=0.55,line width=0.4pt,unbounded coords=jump] table[x=q,y=p]{datos/pend_#1.dat};}
+\pgfplotsinvokeforeach{0,1,2}{\pgfmathtruncatemacro{\k}{ifthenelse(#1==0,0,ifthenelse(#1==1,2,4))}\edef\temp{\noexpand\addplot[c\k,fill=c\k,fill opacity=0.28,line width=0.9pt] table[x=q,y=p]{datos/liou_#1.dat};}\temp}
+\end{axis}
+\begin{axis}[oscuro,name=b,at={(a.south east)},anchor=south west,xshift=1.0cm,width=8.1cm,height=6.7cm,xmin=-2.4,xmax=2.4,ymin=-2.05,ymax=2.05,grid=none,xlabel={$q$},ylabel={},yticklabels={},title={(b) $t=21$}]
+\pgfplotsinvokeforeach{0,1,2,3,4,5}{\addplot[gridc!60!muted,opacity=0.55,line width=0.4pt,unbounded coords=jump] table[x=q,y=p]{datos/pend_#1.dat};}
+\addplot[c5,fill=c5,fill opacity=0.28,line width=0.7pt] table[x=q,y=p]{datos/liou_4.dat};
+\end{axis}
+\end{tikzpicture}
+\caption{Teorema de Liouville en el péndulo. Un disco de 6000 condiciones iniciales, integrado con un método simpléctico, se estira y se enrolla, pero su área es siempre $0{,}5542$ (seis cifras iguales en todos los instantes).}\label{fig:liou}
+\end{figure}
+
+\subsection{Principio de Hamilton modificado}
+\begin{proposicion}[Principio variacional en el espacio de fases][prop:mod]
+Las ecuaciones \eqref{eq:ham} son las de Euler--Lagrange de
+\begin{equation}\delta\int_{t_0}^{t_1}\Bigl[\sum_ip_i\dot q_i-H(\vq,\vp,t)\Bigr]\dd t=0,\end{equation}
+con variaciones \emph{independientes} de $\vq$ y $\vp$, y $\delta\vq$ nula en los extremos.
+\end{proposicion}
+\begin{demostracion}
+Sea $\ F=\sum_ip_i\dot q_i-H$, función de $2n$ variables $(\vq,\vp)$ y de sus derivadas:
+\begin{align*}\dv{}t\pd F{\dot q_i}-\pd F{q_i}&=\dot p_i+\pd H{q_i}=0,&\dv{}t\pd F{\dot p_i}-\pd F{p_i}&=0-\dot q_i+\pd H{p_i}=0.\end{align*}
+Como $F$ no contiene $\dot p_i$, no hace falta fijar $\vp$ en los extremos.
+\end{demostracion}
+
+\section{Corchetes de Poisson}
+\subsection{Definición y álgebra}
+\begin{definicion}[Corchete de Poisson][def:pb]
+Para dos funciones $u,v$ del espacio de fases,
+\begin{equation}\res{\pb uv\defeq\sum_{i=1}^n\Bigl(\pd u{q_i}\pd v{p_i}-\pd u{p_i}\pd v{q_i}\Bigr)}=(\nabla u)^{\mathsf T}J\,\nabla v.\label{eq:pb}\end{equation}
+\end{definicion}
+
+\begin{proposicion}[Propiedades][prop:pb]
+Para $a,b\in\R$ y $u,v,w$ de clase $C^2$:
+\begin{enumerate}[label=(\roman*)]
+\item antisimetría: $\ \pb uv=-\pb vu$, $\ \pb uu=0$;
+\item linealidad: $\ \pb{au+bv}w=a\pb uw+b\pb vw$;
+\item regla de Leibniz: $\ \pb{uv}w=u\pb vw+\pb uw\,v$;
+\item corchetes fundamentales: $\ \res{\pb{q_i}{q_j}=\pb{p_i}{p_j}=0,\quad\pb{q_i}{p_j}=\delta_{ij}}$
+\item derivadas: $\ \pb{q_i}u=\pd u{p_i}$, $\ \pb{p_i}u=-\pd u{q_i}$;
+\item identidad de Jacobi: $\ \pb u{\pb vw}+\pb v{\pb wu}+\pb w{\pb uv}=0$.
+\end{enumerate}
+\end{proposicion}
+\begin{demostracion}
+\begin{enumerate}
+\item (i) y (ii) se ven en \eqref{eq:pb}. (iii): $\ \pd{(uv)}{q_i}=u\pd v{q_i}+v\pd u{q_i}$, e igual con $p_i$.
+\item (iv) y (v): $\ \pd{q_i}{q_k}=\delta_{ik}$ y $\pd{q_i}{p_k}=0$, luego $\ \pb{q_i}u=\sum_k\delta_{ik}\pd u{p_k}=\pd u{p_i}$; con $u=p_j$ sale $\delta_{ij}$. Igual para $p_i$, con el signo menos.
+\item (vi) Escribimos $\pb u{\,\cdot\,}$ como operador lineal de primer orden, con $\xi_\alpha$ las $2n$ variables:
+\[D_uw\defeq\pb uw=\sum_\alpha a_\alpha\pd w{\xi_\alpha},\qquad D_vw\defeq\pb vw=\sum_\beta b_\beta\pd w{\xi_\beta}.\]
+\item Por antisimetría, los dos primeros términos de Jacobi son $\ \pb u{\pb vw}-\pb v{\pb uw}=(D_uD_v-D_vD_u)w$, y
+\[(D_uD_v-D_vD_u)w=\sum_{\alpha,\beta}\Bigl(a_\alpha\pd{b_\beta}{\xi_\alpha}-b_\alpha\pd{a_\beta}{\xi_\alpha}\Bigr)\pd w{\xi_\beta}+\underbrace{\sum_{\alpha,\beta}a_\alpha b_\beta\Bigl(\frac{\partial^2w}{\partial\xi_\alpha\partial\xi_\beta}-\frac{\partial^2w}{\partial\xi_\beta\partial\xi_\alpha}\Bigr)}_{0}.\]
+\item El tercer término, $\pb w{\pb uv}$, sólo tiene primeras derivadas de $w$. Así que la suma de Jacobi no contiene derivadas segundas de $w$; por simetría cíclica, tampoco de $u$ ni de $v$.
+\item Pero cada sumando de Jacobi lleva \emph{exactamente una} derivada segunda. Luego la suma es cero.\qedfin
+\end{enumerate}
+\end{demostracion}
+
+\subsection{Dinámica con corchetes}
+\begin{teorema}[Evolución de una magnitud][teo:ev]
+Para toda $u(\vq,\vp,t)$, a lo largo del movimiento
+\begin{equation}\res{\dv ut=\pb uH+\pd ut}\label{eq:ev}\end{equation}
+En particular $\dot q_i=\pb{q_i}H$ y $\dot p_i=\pb{p_i}H$. Una magnitud $A$ es constante del movimiento si y sólo si $\pd At=\pb HA$; si no depende explícitamente de $t$, si y sólo si $\pb HA=0$.
+\end{teorema}
+\begin{demostracion}
+\[\dv ut=\sum_i\Bigl(\pd u{q_i}\dot q_i+\pd u{p_i}\dot p_i\Bigr)+\pd ut\overset{\eqref{eq:ham}}=\sum_i\Bigl(\pd u{q_i}\pd H{p_i}-\pd u{p_i}\pd H{q_i}\Bigr)+\pd ut=\pb uH+\pd ut.\]
+Con $u=q_i,p_i$ se usa $\pd{q_i}t=\pd{p_i}t=0$. Si $\dot A=0$, $\ \pd At=-\pb AH=\pb HA$.
+\end{demostracion}
+
+\begin{ejemplo}[Constantes de la caída libre]
+Las del problema \pr5, $\ A=p_z+mgt\ $ y $\ B=z-\frac{p_z}mt-\frac12gt^2$, con $H=\frac{p_z^2}{2m}+mgz$:
+\begin{align*}\pb AH+\pd At&=\pb{p_z}H+mg=-mg+mg=0,\\
+\pb BH+\pd Bt&=\pb zH-\frac tm\pb{p_z}H-\frac{p_z}m-gt=\frac{p_z}m+gt-\frac{p_z}m-gt=0.\tag*{\qedg}\end{align*}\qedno
+\end{ejemplo}
+
+\begin{ejemplo}[El oscilador sin resolver ecuaciones]
+Si $\pd ut=0$ y $H$ es autónomo, iterar \eqref{eq:ev} da la serie de Taylor $\ u(t)=u+t\pb uH+\frac{t^2}{2!}\pb{\pb uH}H+\cdots$, con los corchetes evaluados en $t=0$. Para $u=q$,
+\[\pb qH=\frac pm,\qquad\pb{\pb qH}H=\frac1m\pb pH=-\omega^2q,\qquad\dots\]
+Los términos pares son $(-1)^n\omega^{2n}q$ y los impares, $(-1)^n\omega^{2n}\frac pm$:
+\[q(t)=q\sum_n\frac{(-1)^n(\omega t)^{2n}}{(2n)!}+\frac p{m\omega}\sum_n\frac{(-1)^n(\omega t)^{2n+1}}{(2n+1)!}=\res{q\cos\omega t+\frac p{m\omega}\sin\omega t}\tag*{\qedg}\]\qedno
+\end{ejemplo}
+
+\begin{teorema}[Poisson (en las transparencias, teorema de Jacobi)][teo:poisson]
+Si $A$ y $B$ son constantes del movimiento, $\pb AB$ también lo es.
+\end{teorema}
+\begin{demostracion}
+\begin{enumerate}
+\item \paso{Sin dependencia explícita de $t$}: $\pb AH=\pb BH=0$, y por Jacobi
+\[\pb H{\pb AB}=-\pb A{\pb BH}-\pb B{\pb HA}=0.\]
+\item \paso{Caso general}. De Jacobi, $\pb{\pb AB}H=\pb A{\pb BH}+\pb{\pb AH}B$, y $\pd{}t\pb AB=\pb{\pd At}B+\pb A{\pd Bt}$. Sumando,
+\[\dv{}t\pb AB=\pb A{\pb BH+\pd Bt}+\pb{\pb AH+\pd At}B=\pb A0+\pb0B=0.\tag*{\qedg}\]\qedno
+\end{enumerate}
+\end{demostracion}
+
+\noindent La constante obtenida puede no ser nueva: en la caída libre, $\pb BA=\pb z{p_z}=1$.
+
+\subsection{Álgebra del momento angular}
+\begin{proposicion}[Corchetes de $\bm\ell=\vr\times\vp$][prop:ell]
+\begin{equation}\res{\pb{\ell_i}{\ell_j}=\sum_k\epsilon_{ijk}\,\ell_k}\qquad\pb{\ell_i}{\ell^2}=0,\qquad\pb{\ell_i}{\tfrac{p^2}{2m}+U(r)}=0.\end{equation}
+\end{proposicion}
+\begin{demostracion}
+\begin{enumerate}
+\item \paso{Un par}: $\ell_x=yp_z-zp_y$, $\ \ell_y=zp_x-xp_z$. Sólo el par $(z,p_z)$ da derivadas cruzadas no nulas:
+\[\pb{\ell_x}{\ell_y}=\pd{\ell_x}z\pd{\ell_y}{p_z}-\pd{\ell_x}{p_z}\pd{\ell_y}z=(-p_y)(-x)-(y)(p_x)=xp_y-yp_x=\ell_z.\]
+Los otros dos salen por permutación cíclica.
+\item \paso{Con $\ell^2$}, por Leibniz:
+\[\pb{\ell_z}{\ell^2}=2\ell_x\pb{\ell_z}{\ell_x}+2\ell_y\pb{\ell_z}{\ell_y}=2\ell_x\ell_y-2\ell_y\ell_x=0.\]
+\item \paso{Con $H$ central}, usando $\ell_z=xp_y-yp_x$:
+\begin{align*}\pb{\ell_z}{p^2}&=\pd{\ell_z}x\,2p_x+\pd{\ell_z}y\,2p_y=2p_yp_x-2p_xp_y=0,\\
+\pb{\ell_z}{U(r)}&=-\pd{\ell_z}{p_x}\pd Ux-\pd{\ell_z}{p_y}\pd Uy=\frac{U'(r)}r\,(yx-xy)=0.\tag*{\qedg}\end{align*}\qedno
+\end{enumerate}
+\end{demostracion}
+
+\begin{observacion}[Consecuencias]
+Por el teorema~\ref{teo:poisson}, si se conservan $\ell_x$ y $\ell_y$, se conserva $\ell_z$. No hay sistema que conserve exactamente dos componentes. En el problema de Kepler se conserva además $\vA=\vp\times\bm\ell-mk\,\hr$, y
+\[\pb{\ell_i}{A_j}=\sum_k\epsilon_{ijk}A_k,\qquad\pb{A_i}{A_j}=-2mH\sum_k\epsilon_{ijk}\,\ell_k.\]
+Esta simetría mayor es la que cierra las órbitas.
+\end{observacion}
+
+\begin{observacion}[Hacia la mecánica cuántica]
+La regla de Dirac cambia $\pb uv$ por $\frac1{\iu\hbar}(\hat u\hat v-\hat v\hat u)$. Entonces $\pb qp=1$ pasa a $\hat q\hat p-\hat p\hat q=\iu\hbar$, y \eqref{eq:ev}, a la ecuación de Heisenberg. Las magnitudes que se conservan son las que conmutan con $\hat H$.
+\end{observacion}
+
+\section{Integrabilidad y caos}
+\begin{definicion}[Sistema integrable][def:int]
+Un sistema autónomo de $n$ grados de libertad es \emph{integrable} si tiene $n$ constantes del movimiento $F_1=H,F_2,\dots,F_n$ independientes y \emph{en involución}: $\pb{F_i}{F_j}=0$.
+\end{definicion}
+
+\noindent Las órbitas de un sistema integrable quedan en superficies de dimensión $n$; si son compactas, son toros (Liouville--Arnold; se admite). Todos los problemas de este tema son integrables: $n=1$ con $H$, y $n=2$ con $H$ y $p_\varphi$, porque $\pb H{p_\varphi}=\pd H\varphi=0$. Pero eso es lo excepcional.
+
+\begin{ejemplo}[Hénon--Heiles]
+Dos osciladores con un acoplamiento cúbico, $n=2$:
+\[H=\tfrac12(p_x^2+p_y^2)+\tfrac12(x^2+y^2)+x^2y-\tfrac13y^3.\]
+\begin{enumerate}
+\item \paso{Ecuaciones}: $\ \dot x=p_x$, $\ \dot y=p_y$, $\ \dot p_x=-x-2xy$, $\ \dot p_y=-y-x^2+y^2$.
+\item \paso{Energía de escape}: $\nabla V=\bm0$ en $(0,1)$, silla con $V=\frac12-\frac13=\frac16$. Para $E<\frac16$ el movimiento es acotado.
+\item \paso{Sección de Poincaré}: se anota $(y,p_y)$ cada vez que $x=0$ con $p_x>0$. Si hay una segunda constante, los puntos dibujan una curva; si no la hay, llenan un área (figura~\ref{fig:hh}).\qedfin
+\end{enumerate}
+\end{ejemplo}
+
+\begin{figure}[!htb]\centering
+\begin{tikzpicture}
+\pgfplotsset{hh/.style={oscuro,scale only axis,width=3.85cm,height=3.85cm,grid=none,xlabel={$y$},enlargelimits=false,axis on top,ylabel style={yshift=-3pt}}}
+\begin{axis}[hh,name=a,xmin=-0.44,xmax=0.58,ymin=-0.51,ymax=0.51,ylabel={$p_y$},title={(a) $E=\frac1{12}$},ytick={-0.4,0,0.4},xtick={-0.4,0,0.4}]
+\addplot graphics[xmin=-0.44,xmax=0.58,ymin=-0.51,ymax=0.51]{img/henon0-\variante.jpg};
+\end{axis}
+\begin{axis}[hh,name=b,at={(a.south east)},anchor=south west,xshift=1.05cm,xmin=-0.54,xmax=0.76,ymin=-0.65,ymax=0.65,title={(b) $E=\frac18$},ytick={-0.5,0,0.5},xtick={-0.5,0,0.5}]
+\addplot graphics[xmin=-0.54,xmax=0.76,ymin=-0.65,ymax=0.65]{img/henon1-\variante.jpg};
+\end{axis}
+\begin{axis}[hh,name=c,at={(b.south east)},anchor=south west,xshift=1.05cm,xmin=-0.52,xmax=1.02,ymin=-0.6,ymax=0.6,title={(c) $E=\frac16$},ytick={-0.5,0,0.5},xtick={-0.5,0,0.5,1}]
+\addplot graphics[xmin=-0.52,xmax=1.02,ymin=-0.6,ymax=0.6]{img/henon2-\variante.jpg};
+\end{axis}
+\end{tikzpicture}
+\caption{Secciones de Poincaré de Hénon--Heiles: 74 órbitas por panel y hasta 3500 cortes por órbita (integrador simpléctico de cuarto orden, error en $H$ menor que $10^{-8}$). Al crecer $E$ los toros se rompen y aparece un mar caótico (azul).}\label{fig:hh}
+\end{figure}
+
+\begin{ejemplo}[Rotor pateado: la portada]
+Un rotor libre recibe un impulso cada unidad de tiempo:
+\[H=\tfrac12p^2+K\cos q\sum_{n\in\Z}\delta(t-n).\]
+\begin{enumerate}
+\item \paso{Ecuaciones}: $\ \dot q=p$, $\ \dot p=K\sin q\sum_n\delta(t-n)$. Integrando de un impulso al siguiente,
+\[\res{p_{n+1}=p_n+K\sin q_n,\qquad q_{n+1}=q_n+p_{n+1}}\pmod{2\pi}\]
+\item \paso{Conserva el área}, como exige el teorema~\ref{teo:liou}:
+\[\det\pd{(q_{n+1},p_{n+1})}{(q_n,p_n)}=\begin{vmatrix}1+K\cos q_n&1\\K\cos q_n&1\end{vmatrix}=1.\]
+\item \paso{Dinámica}. Con $K=0$ las curvas $p=\cte$ son invariantes. Con $K$ pequeño casi todas sobreviven deformadas (teorema KAM; se admite), y donde $p/2\pi$ es racional aparecen cadenas de islas. En $K_c\simeq0{,}9716$ se rompe el último toro, el de razón áurea: es el valor de la portada.\qedfin
+\end{enumerate}
+\end{ejemplo}
+
+\section{Resumen operativo}
+\begin{table}[!htb]\centering\tablaest
+\caption{Fórmulas del tema.}
+\renewcommand{\arraystretch}{1.7}\begin{tabular}{ll}
+\toprule\fila{Situación}&\fila{Resultado}\\\lin
+Hamiltoniano&$H=\sum_ip_i\dot q_i-L$, $\ p_i=\frac{\partial L}{\partial\dot q_i}$;\quad $H=T_2-T_0+V$\\
+Ecuaciones canónicas&$\dot q_i=\frac{\partial H}{\partial p_i}$, $\ \dot p_i=-\frac{\partial H}{\partial q_i}$, $\ \frac{\mathrm dH}{\mathrm dt}=\frac{\partial H}{\partial t}=-\frac{\partial L}{\partial t}$\\
+Sistema natural&$H=T+V=\frac12\vp^{\mathsf T}A^{-1}\vp+V$\\
+Coordenada cíclica&$\frac{\partial H}{\partial q_j}=0\Rightarrow p_j=\cte$, y se sustituye en $H$\\
+Liouville&$\nabla_{\!\xi}\cdot\dot{\bm\xi}=0$: el volumen de fases se conserva\\
+Corchete de Poisson&$\pb uv=\sum_i\bigl(\frac{\partial u}{\partial q_i}\frac{\partial v}{\partial p_i}-\frac{\partial u}{\partial p_i}\frac{\partial v}{\partial q_i}\bigr)$, $\ \pb{q_i}{p_j}=\delta_{ij}$\\
+Evolución&$\frac{\mathrm du}{\mathrm dt}=\pb uH+\frac{\partial u}{\partial t}$\\
+Poisson&$\dot A=\dot B=0\Rightarrow\frac{\mathrm d}{\mathrm dt}\pb AB=0$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htb]\centering\tablaest
+\caption{Mapa del seminario.}
+\renewcommand{\arraystretch}{1.75}\begin{tabular}{lll}
+\toprule\fila{Problema}&\fila{Hamiltoniano}&\fila{Se conserva}\\\lin
+\pr1\ Potencial central&$\frac{p_r^2}{2m}+\frac{p_\varphi^2}{2mr^2}+U(r)$&$H$, $p_\varphi$\\
+\pr2\ Cilindro&$\frac{p_\varphi^2}{2mR^2}+\frac{p_z^2}{2m}+\frac12k(R^2+z^2)$&$H$, $p_\varphi$, $E_z$\\
+\pr3\ Oscilador&$\frac{p^2}{2m}+\frac12kq^2$&$H$, $\delta$\\
+\pr4\ Cavidad&$\frac{p_\theta^2}{2mR^2}-mgR\cos\theta$&$H$\\
+\pr5\ Caída libre&$\frac{p_x^2+p_y^2+p_z^2}{2m}+mgz$&$H$, $p_x$, $p_y$\\
+\pr6\ Atwood&$\frac{p^2}{2(m_1+m_2)}-(m_1-m_2)gx$&$H$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{errores}
+\begin{itemize}
+\item Dejar velocidades en $H$: debe escribirse en $(\vq,\vp,t)$ antes de derivar.
+\item Escribir $H=T+V$ sin comprobar que el sistema es natural.
+\item Olvidar que $\pd H{q_i}$ se toma con $\vp$ fijo: en polares, el término $p_\varphi^2/2mr^2$ sí depende de $r$.
+\item Confundir $p_i$ con $mv_i$: $p_\varphi$ es un momento angular, y con campo magnético $\vp=m\vv+\frac qc\vA$.
+\item Perder el signo de $\dot p_i=-\pd H{q_i}$, o el orden en $\pb uH$.
+\end{itemize}
+\end{errores}
+
+\section{Referencias}
+\begin{enumerate}[label=\textcolor{acc}{[\arabic*]},leftmargin=2em]
+\item J.\,B. Marion, \emph{Dinámica clásica de las partículas y sistemas}, Reverté, cap.~7.
+\item H. Goldstein, C. Poole y J. Safko, \emph{Mecánica clásica}, Reverté, caps.~8 y 9.
+\item L.\,D. Landau y E.\,M. Lifshitz, \emph{Mecánica} (Curso de Física Teórica, vol.~1), Reverté, \S\S40--46.
+\item M. Hénon y C. Heiles, \emph{The applicability of the third integral of motion}, Astron. J. \textbf{69}, 73 (1964).
+\item Mecánica I (100810), \emph{Tema 6: Mecánica de Hamilton} (transparencias) y \emph{Problemas del Tema 6}, Universidad de Salamanca.
+\end{enumerate}
+\end{document}

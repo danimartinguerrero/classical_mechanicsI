@@ -1,0 +1,234 @@
+% mecanica.sty -- Estilo de los apuntes de Mecánica I (oscuro / claro)
+% Autor: Daniel Martín Guerrero
+%   \def\modoclaro{1}  antes de \input  -> versión clara para imprimir
+%   \def\enlibro{1}    antes de \input  -> tema dentro del libro unificado
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{mecanica}[2026/12/21 Apuntes de Mecánica I]
+
+\RequirePackage[a4paper,left=2.7cm,right=2.7cm,top=2.72cm,bottom=2.35cm,headheight=14pt,headsep=25.77pt]{geometry}
+\RequirePackage{fontspec}
+\RequirePackage[spanish,es-nodecimaldot,es-noshorthands,es-lcroman,es-noindentfirst]{babel}
+\RequirePackage{amsmath,amssymb,mathtools,bm,esint}
+\RequirePackage{xcolor,graphicx,booktabs,array,colortbl,multicol,needspace,enumitem,caption,etoolbox}
+\RequirePackage{microtype}
+\RequirePackage{tikz,pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{fillbetween,groupplots}
+\usetikzlibrary{arrows.meta,calc,decorations.pathmorphing,decorations.markings,decorations.pathreplacing,angles,quotes,patterns,patterns.meta,positioning,intersections,backgrounds,3d,fadings}
+\RequirePackage[most]{tcolorbox}
+\RequirePackage{titlesec,titletoc,fancyhdr}
+\RequirePackage[hidelinks,unicode,bookmarksnumbered]{hyperref}
+
+% ---------- Paleta ----------
+\newif\ifclaro \ifdefined\modoclaro\clarotrue\else\clarofalse\fi
+\newif\iflibro \ifdefined\enlibro\librotrue\else\librofalse\fi
+\ifclaro
+  \definecolor{bg}{HTML}{FFFFFF}\definecolor{fg}{HTML}{17191E}
+  \definecolor{boxbg}{HTML}{F5F7FA}\definecolor{acc}{HTML}{1D69AC}
+  \definecolor{lav}{HTML}{4A5CA0}\definecolor{gold}{HTML}{96690A}
+  \definecolor{muted}{HTML}{585D67}\definecolor{rulec}{HTML}{C6CAD2}
+  \definecolor{sky}{HTML}{5E97D3}\definecolor{teal}{HTML}{1C8484}
+  \definecolor{naranja}{HTML}{B85C22}\definecolor{rojo}{HTML}{B03434}
+  \definecolor{gridc}{HTML}{E4E7EC}
+  \definecolor{c0}{HTML}{2A5CA8}\definecolor{c1}{HTML}{168A94}\definecolor{c2}{HTML}{3D8B37}
+  \definecolor{c3}{HTML}{A67C00}\definecolor{c4}{HTML}{C25E12}\definecolor{c5}{HTML}{AE2B2B}
+  \def\variante{claro}
+\else
+  \definecolor{bg}{HTML}{000000}\definecolor{fg}{HTML}{ECECEC}
+  \definecolor{boxbg}{HTML}{0E1014}\definecolor{acc}{HTML}{5AA9E6}
+  \definecolor{lav}{HTML}{8FA3D6}\definecolor{gold}{HTML}{D6B25E}
+  \definecolor{muted}{HTML}{9CA0A8}\definecolor{rulec}{HTML}{2E3036}
+  \definecolor{sky}{HTML}{B7CCE8}\definecolor{teal}{HTML}{6FBFBF}
+  \definecolor{naranja}{HTML}{E0905A}\definecolor{rojo}{HTML}{E06C6C}
+  \definecolor{gridc}{HTML}{1C1F24}
+  \definecolor{c0}{HTML}{5B8DEF}\definecolor{c1}{HTML}{3FC1C9}\definecolor{c2}{HTML}{7BD389}
+  \definecolor{c3}{HTML}{E9C46A}\definecolor{c4}{HTML}{F4A261}\definecolor{c5}{HTML}{E76F51}
+  \def\variante{oscuro}
+\fi
+\AtBeginDocument{\pagecolor{bg}\color{fg}\global\let\default@color\current@color\arrayrulecolor{rulec}}
+\newcommand{\sim@img}[1]{img/#1-\variante}
+\newcommand{\simulacion}[2][width=\linewidth]{\includegraphics[#1]{img/#2-\variante}}
+
+% ---------- Texto ----------
+\setlength{\parindent}{1.2em}\setlength{\parskip}{0pt}
+\raggedbottom
+\allowdisplaybreaks[1]
+\@secpenalty=0 \@beginparpenalty=0 \@endparpenalty=0 \@itempenalty=0   % páginas llenas con \raggedbottom
+\widowpenalty=10000 \clubpenalty=10000 \displaywidowpenalty=1500 \predisplaypenalty=10000
+\AtBeginDocument{\setlength{\abovedisplayshortskip}{5pt plus 3pt}\setlength{\belowdisplayshortskip}{7pt plus 3pt minus 2pt}%
+  \setlength{\abovedisplayskip}{9pt plus 3pt minus 3pt}\setlength{\belowdisplayskip}{9pt plus 3pt minus 3pt}}
+\emergencystretch=1.5em
+\hypersetup{pdfauthor={Daniel Martín Guerrero},pdfsubject={Mecánica I (100810), Universidad de Salamanca}}
+\newcommand{\enl}[1]{\textcolor{acc}{#1}}
+\let\ref@orig\ref
+\AtBeginDocument{\let\ref@orig\ref \renewcommand{\ref}[1]{\textcolor{acc}{\ref@orig{#1}}}%
+  \renewcommand{\eqref}[1]{\textup{(\ref{#1})}}}
+\newcommand{\cita}[1]{\textcolor{acc}{[#1]}}
+
+% ---------- Cabeceras ----------
+\newcommand{\temanum}{}\newcommand{\cabecera}{}
+\newcommand{\espsc}[1]{{\addfontfeatures{LetterSpace=4}\textsc{#1}}}
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{{\color{rulec}\hrule height\headrulewidth width\headwidth}}
+\fancyhead[LO]{\small\color{muted}\textsc{Tema \temanum\enspace·\enspace\cabecera}}
+\fancyhead[RO]{\small\color{muted}\thepage}
+\fancyhead[LE]{\small\color{muted}\thepage}
+\fancyhead[RE]{\small\color{muted}\textsc{Mecánica I}}
+
+% ---------- Secciones ----------
+\titleformat{\section}{\Large\bfseries\color{fg}}{\textcolor{acc}{\thesection}}{0.75em}{}[{\color{rulec}\nobreak\vskip3pt\nobreak\hrule height0.4pt}]
+\titleformat{\subsection}{\large\bfseries\color{fg}}{\textcolor{acc}{\thesubsection}}{0.75em}{}
+\titlespacing*{\section}{0pt}{20pt plus 4pt minus 2pt}{11pt}
+\titlespacing*{\subsection}{0pt}{15pt plus 3pt minus 2pt}{7pt}
+\let\sec@orig\section \let\subsec@orig\subsection
+\renewcommand{\section}{\par\Needspace{10\baselineskip}\sec@orig}
+\renewcommand{\subsection}{\par\if@nobreak\else\Needspace{7\baselineskip}\fi\subsec@orig}
+\numberwithin{equation}{section}\numberwithin{figure}{section}\numberwithin{table}{section}
+\renewcommand{\contentsname}{Índice}
+\newcommand{\puntos}{\textcolor{rulec}{\titlerule*[0.62em]{.}}}
+\titlecontents{section}[1.5em]{\addvspace{7pt}\bfseries\color{acc}}{\contentslabel{1.5em}}{\hspace*{-1.5em}}{\enspace\puntos\enspace\contentspage}
+\titlecontents{subsection}[3.8em]{\small\color{acc}}{\contentslabel{2.3em}}{}{\enspace\puntos\enspace\textcolor{muted}{\contentspage}}
+\setcounter{tocdepth}{2}\iflibro\contentsmargin{2.1em}\fi
+
+% ---------- Listas ----------
+\setlist{topsep=4pt,itemsep=3.5pt,parsep=1.5pt,partopsep=0pt}
+\setlist[enumerate,1]{label=\textcolor{acc}{\arabic*.},leftmargin=1.75em,labelsep=0.5em}
+\setlist[enumerate,2]{label=\textcolor{acc}{(\alph*)},leftmargin=1.9em}
+\setlist[itemize,1]{label=\textcolor{acc}{\raisebox{0.18ex}{\scriptsize$\blacktriangleright$}},leftmargin=1.5em}
+\newlist{apartados}{enumerate}{1}
+\setlist[apartados,1]{label=\textcolor{acc}{(\alph*)},leftmargin=1.85em,labelsep=0.45em}
+
+% ---------- Pies ----------
+\DeclareCaptionFont{pie}{\small\color{muted}}
+\DeclareCaptionLabelFormat{sc}{\textcolor{acc}{\textsc{#1 #2}}}
+\captionsetup{font=pie,labelformat=sc,labelsep=period,margin=0.9cm,skip=8pt}
+\setlength{\textfloatsep}{16pt plus 3pt minus 3pt}\setlength{\intextsep}{14pt plus 3pt minus 3pt}
+\addto\captionsspanish{\renewcommand{\tablename}{Tabla}}
+\renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.8}\renewcommand{\textfraction}{0.06}\renewcommand{\floatpagefraction}{0.88}
+\@fptop=0pt\setcounter{topnumber}{3}\setcounter{bottomnumber}{2}\setcounter{totalnumber}{4}
+
+% ---------- Cajas ----------
+\newcommand{\antescaja}[1]{\par\ifvmode\if@nobreak\nobreak\vskip#1\relax\nobreak\else\addpenalty{0}\addvspace{#1}\fi\fi\noindent}
+\newcounter{res}\numberwithin{res}{section}
+\tcbset{caja/.style 2 args={enhanced,colback=boxbg,colframe=#1!62!boxbg,boxrule=0.5pt,arc=1.2pt,
+    left=9pt,right=9pt,top=11pt,bottom=7pt,before={\antescaja{17pt plus 2pt}},after skip=11pt plus 2pt,
+    coltext=fg,parbox=false,
+    attach boxed title to top left={xshift=6pt,yshift*=-\tcboxedtitleheight/2},
+    boxed title style={colback=bg,colframe=#1!92!bg,boxrule=0.5pt,arc=1.2pt,left=6pt,right=6pt,top=2.5pt,bottom=2.5pt},
+    coltitle=fg,fonttitle=\small,before upper={\setlength{\parindent}{0pt}\setlength{\parskip}{3pt}#2}}}
+\newcommand{\titcaja}[3]{\textcolor{#1}{\textsc{#2}}\ifblank{#3}{}{\ \textit{(#3)}}}
+\newcommand{\nuevacaja}[4]{% entorno, Nombre, color, fuente
+  \NewDocumentEnvironment{#1}{O{} o}{\refstepcounter{res}\begin{tcolorbox}[caja={#3}{#4},title={\titcaja{#3}{#2 \theres}{##1}}]\IfNoValueF{##2}{\label{##2}}}{\end{tcolorbox}\@endparenv}}
+\nuevacaja{definicion}{Definición}{acc}{}
+\nuevacaja{teorema}{Teorema}{lav}{\itshape}
+\nuevacaja{proposicion}{Proposición}{lav}{\itshape}
+\nuevacaja{corolario}{Corolario}{lav}{\itshape}
+\nuevacaja{lema}{Lema}{lav}{\itshape}
+\nuevacaja{postulado}{Postulado}{lav}{\itshape}
+\newcounter{prob}
+\NewDocumentEnvironment{problema}{m O{} o}{\setcounter{prob}{#1}\addtocounter{prob}{-1}\refstepcounter{prob}%
+  \begin{tcolorbox}[caja={acc}{},title={\titcaja{acc}{Problema #1}{#2}}]\IfNoValueF{#3}{\label{#3}}}{\end{tcolorbox}\@endparenv}
+\newcommand{\pr}[1]{\hyperref[prob:#1]{\textcolor{acc}{#1}}}
+\newcommand{\qedg}{\textcolor{muted}{\rule{6.6pt}{6.6pt}}}
+\newif\ifqedpuesto
+\newcommand{\qedlinea}{\unskip\nobreak\hfill\penalty50\hskip1em\null\nobreak\hfill\qedg{\parfillskip=0pt\finalhyphendemerits=0\par}}
+\newcommand{\qedno}{\global\qedpuestotrue}
+\newcommand{\qedfin}{\qedlinea\qedno}
+\newcommand{\cierre}{\ifqedpuesto\global\qedpuestofalse\par\else\qedlinea\fi}
+\newcommand{\prelista}{\Needspace{4\baselineskip}\@beginparpenalty=10000 }
+\NewDocumentEnvironment{demostracion}{O{}}{\par\prelista\addvspace{5pt}\noindent\textbf{\textit{Demostración}}\ifblank{#1}{}{ #1}.\enspace\ignorespaces}{\cierre\addvspace{8pt}}
+\NewDocumentEnvironment{resolucion}{O{}}{\par\prelista\addvspace{3pt}\noindent\textbf{\textit{\textcolor{acc}{Resolución}}}\ifblank{#1}{}{ #1}\textbf{\textit{\textcolor{acc}{.}}}\enspace\ignorespaces}{\cierre\addvspace{9pt}}
+\NewDocumentEnvironment{observacion}{O{} o}{\refstepcounter{res}\IfNoValueF{#2}{\label{#2}}\par\addvspace{7pt}\noindent\textcolor{lav}{\textbf{\textit{Observación \theres}}}\ifblank{#1}{}{ \textcolor{muted}{(#1)}}.\enspace\ignorespaces}{\par\addvspace{7pt}}
+\NewDocumentEnvironment{ejemplo}{O{} o}{\refstepcounter{res}\IfNoValueF{#2}{\label{#2}}\par\addvspace{8pt}\noindent\textcolor{acc}{\textbf{Ejemplo \theres}}\ifblank{#1}{}{ \textcolor{muted}{(#1)}}.\enspace\ignorespaces}{\cierre\addvspace{9pt}}
+\tcbset{barra/.style={enhanced,colback=boxbg,frame hidden,boxrule=0pt,arc=0pt,borderline west={2.2pt}{0pt}{#1},
+  left=11pt,right=9pt,top=6pt,bottom=7pt,before={\antescaja{12pt plus 2pt}},after skip=12pt plus 2pt,coltext=fg,parbox=false,
+  before upper={\setlength{\parindent}{0pt}\setlength{\parskip}{3pt}}}}
+\newenvironment{metodo}[1]{\begin{tcolorbox}[barra=acc]\textcolor{acc}{\textsc{Método\enspace·\enspace#1.}}\par}{\end{tcolorbox}}
+\newenvironment{errores}[1][Errores típicos]{\begin{tcolorbox}[barra=lav]\textcolor{lav}{\textsc{#1.}}\par}{\end{tcolorbox}}
+\newenvironment{idea}[1][Idea]{\begin{tcolorbox}[barra=acc]\textcolor{acc}{\textsc{#1.}}\enspace}{\end{tcolorbox}}
+\newcommand{\res}[1]{{\setlength{\fboxsep}{6pt}\setlength{\fboxrule}{0.4pt}\fcolorbox{muted}{boxbg}{$\displaystyle\color{fg}#1$}}}
+\newcommand{\paso}[1]{\textit{#1}}
+
+% ---------- Notación ----------
+\newcommand{\dd}{\mathop{}\!\mathrm{d}}
+\newcommand{\dv}[2]{\frac{\mathrm{d}#1}{\mathrm{d}#2}}
+\newcommand{\pd}[2]{\frac{\partial #1}{\partial #2}}
+\newcommand{\e}{\mathrm{e}}\newcommand{\iu}{\mathrm{i}}
+\newcommand{\R}{\mathbb{R}}\newcommand{\N}{\mathbb{N}}\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\defeq}{\overset{\mathrm{def}}{=}}
+\newcommand{\vr}{\bm r}\newcommand{\vv}{\bm v}\newcommand{\vp}{\bm p}\newcommand{\vF}{\bm F}\newcommand{\vL}{\bm L}\newcommand{\vA}{\bm A}
+\newcommand{\hr}{\hat{\bm e}_r}\newcommand{\hf}{\hat{\bm e}_\varphi}\newcommand{\hth}{\hat{\bm e}_\theta}
+\newcommand{\ii}{\hat{\bm\imath}}\newcommand{\jj}{\hat{\bm\jmath}}\newcommand{\kk}{\hat{\bm k}}
+\newcommand{\vP}{\bm P}\newcommand{\vB}{\bm B}\newcommand{\vE}{\bm E}\newcommand{\vR}{\bm R}\newcommand{\va}{\bm a}\newcommand{\vq}{\bm q}
+\newcommand{\cte}{\mathrm{const}}
+\newcommand{\Lag}{L}
+\newcommand{\norm}[1]{\left\lvert#1\right\rvert}
+\newcommand{\pb}[2]{\left[#1,\,#2\right]}
+\newcommand{\Uef}{U_{\mathrm{ef}}}
+\let\sen\sin
+\let\arcsen\arcsin
+\DeclareMathOperator{\arcsenh}{arcsinh}
+\DeclareMathOperator{\tg}{tan}
+\DeclareMathOperator{\sgn}{sgn}\DeclareMathOperator{\rg}{rg}
+
+% ---------- Gráficos ----------
+\tikzset{>={Stealth[length=4.2pt,width=3.4pt]},
+  eje/.style={->,muted,line width=0.45pt},
+  vec/.style={->,line width=0.8pt},
+  aux/.style={muted,dashed,line width=0.4pt},
+  curva/.style={line width=0.9pt},
+  punto/.style={circle,inner sep=0pt,minimum size=4.5pt,fill=#1},
+  punto/.default=fg,
+  et/.style={font=\small,text=fg},etm/.style={font=\footnotesize,text=muted}}
+\pgfplotsset{oscuro/.style={
+    axis background/.style={fill=bg},axis line style={draw=muted!80!bg,line width=0.4pt},
+    tick style={draw=muted,line width=0.4pt},tick label style={font=\footnotesize,text=muted},
+    label style={font=\small,text=fg},title style={font=\small,text=fg},
+    grid=major,grid style={draw=gridc,line width=0.35pt},
+    legend style={draw=rulec,fill=boxbg,font=\footnotesize,text=fg,rounded corners=1pt,/tikz/every even column/.append style={column sep=7pt}},
+    legend cell align=left,every axis plot/.append style={line width=0.9pt},
+    /pgf/number format/use comma},
+  limpio/.style={oscuro,grid=none,axis lines=left,axis line style={->,draw=muted,line width=0.45pt}}}
+
+% ---------- Portada de tema ----------
+% \portada{n}{título}{subtítulo}{imagen}{fórmula}{alto imagen}
+\newcommand{\cuerpoportada}[6]{%
+  \thispagestyle{empty}\begingroup\centering\setlength{\parindent}{0pt}
+  \vspace*{-1.05cm}\includegraphics[height=1.33cm]{img/usal-\variante}\par\vspace{0.98cm}
+  {\color{muted}\hrule height0.4pt}\vspace{0.62cm}
+  {\small\color{muted}\addfontfeatures{LetterSpace=16}\textsc{Facultad de Ciencias\enspace·\enspace Grado en Física}\par}\vspace{0.98cm}
+  {\color{acc}\addfontfeatures{LetterSpace=22}\textsc{Mecánica I}\par}\vspace{0.28cm}
+  {\small\color{muted}\addfontfeatures{LetterSpace=20}\textsc{Tema #1}\par}\vspace{0.72cm}
+  {\fontsize{26}{33}\selectfont\bfseries #2\par}\vspace{0.5cm}
+  {\color{muted}\rule{3.4cm}{0.4pt}\par}\vspace{0.42cm}
+  {\itshape #3\par}\vfill
+  \makebox[\linewidth][c]{\includegraphics[width=#6]{img/#4-\variante}}\par\vfill
+  {\small #5\par}\vspace{0.62cm}
+  {\color{muted}\hrule height0.4pt}\vspace{0.36cm}
+  \begin{minipage}[t]{0.33\linewidth}\raggedright{\scriptsize\color{acc}\addfontfeatures{LetterSpace=14}\textsc{Autor}\par}\vspace{2pt}{\small Daniel Martín Guerrero}\end{minipage}%
+  \begin{minipage}[t]{0.34\linewidth}\centering{\scriptsize\color{acc}\addfontfeatures{LetterSpace=14}\textsc{Asignatura}\par}\vspace{2pt}{\small Mecánica I (100810)\\\color{muted}Teoría y seminario de problemas}\end{minipage}%
+  \begin{minipage}[t]{0.33\linewidth}\raggedleft{\scriptsize\color{acc}\addfontfeatures{LetterSpace=14}\textsc{Apuntes formalizados}\par}\vspace{2pt}{\small\color{muted}Salamanca, curso 2026/2027}\end{minipage}\par
+  \vspace*{-0.6cm}\endgroup\clearpage}
+% Portadilla del libro: \cuerpoportadilla{n}{título}{subtítulo}{imagen}{fórmula}{ancho imagen}
+\newcommand{\cuerpoportadilla}[6]{%
+  \thispagestyle{empty}\begingroup\centering\setlength{\parindent}{0pt}\vspace*{0.2cm}
+  {\color{acc}\addfontfeatures{LetterSpace=24}\textsc{Tema}\par}\vspace{0.35cm}
+  {\fontsize{58}{60}\selectfont\color{fg}#1\par}\vspace{0.75cm}
+  {\color{muted}\rule{3.4cm}{0.4pt}\par}\vspace{0.75cm}
+  {\fontsize{26}{33}\selectfont\bfseries #2\par}\vspace{0.55cm}
+  {\itshape\color{muted} #3\par}\vfill
+  \makebox[\linewidth][c]{\includegraphics[width=#6]{img/#4-\variante}}\par\vfill
+  {#5\par}\vspace{0.4cm}\endgroup\clearpage}
+\newcommand{\portada}{\iflibro\expandafter\cuerpoportadilla\else\expandafter\cuerpoportada\fi}
+\newcommand{\tema}[3]{\renewcommand{\temanum}{#1}\renewcommand{\cabecera}{#3}\hypersetup{pdftitle={Tema #1. #2}}%
+  \ifdefined\paginainicial\setcounter{page}{\paginainicial}\fi}
+\newcommand{\indicetema}{\thispagestyle{empty}{\hypersetup{hidelinks}\tableofcontents}\clearpage}
+\pgfplotsset{colormap={arco}{color=(c0) color=(c1) color=(c2) color=(c3) color=(c4) color=(c5)}}
+\newcommand{\grad}{^{\circ}}
+% color del texto en los pies: «blanco» en la versión oscura, «negro» en la clara
+\newcommand{\blanc}[1]{\ifdefined\modoclaro negr#1\else blanc#1\fi}
+\newcommand{\tablaest}{\small\renewcommand{\arraystretch}{1.45}}
+\newcommand{\fila}[1]{\textcolor{acc}{#1}}
+\newcommand{\lin}{\arrayrulecolor{rulec}\midrule}
