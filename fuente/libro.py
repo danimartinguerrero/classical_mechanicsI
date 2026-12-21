@@ -120,9 +120,10 @@ def claro(c):
         else: h, L, s = colorsys.rgb_to_hls(*c); r = np.array(colorsys.hls_to_rgb(h, np.clip(1-L, .12, .95)*0.92, s))
     memo[k] = np.clip(r, 0, 1); return memo[k]
 def nums(v): return [pikepdf.Object.parse(b"%.4f" % x) for x in v]
-def recolor_ops(ops):
+def recolor_ops(ops, fijos=()):
     out = []
-    for ins in ops:
+    for i, ins in enumerate(ops):
+        if i in fijos: out.append(ins); continue
         o = str(ins.operator); a = list(ins.operands)
         if o in ("rg", "RG"): a = nums(claro([float(x) for x in a]))
         elif o in ("g", "G"): a = nums(claro([float(a[0])]*3)); o = "rg" if o == "g" else "RG"
@@ -139,6 +140,32 @@ def recolor_funcion(f, visto):
             if k in f and len(f[k]) == 3: f[k] = Array(nums(claro([float(x) for x in f[k]])))
     elif f.FunctionType == 3:
         for g in f.Functions: recolor_funcion(g, visto)
+def cohetes(pag, visto):
+    """Figura 6.2 del tema 2 en la versión clara: cohete blanco con contorno oscuro (invertir sus grises lo dejaría negro).
+    Cada pieza se reconoce por su gris original; las que no se tocan conservan el color del original."""
+    aux = pikepdf.new(); lee = lambda t: list(pikepdf.parse_content_stream(aux.make_stream(t.encode())))
+    tinta = "0.09 0.098 0.118 RG "; out = []; fijos = set(); trazo = []; cofia = None; grosor = None; tobera = False; cuenta = [0, 0, 0]
+    for ins in pikepdf.parse_content_stream(pag):
+        o = str(ins.operator); v = round(float(ins.operands[0]), 3) if o in ("rg", "RG") else None; nuevo = None
+        if o == "m": trazo = []
+        if o in ("m", "l", "c", "h"): trazo.append(ins)
+        if o == "W" and [str(x.operator) for x in trazo] == ["m", "l", "c", "c", "l", "h"]: cofia = list(trazo)
+        if o == "rg" and v == .974: nuevo = lee("0.87 0.885 0.91 rg "+tinta+"0.35 w 1 j"); tobera = True                 # toberas
+        elif o == "f" and tobera: nuevo = lee("B"); tobera = False; cuenta[0] += 1
+        elif o in ("rg", "RG") and v in (.229, .185, .159, .966): nuevo = [ins]                                          # banda, patas y rejillas
+        elif o == "RG" and v == .963: nuevo = lee("q "+tinta+"0.6 w 1 j")+cofia+lee("S Q "+tinta); grosor = "0.35 w"; cuenta[1] += 1   # cofia y junta
+        elif o == "RG" and v == .948: nuevo = lee(tinta); grosor = "0.6 w"; cuenta[2] += 1                              # costados
+        elif o == "w" and grosor: nuevo = lee(grosor); grosor = None
+        if nuevo: fijos.update(range(len(out), len(out)+len(nuevo)))
+        out += nuevo or [ins]
+    assert cuenta == [9, 3, 3], cuenta
+    for X in pag.Resources.XObject.values():                 # degradados: cuerpo, llama y núcleo de la llama
+        if X.get("/Subtype") != "/Form" or "/Shading" not in X.get("/Resources", {}): continue
+        F = X.Resources.Shading.Sh.Function; fin = tuple(round(float(c), 2) for c in F.Functions[-1].C1)
+        cols = {(.95, .95, .95): ("E4E8EE", "FFFFFF", "CFD5DE"), (.96, .96, .96): ("E4E8EE", "FFFFFF", "CFD5DE"), (.86, .73, .43): ("FFFFFF", "F3D08C", "E09A2B"), (1., 1., 1.): ("EDB95C", "FBE7BF", "FFFFFF")}.get(fin)
+        assert cols, fin; a, b, c = (Array(nums(hx(x))) for x in cols); visto.add(X.objgen)
+        for g, (p, q) in zip(F.Functions, ((a, a), (a, b), (b, c), (c, c))): g.C0 = p; g.C1 = q
+    return recolor_ops(out, fijos)
 def recolor_imagen(im, visto):
     if im.objgen in visto: return
     visto.add(im.objgen); A = np.asarray(pikepdf.PdfImage(im).as_pil_image().convert("RGB"), np.float32)/255
@@ -181,7 +208,7 @@ def antiguo(n, modo):
             visto = set()
             for i, p in enumerate(P.pages):
                 if i < 2: continue
-                p.Contents = P.make_stream(recolor_ops(pikepdf.parse_content_stream(p)))
+                p.Contents = P.make_stream(cohetes(p, visto) if (n, i) == (2, 18) else recolor_ops(pikepdf.parse_content_stream(p)))
                 recolor_recursos(P, p.Resources, visto)
             P.save(f)
     return f
