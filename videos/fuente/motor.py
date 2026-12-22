@@ -123,20 +123,20 @@ def brillos(B, X, Y, R, C):
     X = np.atleast_1d(np.asarray(X, float)); n = len(X); C = np.ascontiguousarray(np.broadcast_to(np.asarray(C, np.float32), (n, 3)))
     _discos(B, X*ESC, np.atleast_1d(np.asarray(Y, float))*ESC, np.ascontiguousarray(np.maximum(np.broadcast_to(np.asarray(R, float), (n,))*ESC, 0.45)), C)
 @njit(fastmath=True, cache=True)
-def _bolas(I, X, Y, R, C, luz):
-    """esferas opacas sombreadas sobre la imagen ya acumulada (tapan lo que hay detrás)"""
+def _bolas(I, X, Y, R, C, luz, op):
+    """esferas sombreadas sobre la imagen ya acumulada: tapan lo que hay detrás según su opacidad op"""
     h, w = I.shape[:2]
     for i in range(len(X)):
         r = R[i]
         for y in range(max(0, int(Y[i]-r-1)), min(h, int(Y[i]+r+2))):
             for x in range(max(0, int(X[i]-r-1)), min(w, int(X[i]+r+2))):
-                u = (x+0.5-X[i])/r; v = (y+0.5-Y[i])/r; d = np.sqrt(u*u+v*v); a = min(max((1-d)*r+0.5, 0.0), 1.0)
+                u = (x+0.5-X[i])/r; v = (y+0.5-Y[i])/r; d = np.sqrt(u*u+v*v); a = min(max((1-d)*r+0.5, 0.0), 1.0)*op
                 if a <= 0: continue
                 z = np.sqrt(max(1-d*d, 0.0)); l = max(0.0, -0.45*u-0.62*v+0.64*z); sp = max(0.0, -0.32*u-0.44*v+0.84*z)**40; br = (1-z)**2.5
                 for c in range(3): I[y, x, c] = I[y, x, c]*(1-a)+a*luz*(C[i, c]*(0.05+0.85*l+0.9*br)+0.9*sp)
-def bolas(B, X, Y, R, C, luz=1.0):
+def bolas(B, X, Y, R, C, luz=1.0, op=1.0):
     X = np.atleast_1d(np.asarray(X, float)); n = len(X); C = np.ascontiguousarray(np.broadcast_to(np.asarray(C, np.float32), (n, 3)))
-    _bolas(B, X*ESC, np.atleast_1d(np.asarray(Y, float))*ESC, np.ascontiguousarray(np.broadcast_to(np.asarray(R, float), (n,)))*ESC, C, luz)
+    _bolas(B, X*ESC, np.atleast_1d(np.asarray(Y, float))*ESC, np.ascontiguousarray(np.broadcast_to(np.asarray(R, float), (n,)))*ESC, C, luz, op)
 
 # ------------------------------------------------------------------ cámara
 class Camara:
@@ -272,7 +272,7 @@ def principal(nombre, dur, clase, crf=18, tramos=4):
     t0 = time.time(); clase()                                # compila y deja cachés listas antes de repartir
     for fase, modo in (("placa", "tramo"), ("rotula", "rtramo")):
         if a and a[0] != fase: continue
-        with ThreadPoolExecutor(4) as ex: r = list(ex.map(lambda k: subprocess.call([sys.executable, os.path.abspath(sys.argv[0]), modo, str(k)]), range(tramos)))      # cuatro a la vez
+        with ThreadPoolExecutor(int(os.environ.get("PROCESOS", 4))) as ex: r = list(ex.map(lambda k: subprocess.call([sys.executable, os.path.abspath(sys.argv[0]), modo, str(k)]), range(tramos)))      # cuatro a la vez
         assert not any(r), "ha fallado un tramo"
     if a and a[0] == "placa": print(f"placa {nombre} {time.time()-t0:.0f} s"); return
     lista = os.path.join(BUILD, f"{nombre}.txt"); open(lista, "w").write("".join(f"file '{ruta('rot', k)}'\n" for k in range(tramos))); sal = os.path.join(BUILD, f"{nombre}.mp4")

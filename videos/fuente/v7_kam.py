@@ -41,6 +41,12 @@ def hilo(q, p, K, n, S, P):
     for k in range(n):
         S[k] = q; P[k] = p; p += K*np.sin(q); q += p; q -= 2*np.pi*np.floor(q/(2*np.pi))
 @njit(fastmath=True, cache=True)
+def itera(S, P, K, n):
+    for i in range(len(S)):
+        q = S[i]; p = P[i]
+        for k in range(n): p += K*np.sin(q); q += p; q -= 2*np.pi*np.floor(q/(2*np.pi))
+        S[i] = q; P[i] = p
+@njit(fastmath=True, cache=True)
 def frecuencia(p, K, W):
     q = 0.0; w = 0.0
     for k in range(len(W)): w += W[k]*p; p += K*np.sin(q); q += p
@@ -58,6 +64,7 @@ def isla(z, n, K):
 TK = np.array([0, 1.2, 4.0, 7.5, 10.5, 12.6, 14.0, 16.8, 40]); VK = np.array([0, 0.015, 0.33, 0.70, 0.90, 0.968, 0.985, KF, KF])
 from scipy.interpolate import PchipInterpolator
 _K = PchipInterpolator(TK, VK)
+IE = int(np.argmax(_K(np.arange(1800)/FPS) >= 0.966)); NE = 240000
 TXT = {"a": frase(r"in the beginning, order"), "b": frase(r"push it.\\it bends."), "c": frase(r"push harder.\\it holds."), "d": frase(r"until the last one\\breaks", 104), "e": frase(r"an ocean of chaos"), "f": frase(r"and inside it, islands"), "g": frase(r"and around every island,\\more islands", 96),
        "f1": formula(r"\begin{aligned}p_{n+1}&=p_n+K\sin\theta_n\\ \theta_{n+1}&=\theta_n+p_{n+1}\end{aligned}", 62), "f2": formula(r"\frac{\omega}{2\pi}=\frac{\sqrt5-1}{2}", 66), "ik": formula(r"\pie{}K=", 70), "f3": formula(r"\left\lvert\frac{\omega}{2\pi}-\frac{p}{q}\right\rvert>\frac{\gamma}{q^{\,\tau}}", 66), "f4": formula(r"K>K_c=0.971635\ldots", 66), "f5": formula(r"\det\frac{\partial(\theta_{n+1},p_{n+1})}{\partial(\theta_n,p_n)}=1", 64)} | cifras(70)
 class Video:
@@ -74,8 +81,13 @@ class Video:
         z = np.exp(np.log(23.0)*suave(t, 14.5, 31.5)**0.9 if t > 14.5 else 0.0); u = suave(t, 14.5, 20.5); T2 = s.T2 if hasattr(s, "T2") else T1
         c0 = np.array([np.pi, np.pi])                                          # el punto de mira se acerca a la vez que crece la escala
         cen = mezcla(c0, np.array([DP, np.pi]), u); v = suave(t, 21.0, 28.5); cen = mezcla(cen, T2+np.array([DP, 0]), v); return cen, 171.9*z, -0.55*suave(t, 15, 31)
+    def prepara(s, i):
+        """desde poco antes de Kc el toro áureo es un conjunto de NE puntos que sigue la dinámica: al romperse, se difunde sin saltos"""
+        if i < IE or i > 18.1*FPS: return
+        if getattr(s, "ke", -1) < 0: K = float(_K(IE/FPS)); s.Se, s.Pe = np.empty(NE), np.empty(NE); hilo(0., float(np.interp(K, *s.toro)), K, NE, s.Se, s.Pe); s.ke = IE
+        while s.ke < i: s.ke += 1; itera(s.Se, s.Pe, float(_K(s.ke/FPS)), 120)
     def imagen(s, i):
-        t = i/FPS; K = float(_K(t)); cen, esc, gi = s.camara(t); e = esc*ESC; B = lienzo(); F = np.zeros((H, W), np.float32); D = np.hypot(540, 960)/esc*1.02
+        s.prepara(i); t = i/FPS; K = float(_K(t)); cen, esc, gi = s.camara(t); e = esc*ESC; B = lienzo(); F = np.zeros((H, W), np.float32); D = np.hypot(540, 960)/esc*1.02
         # semillas: rectas fijas en el espacio de fases, con más detalle cuanto más cerca (cada nivel nace despacio)
         Q, P, WT = [], [], []
         def recta(o, d, L, w0, fino=mezcla(5.0, 6.8, suave(np.log2(esc/171.9), 1, 3))):
@@ -100,12 +112,15 @@ class Video:
         # el toro áureo (y su simétrico); al pasar de Kc su órbita se escapa y se diluye
         au = suave(t, 6.8, 8.6)*(1-suave(t, 15.6, 18.0))
         if au > 0:
-            m = 60000; S, R_ = np.empty(m), np.empty(m); hilo(0., float(np.interp(K, *s.toro)), K, m, S, R_); G = np.zeros((H, W, 3), np.float32)
+            m = 60000 if i < IE else NE; dif = suave(t, 14.3, 16.3)
+            if i < IE: S, R_ = np.empty(m), np.empty(m); hilo(0., float(np.interp(K, *s.toro)), K, m, S, R_)
+            else: S, R_ = s.Se, s.Pe
+            G = np.zeros((H, W, 3), np.float32)
             for q, p in ((S, R_), (-S, -R_)):
                 q = (q-cen[0]+np.pi) % DP-np.pi+cen[0]; p = p % DP
                 for b in (-DP, 0, DP):
-                    u, v = q-cen[0], p+b-cen[1]; ok = np.abs(v) < D; x = W/2+e*(u*np.cos(gi)-v*np.sin(gi)); y = H/2-e*(u*np.sin(gi)+v*np.cos(gi)); polvo(G, x[ok]/ESC, y[ok]/ESC, np.tile((ORO*au*0.32*ESC).astype(np.float32), (int(ok.sum()), 1)))
-            B += cv2.GaussianBlur(G, (0, 0), 1.1*ESC)+cv2.GaussianBlur(G, (0, 0), 7*ESC)*0.5
+                    u, v = q-cen[0], p+b-cen[1]; ok = np.abs(v) < D; x = W/2+e*(u*np.cos(gi)-v*np.sin(gi)); y = H/2-e*(u*np.sin(gi)+v*np.cos(gi)); polvo(G, x[ok]/ESC, y[ok]/ESC, np.tile((ORO*au*0.32*6e4/m*ESC).astype(np.float32), (int(ok.sum()), 1)))
+            B += cv2.GaussianBlur(G, (0, 0), 1.1*ESC)*(1-dif)+cv2.GaussianBlur(G, (0, 0), 3.4*ESC)*dif+cv2.GaussianBlur(G, (0, 0), 7*ESC)*0.5
         return revela(B, 1.0*suave(t, -0.7, 0.8)*(1-suave(t, 29.4, 30.05)), 0.42, 0.55, 1.12)
     def textos(s, I, i):
         t = i/FPS; K = float(_K(t)); penumbra(I, 330, 250, suave(t, -1.5, .5)*0.98, 0.70); penumbra(I, 1520, 190, suave(t, 0, 1.4)*(1-suave(t, 28.6, 29.6)), 0.76)

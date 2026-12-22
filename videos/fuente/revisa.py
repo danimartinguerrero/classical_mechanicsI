@@ -10,7 +10,8 @@ def revisa(f):
         if i % 100 == 50: hoja.append(cv2.resize(x, (285, 507), interpolation=cv2.INTER_AREA))
         y = cv2.resize(x, (135, 240), interpolation=cv2.INTER_AREA).astype(np.float32); lum.append(y.mean()); d.append(0 if a is None else np.abs(y-a).mean()); a = y
     d = np.array(d); m = np.array([np.median(d[max(0, i-8):i+9]) for i in range(1800)]); s = d/(m+0.15); k = [int(i) for i in np.argsort(-s[2:-2])[:4]+2]
-    print(os.path.basename(f), "OK" if ok else "MAL", f"{os.path.getsize(f)/1e6:.1f} MB", "salto máx.", [(round(i/60, 2), round(float(s[i]), 2)) for i in k], "luz", round(min(lum[60:-60]), 1), round(max(lum), 1), flush=True)
+    q = np.array([d[i]/max(np.median(d[max(1, i-4):i+5]), 1e-3) if np.median(d[max(1, i-4):i+5]) > 0.12 else 1 for i in range(1800)]); par = int((q[2:-2] < 0.35).sum()); nota = lambda c: "OK" if c else "MAL"; ok = ok and par == 0 and s[2:-2].max() < 2.5
+    print(os.path.basename(f), nota(ok), "parones", par, [round(int(i)/60, 2) for i in np.nonzero(q[2:-2] < 0.35)[0][:6]+2], f"{os.path.getsize(f)/1e6:.1f} MB", "salto máx.", [(round(i/60, 2), round(float(s[i]), 2)) for i in k], "luz", round(min(lum[60:-60]), 1), round(max(lum), 1), flush=True)
     cv2.imwrite(os.path.join(B, "rev-"+os.path.basename(f)[:-4]+".png"), np.vstack([np.hstack(hoja[:9]), np.hstack(hoja[9:])]))
 if __name__ == "__main__":
     from multiprocessing import Pool

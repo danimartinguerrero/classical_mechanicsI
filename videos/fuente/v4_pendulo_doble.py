@@ -58,7 +58,7 @@ class Video:
             solo = vive*(1-suave(np.log10(np.std(s.S[:, 1])+1e-12), -2.8, -1.2))
             if solo > 0.002:
                 a, b, c_, d = pt(s.H[k]); X = np.array([cx, a, c_]); Y = np.array([cy, b, d]); linea(B, X, Y, hx("C9D3E6"), 2.4, 0.62*solo); brillos(B, X[1:], Y[1:], np.array([30., 40.]), np.stack([AZUL, ORO])*0.28*solo)
-                bolas(B, X[:1], Y[:1], 7, hx("8792A6"), solo); bolas(B, X[1:2], Y[1:2], 17, hx("9CC8F2"), 1.35*solo); bolas(B, X[2:], Y[2:], 21, hx("F6CF7A"), 1.4*solo)
+                bolas(B, X[:1], Y[:1], 7, hx("8792A6"), 1., solo); bolas(B, X[1:2], Y[1:2], 17, hx("9CC8F2"), 1.35, solo); bolas(B, X[2:], Y[2:], 21, hx("F6CF7A"), 1.4, solo)
         # las puntas de los péndulos vuelan hasta ocupar cada una su píxel del mapa
         cam = np.exp(mezcla(0, np.log(2.9), suave(t, 20.4, 30.6))); fx = mezcla(0.5, 0.742, suave(t, 20.0, 27.0)); fy = mezcla(0.5, 0.560, suave(t, 20.0, 27.0)); lado = 1080*cam; Y0 = 960
         vuelo = suave(t, 16.4, 19.9)
@@ -71,10 +71,10 @@ class Video:
             segmentos(B, X0, Y0_, X, Y, (Cc*(4.6*suave(t, 16.4, 17.4)*(1-suave(t, 18.9, 19.9)))).astype(np.float32), mezcla(1.2, 2.6, vuelo), energia=True)
         if t > 18.0:
             if s.M is None:
-                g = (np.arange(GR)+0.5)/GR*2*np.pi-np.pi; b_, a_ = np.meshgrid(g, g); s.M = np.stack([a_.ravel(), b_.ravel(), 0*a_.ravel(), 0*a_.ravel()], 1); s.km = 0
-            km = max(0, int((t-TM0)*FPS)); r = lambda k: mezcla(0, 1, suave(k/FPS, 0, 2.5))*1.75/FPS                    # arranca con suavidad
+                g = (np.arange(GR)+0.5)/GR*2*np.pi-np.pi; b_, a_ = np.meshgrid(g, g); s.M = np.stack([a_.ravel(), b_.ravel(), 0*a_.ravel(), 0*a_.ravel()], 1)[:GR*GR//2]; s.km = 0       # por simetría basta la mitad: (-θ1, -θ2) hace lo opuesto
+            km = max(0, i-round(TM0*FPS)); r = lambda k: mezcla(0, 1, suave(k/FPS, 0, 2.5))*1.75/FPS                    # arranca con suavidad
             while s.km < km: pasos(s.M, 1, r(s.km)); s.km += 1
-            col = mapa(s.M[:, 0], s.M[:, 1]).reshape(GR, GR, 3); z = lado/GR*ESC; Mt = np.float32([[z, 0, W/2-fx*GR*z], [0, z, Y0*ESC-fy*GR*z]])
+            col = mapa(np.concatenate([s.M[:, 0], -s.M[::-1, 0]]), np.concatenate([s.M[:, 1], -s.M[::-1, 1]])).reshape(GR, GR, 3); z = lado/GR*ESC; Mt = np.float32([[z, 0, W/2-fx*GR*z], [0, z, Y0*ESC-fy*GR*z]])
             if z < 1: col = cv2.GaussianBlur(col, (0, 0), 0.45/z, borderType=cv2.BORDER_REFLECT)
             im = cv2.warpAffine(col.astype(np.float32), Mt, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_WRAP); B += im*(1.25*suave(t, 18.1, 20.0))
         I = revela(B, 1.0*(1-suave(t, 29.4, 30.05)), mezcla(0.62, 0.16, fin), 0.5, 1.08)

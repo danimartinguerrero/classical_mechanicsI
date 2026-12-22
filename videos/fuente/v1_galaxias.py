@@ -74,7 +74,7 @@ class Video:
         n = i*SUB-s.k
         if n > 0: evol(s.X, s.V, s.C1, s.C2, s.k, n, DT, M1, M2, a1, a2); s.k += n
     def camara(s, t):
-        k = min(int(t*FPS)*SUB, len(s.C1)-1); g = suave(t, 0.6, 5.6)
+        k = min(round(t*FPS)*SUB, len(s.C1)-1); g = suave(t, 0.6, 5.6)
         cen = mezcla(s.C1[k], 0*s.C1[k], g)                 # del centro de la primera galaxia al centro de masas
         d = 3.2+suave(t, 0.5, 6.5)*7.6-suave(t, 6.5, 11.0)*3.6+suave(t, 12.0, 19.0)*4.4-suave(t, 21.0, 29.5)*5.4
         el = 1.02-0.62*suave(t, 0, 7.5)+0.55*suave(t, 9.0, 17)-0.62*suave(t, 18.5, 29); az = -0.5+0.075*t+0.9*suave(t, 5.0, 26)
