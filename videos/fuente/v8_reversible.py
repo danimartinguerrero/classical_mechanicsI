@@ -46,7 +46,7 @@ class Video:
         if ESC >= 1: B = cv2.GaussianBlur(B, (0, 0), 0.75)
         return revela(B, 1.0*suave(t, -0.7, 0.9)*(1-suave(t, 29.4, 30.05)), 0.62, 0.55, 1.10)
     def textos(s, I, i):
-        t = i/FPS; penumbra(I, 330, 230, ventana(t, 4.2, 13.0, 1.6, 1.2)*0.7+ventana(t, 13.6, 24.6, 1.4, 1.4)*0.7, 0.8); penumbra(I, 1520, 190, ventana(t, 3.0, 24.2, 1.8, 1.4), 0.66)
+        t = i/FPS; penumbra(I, 330, 220, ventana(t, 3.5, 13.0, 1.2, 1.2)+ventana(t, 13.4, 24.6, 1.2, 1.4), 0.80); penumbra(I, 1520, 185, ventana(t, 2.3, 24.0, 1.2, 1.4), 0.82)
         escribe(I, t, (("b", 325, 3.8, 7.2), ("c", 325, 8.6, 12.4), ("d", 325, 14.0, 17.8), ("e", 325, 19.2, 24.2), ("f1", 1520, 2.6, 7.0), ("f2", 1520, 7.8, 13.0), ("f3", 1520, 14.0, 17.6), ("f4", 1520, 18.4, 23.6), ("f5", 1520, 26.4, 29.5)))
 if __name__ == "__main__":
     if sys.argv[1:] == ["estados"]:                          # recorre toda la simulación una vez, guarda los arranques y mide el error de vuelta

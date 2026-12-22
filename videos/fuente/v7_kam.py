@@ -110,5 +110,5 @@ class Video:
     def textos(s, I, i):
         t = i/FPS; K = float(_K(t)); penumbra(I, 330, 250, suave(t, -1.5, .5)*0.98, 0.70); penumbra(I, 1520, 190, suave(t, 0, 1.4)*(1-suave(t, 28.6, 29.6)), 0.76)
         escribe(I, t, (("a", 325, 0.0, 3.3), ("b", 325, 3.8, 6.8), ("c", 325, 7.4, 11.2), ("d", 325, 12.2, 15.4), ("e", 325, 16.2, 19.0), ("f", 325, 19.6, 22.8), ("g", 325, 23.6, 29.5), ("f1", 1520, 0.6, 3.9), ("f2", 1450, 7.6, 11.3, DORADO), ("f4", 1520, 14.6, 18.6), ("f5", 1520, 19.4, 24.4)))
-        va = ventana(t, 4.4, 14.2, 1.0, 0.8); y = mezcla(1520, 1590, suave(t, 6.4, 7.8)-suave(t, 11.0, 12.4)); enfoca(I, "ik", va, y, 430); numero(I, f"{K:.4f}", va, y, 590, paso=37)
+        va = ventana(t, 4.4, 14.2, 1.0, 0.8); y = mezcla(1520, 1590, suave(t, 6.4, 7.8)-suave(t, 11.0, 12.4)); enfoca(I, "ik", va, y, 432); numero(I, f"{K:.4f}", va, y, 613, paso=37)
 if __name__ == "__main__": principal("7-kam", DUR, Video, tramos=12)
