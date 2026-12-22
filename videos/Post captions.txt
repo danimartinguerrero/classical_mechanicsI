@@ -1,0 +1,39 @@
+1. Choque de galaxias
+some things are destined to collide.
+F = −GMm/r² r̂
+#physics #galaxies #gravity #classicalmechanics
+
+2. Teorema de Bertrand
+of all the laws a universe could choose, only two always come back.
+F = −k rⁿ,  n ∈ {−2, 1}
+#physics #orbits #math #classicalmechanics
+
+3. Dispersión de Rutherford
+every atom has a heart.
+dσ/dΩ = (k/4E)² / sin⁴(θ/2)
+#physics #atom #rutherford #classicalmechanics
+
+4. Péndulo doble
+the rules never changed. the ending did.
+|δ(t)| ~ |δ(0)| e^(λt)
+#physics #chaos #doublependulum #lagrangian
+
+5. Braquistócrona
+sometimes you have to fall to arrive first.
+δ∫dt = 0
+#physics #cycloid #math #lagrangian
+
+6. Espacio de fases
+everything it is fits in a single point.
+dρ/dt = 0
+#physics #phasespace #hamiltonian #math
+
+7. Teorema KAM
+push harder. it holds. until the last one breaks.
+K > 0.971635…
+#physics #chaos #kam #hamiltonian
+
+8. Caos reversible
+time takes it all apart. but nothing was lost.
+t → −t
+#physics #chaos #entropy #hamiltonian
