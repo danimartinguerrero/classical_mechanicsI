@@ -1,39 +1,31 @@
 1. Choque de galaxias
-some things are destined to collide.
-F = −GMm/r² r̂
-#physics #galaxies #gravity #classicalmechanics
+two galaxies spend ages falling toward each other. when they finally meet, almost no star touches another. and still, neither of them is ever the same again.
+#physics #galaxy #space #gravity #astronomy
 
 2. Teorema de Bertrand
-of all the laws a universe could choose, only two always come back.
-F = −k rⁿ,  n ∈ {−2, 1}
-#physics #orbits #math #classicalmechanics
+change gravity by almost nothing, and the planets stop finding their way home. of all the laws a universe could choose, only two always bring you back. we live inside one of them.
+#physics #orbit #space #gravity #math
 
 3. Dispersión de Rutherford
-every atom has a heart.
-dσ/dΩ = (k/4E)² / sin⁴(θ/2)
-#physics #atom #rutherford #classicalmechanics
+they thought the atom was soft. almost everything they fired went straight through. but once in thousands of times, something came back. that is how we learned that every atom has a heart.
+#physics #atom #rutherford #science #nuclearphysics
 
 4. Péndulo doble
-the rules never changed. the ending did.
-|δ(t)| ~ |δ(0)| e^(λt)
-#physics #chaos #doublependulum #lagrangian
+thirty thousand lives, less than a millionth apart. same rules, same beginning. for a while you can't tell them apart. then you can't believe they were ever the same.
+#physics #chaostheory #doublependulum #butterflyeffect #math
 
 5. Braquistócrona
-sometimes you have to fall to arrive first.
-δ∫dt = 0
-#physics #cycloid #math #lagrangian
+the straight road is the shortest, and it arrives last. the fastest one begins by falling. so if you are falling right now, maybe you are not losing.
+#physics #brachistochrone #math #cycloid #science
 
 6. Espacio de fases
-everything it is fits in a single point.
-dρ/dt = 0
-#physics #phasespace #hamiltonian #math
+where you are and where you are heading, all of it in a single point. time will stretch you, bend you, pull you thin. but it can never make you less.
+#physics #phasespace #pendulum #math #science
 
 7. Teorema KAM
-push harder. it holds. until the last one breaks.
-K > 0.971635…
-#physics #chaos #kam #hamiltonian
+push it and it bends. push harder and it holds. the last one to break is the one that never fell into anyone else's rhythm. and even in the chaos that follows, there are islands.
+#physics #chaostheory #goldenratio #math #fractal
 
 8. Caos reversible
-time takes it all apart. but nothing was lost.
-t → −t
-#physics #chaos #entropy #hamiltonian
+time took every letter apart until there was nothing left to read. but nothing was lost. every grain still knew its way back. some things don't disappear. they wait for you to turn around.
+#physics #chaostheory #time #memory #science
