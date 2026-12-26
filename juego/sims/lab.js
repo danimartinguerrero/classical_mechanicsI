@@ -1,12 +1,4 @@
 // Modelos del Laboratorio de Mecánica y Ondas
-def('onda', [['l', 'Longitud de onda', .8, 4, 2, .01], ['f', 'Frecuencia', .1, 1.2, .45, .01]], (L, v) => {
-  let F = 0; return dt => {
-    F += v.f * dt * TAU; const n = L.chico ? 36 : 56, a = L.H * .13, X = i => 24 + (L.W - 48) * i / (n - 1), k = i => TAU * i / (n - 1) * 6 / v.l - F, y1 = L.H * .3, y2 = L.H * .76, m = floor(n * .4);
-    L.t('Transversal: vibra de lado', 16, 20, L.A, 14, 'left'); L.t('Longitudinal: vibra adelante y atrás', 16, L.H * .56, L.B, 14, 'left'); L.l(rango(n, i => [X(i), y1 - a * sin(k(i))]), al(L.A, .4), 2); L.l([[X(m), y1 - a], [X(m), y1 + a]], al(L.C, .4), 2);
-    for (let i = 0; i < n; i++) { L.p(X(i), y1 - a * sin(k(i)), i === m ? 8 : 4.2, i === m ? L.C : L.A, i === m ? 2.2 : 0); const d = (L.W - 48) / n * 1.5 * sin(k(i)); for (let j = -3; j <= 3; j++) L.p(X(i) + d, y2 + j * L.H * .032, i === m && !j ? 8 : 2.8, i === m && !j ? L.C : al(L.B, .85), i === m && !j ? 2.2 : 0); }
-  };
-}, 'La onda avanza, pero cada punto se queda donde está: sigue a los amarillos, que solo van y vienen.');
-
 def('galton', [['n', 'Filas de clavos', 5, 14, 10, 1, 1]], (L, v) => {
   const n = v.n, B = []; let C = Array(n + 1).fill(0), tot = 0, cd = 0; const bin = k => { let c = 1; for (let i = 0; i < k; i++) c = c * (n - i) / (i + 1); return c / 2 ** n; }, M = bin(floor(n / 2)), LIM = 420;
   return dt => {
@@ -32,13 +24,6 @@ def('peonza', [['s', 'Velocidad de giro del disco', 1.2, 9, 5, .01, 1], ['f', 'E
     const R = .52, l = .74, D = muestra(0, TAU, 50, w => W(l, R, w)); L.l([V([0, 0, 0]), W(l, 0, 0)], L.T, 5); L.rell(D, al(L.A, .55)); L.l(D, L.A, 5); for (let i = 0; i < 6; i++) L.l([W(l, 0, 0), W(l, R, sp + i * PI / 3)], i ? al(L.T, .5) : L.B, i ? 2 : 4); L.l([W(l, 0, 0), W(1.22, 0, 0)], L.T, 5); L.p(...W(1.22, 0, 0).slice(0, 2), 6, L.C, 2.4); L.bola(...V([0, 0, 0]).slice(0, 2), 7, L.T);
   };
 }, 'El peso intenta tumbarlo, pero como gira, en vez de caer da la vuelta. Arrastra para mirar alrededor.', true);
-
-def('hooke', [['m', 'Peso colgado', .2, 3, 1.4, .01], ['k', 'Dureza del muelle', .6, 2.5, 1.2, .01]], (L, v) => {
-  let x = .3, w = 0; return dt => {
-    for (let i = 0; i < 4; i++) { w += (v.m - v.k * x - .22 * w) / max(v.m, .4) * 22 * dt / 4; x += w * dt / 4; } const [q, g] = L.dos(.42, 18), X = q[0] + q[2] / 2, y0 = q[1] + 6, u = q[3] * .17, l = q[3] * .26 + lim(x, -.6, 3.6) * u, r = 13 + v.m * 6; L.l([[X - 44, y0], [X + 44, y0]], L.T, 4); L.muelle(X, y0, X, y0 + l, 11, 13 , L.T, 1.4 + v.k * 1.1); L.rec(X - r, y0 + l, 2 * r, 2 * r * .85, L.B, 6);
-    const E = L.ejes(g, [0, 4], [0, 4], 'alargamiento x', 'fuerza F'); L.fn(E, x => v.k * x, 0, 4, L.A, 3); const xe = v.m / v.k; L.l([[E.X(xe), E.Y(0)], [E.X(xe), E.Y(v.m)], [E.X(0), E.Y(v.m)]], al(L.C, .7), 1.4, false, [5, 6]); L.p(E.X(xe), E.Y(v.m), 6, L.C, 2.4); L.bola(E.X(max(x, 0)), E.Y(v.k * max(x, 0)), 8, L.B);
-  };
-}, 'Doble de peso, doble de alargamiento. Cambia el peso y el muelle oscila hasta encontrar su sitio.');
 
 def('interf', [['d', 'Separación entre focos', .2, 3, 1.5, .01], ['l', 'Longitud de onda', .25, 1, .45, .01]], (L, v) => {
   let F = 0; return dt => {
@@ -188,3 +173,7 @@ def('tipoab', [['s', 'Dispersión de las medidas', .1, 1.5, .8, .01], ['r', 'Res
     const E = L.ejes([g[0], g[1], g[2], g[3] * .4], [-3, 3], [0, 1.1], '', ''), F = L.ejes([g[0], g[1] + g[3] * .56, g[2], g[3] * .4], [-3, 3], [0, 1.1], '', ''); L.fn(E, x => exp(-x * x / 2 / v.s ** 2) * .9, -3, 3, L.A, 2.6); S.forEach(s => L.p(E.X(lim(s * v.s, -3, 3)), E.Y(0) - 5, 3.4, L.T)); const r = v.r / 2; L.rell([[F.X(-r), F.Y(0)], [F.X(-r), F.Y(.8)], [F.X(r), F.Y(.8)], [F.X(r), F.Y(0)]], al(L.B, .3)); L.l([[F.X(-r), F.Y(0)], [F.X(-r), F.Y(.8)], [F.X(r), F.Y(.8)], [F.X(r), F.Y(0)]], L.B, 2.6); L.t('A: repetir', g[0] + g[2], g[1] + 8, L.A, 13, 'right'); L.t('B: el aparato', g[0] + g[2], g[1] + g[3] * .56 + 2, L.B, 13, 'right');
   };
 }, 'Las dos dudas se combinan como los catetos de un triángulo rectángulo: la incertidumbre total es la hipotenusa.');
+
+def('torsion', [['d', 'Distancia de las pesas al eje', .15, 1, .7, .01, 1], ['D', 'Dureza del muelle', .5, 2.5, 1.2, .01, 1]], (L, v) => { let t = 0; const P = []; return dt => {
+  t += dt; const [q, h] = L.dos(.55), I = .16 + v.d * v.d, w = sqrt(v.D * 2.6 / I), a = 1.9 * cos(w * t), k = min(q[2] / 2.5, (q[3] - 20) / 2.2), X = q[0] + q[2] / 2, Y = q[1] + q[3] / 2 + 12; L.aro(X, Y, 1.06 * k, al(L.T, .15), 1.2); const N = 3.2, S = muestra(0, 1, 190, s => { const g = s * N * TAU + a * (1 - s) + .4 * 0, r = (.08 + .5 * s) * k; return [X + r * cos(g), Y - r * sin(g)]; }); L.l(S, L.C, 2.6); const c = cos(a), s = sin(a), u = v.d * k; L.l([[X - c * k, Y + s * k], [X + c * k, Y - s * k]], al(L.T, .85), 5); for (const z of [-1, 1]) L.bola(X + z * c * u, Y - z * s * u, 15, L.B); L.p(X, Y, 7, L.T); const E = L.ejes([h[0], h[1] + 30, h[2], h[3] - 34], [0, 1.2], [0, 20 / v.D], 'd²', 'T²'), T2 = x => TAU * TAU * (.16 + x) / (v.D * 2.6); L.fn(E, T2, 0, 1.2, al(L.A, .8), 2.4, 4, false); L.p(E.X(v.d ** 2), E.Y(T2(v.d ** 2)), 7, L.B, 2.4); L.dato('Periodo: ' + num(TAU / w) + ' s', 0, L.B);
+}; }, 'Un muelle en espiral hace oscilar la varilla. Aleja las pesas y el vaivén se hace lento. El periodo al cuadrado frente a d² es una recta: así se mide el muelle.');

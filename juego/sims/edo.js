@@ -26,8 +26,6 @@ def('poblacion', [['r', 'Ritmo de crecimiento', .2, 1.4, .7, .01, 1], ['K', 'Cap
     const E = L.ejes(g, [0, T], [0, p.exp ? 330 : v.K * 1.18], 't', 'N(t)'); if (!p.exp) { L.l([[E.X(0), E.Y(v.K)], [E.X(T), E.Y(v.K)]], al(L.C, .7), 1.6, false, [6, 6]); L.t('K', E.X(0) + 14, E.Y(v.K) + 14, L.C, 15, 'center', true); } L.fn(E, f, 0, T, al(L.T, .22), 1.4, 100, false); L.fn(E, f, 0, min(t, T), L.B, 3); L.bola(E.X(min(t, T)), E.Y(min(N, 330 * 1.02)), 7, L.B); L.t(N.toFixed(0) + ' individuos', g[0] + g[2], g[1] + g[3] - 34, L.T, 14, 'right');
   };
 }, 'Una colonia que crece. Lo que añade cada instante depende de cuántos hay ya.');
-def('crecimiento', [['r', 'Ritmo de crecimiento', .2, 1.4, .7, .01, 1]], (L, v) => SIM.poblacion.f(L, v, { exp: 1 }), 'Cuantos más hay, más nacen: el tiempo que tarda en doblarse es siempre el mismo.');
-
 def('enfria', [['a', 'Temperatura del aire (°C)', 0, 40, 20, 1], ['k', 'Ritmo de enfriamiento', .1, .8, .3, .01, 1]], (L, v) => {
   let T = 92, t = 0; const H = [], V = rango(26, () => [azar(-1, 1), azar(), azar(TAU)]);
   return dt => {
@@ -99,7 +97,7 @@ def('retrato', [['T', 'Traza de A', -2, 2, -.4, .01], ['D', 'Determinante de A',
     S.forEach((s, i) => { const h = dt * .9, a = F(s[0], s[1]), b = F(s[0] + a[0] * h / 2, s[1] + a[1] * h / 2), m = hypot(...b); s[0] += b[0] * h; s[1] += b[1] * h; s[2] += dt; const o = suave(s[2], 0, .5) * (1 - suave(s[2], 3.5, 4)); L.l([[X(s[0] - b[0] * .09), Y(s[1] - b[1] * .09)], [X(s[0]), Y(s[1])]], iris(lim(m / 3, 0, 1), 68, .85 * o), 2); if (s[2] > 4 || abs(s[0]) > 3.4 || abs(s[1]) > 2.6) S[i] = [...nace().slice(0, 2), 0]; });
     const d = T * T / 4 - D; if (d > 0) for (const s of [1, -1]) { const w = [s * sqrt(d), 1.25], m = hypot(...w); L.l([[X(-4 * w[0] / m), Y(-4 * w[1] / m)], [X(4 * w[0] / m), Y(4 * w[1] / m)]], al(L.C, .8), 1.8); }
     L.p(L.cx, L.cy, 5, L.T, 2.2); L.dato(D < 0 ? 'Punto de silla' : (abs(T) < .03 ? 'Centro' : (d < 0 ? 'Foco ' : 'Nodo ') + (T < 0 ? 'estable' : 'inestable')), 0, L.C);
-    const g = [L.W - 104, L.H - 88, 90, 74]; L.rec(g[0] - 6, g[1] - 6, g[2] + 12, g[3] + 12, al(L.N, .85), 8, al(L.T, .25), 1); const E = L.ejes(g, [-2, 2], [-1.6, 2.4], 'T', '', true); L.l([[E.X(0), g[1]], [E.X(0), g[1] + g[3]]], al(L.T, .3), 1); L.fn(E, x => x * x / 4, -2, 2, L.A, 1.6, 40, false); L.p(E.X(T), E.Y(D), 5, L.C, 2); L.t('D', E.X(0) - 10, g[1] + 6, al(L.T, .8), 14, 'center', true);
+    const g = [L.W - 104, L.H - 88, 90, 74]; L.rec(g[0] - 6, g[1] - 6, g[2] + 12, g[3] + 12, al(L.N, .85), 8, al(L.T, .25), 1); const E = L.ejes([g[0], g[1], 76, g[3]], [-2, 2], [-1.6, 2.4], 'T', '', true); L.l([[E.X(0), g[1]], [E.X(0), g[1] + g[3]]], al(L.T, .3), 1); L.fn(E, x => x * x / 4, -2, 2, L.A, 1.6, 40, false); L.p(E.X(T), E.Y(D), 5, L.C, 2); L.t('D', E.X(0) - 10, g[1] + 6, al(L.T, .8), 14, 'center', true);
   };
 }, 'Con solo dos números, la traza y el determinante, cambia por completo el destino de todos los puntos.');
 
@@ -166,11 +164,6 @@ def('picard', [['n', 'Iteraciones', 0, 12, 3, 1]], (L, v) => {
   return dt => { z += (v.n - z) * min(1, dt * 5); const E = L.ejes([20, 36, L.W - 40, L.H - 56], [0, T], [-1.2, 5], 't', 'y'), P = y => y.map((q, i) => [E.X(i * h), E.Y(q)]); L.recorta(E.q, () => { L.l(P(E0), al(L.T, .5), 5); for (let k = 0; k < v.n; k++) L.l(P(It[k]), iris(k / 12, 66, .4), 1.4); const a = floor(z), b = min(a + 1, 12); L.luz(P(It[a].map((q, i) => mez(q, It[b][i], z - a))), L.C, 3); }); L.p(E.X(0), E.Y(.6), 6, L.B, 2.4); L.dato('Aproximación número ' + v.n); };
 }, 'Se empieza con una recta cualquiera y se corrige una y otra vez. Las correcciones siempre acaban en la misma curva: la solución (en gris).');
 
-def('sturm', [['n', 'Modos que se suman', 1, 24, 5, 1], ['h', 'Forma a imitar', 0, 2, 0, 1]], (L, v) => (dt, t) => {
-  const F = [x => x < .35 ? x / .35 : (1 - x) / .65, x => x > .25 && x < .6 ? .8 : 0, x => sin(PI * x) ** 6 + .45 * sin(2 * PI * x)][v.h], c = rango(v.n, k => { let s = 0; for (let i = 0; i < 200; i++) { const x = (i + .5) / 200; s += F(x) * sin((k + 1) * PI * x); } return s / 100; }), W = [20, 24, L.W - 40, L.H * .5], g = [20, L.H * .62, L.W - 40, L.H * .34], E = L.ejes(W, [0, 1], [-.7, 1.35], '', '', true);
-  L.fn(E, F, 0, 1, al(L.T, .4), 4, 240, false); L.fn(E, x => c.reduce((s, q, k) => s + q * sin((k + 1) * PI * x), 0), 0, 1, L.C, 3, 240); const m = min(v.n, L.chico ? 6 : 10), w = g[2] / m; for (let k = 0; k < m; k++) { const x0 = g[0] + w * k + 4, y0 = g[1] + g[3] * .45; L.l([[x0, y0], [x0 + w - 8, y0]], al(L.T, .2), 1); L.l(muestra(0, 1, 60, x => [x0 + x * (w - 8), y0 - lim(c[k], -1, 1) * sin((k + 1) * PI * x) * g[3] * .42 * cos(t * .8 * (k + 1) * .35)]), iris(k / m), 2.4); L.t(num(c[k]), x0 + w / 2 - 4, g[1] + g[3] - 4, L.T, 13); } L.t('modos propios y cuánto entra de cada uno', 20, g[1] - 12, al(L.T, .8), 13, 'left');
-}, 'En gris, la forma que queremos imitar. Sumando modos propios, cada uno con su peso, se reconstruye cualquier función.');
-
 const besselJ = (m, x) => { let s = 0; const n = 48; for (let i = 0; i < n; i++) { const t = (i + .5) / n * PI; s += cos(m * t - x * sin(t)); } return s / n; };
 const CEROS = [[2.4048, 5.5201, 8.6537], [3.8317, 7.0156, 10.1735], [5.1356, 8.4172, 11.6198], [6.3802, 9.761, 13.0152]];
 def('bessel', [['m', 'Diámetros quietos', 0, 3, 1, 1, 1], ['n', 'Círculos quietos', 1, 3, 2, 1, 1]], (L, v) => {
@@ -205,11 +198,3 @@ def('kovalev', [['n', 'Energía inicial del giro', .4, 3, 1.6, .01, 1]], (L, v) 
 }, 'Una peonza sujeta por su centro y con el peso (la bola dorada) a un lado. Parece caótica, pero es exactamente resoluble. Arrastra para girar.', true);
 
 const hermite = (n, x) => { let a = exp(-x * x / 2) / PI ** .25, b = sqrt(2) * x * a; if (!n) return a; for (let k = 1; k < n; k++) [a, b] = [b, sqrt(2 / (k + 1)) * x * b - sqrt(k / (k + 1)) * a]; return b; };
-def('escalera', [['n', 'Peldaño n', 0, 7, 2, 1]], (L, v) => {
-  let z = v.n;
-  return (dt, t) => {
-    z += (v.n - z) * min(1, dt * 4); const q = [20, 16, L.W - 40, L.H - 32], X = x => q[0] + (x + 5.2) / 10.4 * q[2], Y = e => q[1] + q[3] - e / 8.9 * q[3]; L.luz(muestra(-4.2, 4.2, 100, x => [X(x), Y(x * x / 2)]), al(L.T, .7), 1.8);
-    for (let n = 0; n < 8; n++) { const e = n + .5, a = n === v.n, w = sqrt(2 * e); L.l([[X(-w), Y(e)], [X(w), Y(e)]], al(L.A, a ? .9 : .3), a ? 2 : 1.2); if (!a) L.l(muestra(-4.2, 4.2, 160, x => [X(x), Y(e + .5 * hermite(n, x))]), al(L.A, .22), 1.2); L.t('n = ' + n, X(5.15) + 6, Y(e) - 10, a ? L.C : al(L.T, .5), 13, 'right'); }
-    const a = floor(z), b = min(a + 1, 7), f = z - a, psi = x => mez(hermite(a, x), hermite(b, x), f), e = z + .5, c = cos(t * 2.2); L.rell([[X(-4.3), Y(e)], ...muestra(-4.3, 4.3, 200, x => [X(x), Y(e + .62 * psi(x) * c)]), [X(4.3), Y(e)]], al(L.C, .35)); L.luz(muestra(-4.3, 4.3, 200, x => [X(x), Y(e + .62 * psi(x) * c)]), L.C, 2.6); L.f(X(-4.7), Y(e + .1), X(-4.7), Y(e + .95), L.B, 2.6); L.t('A₊', X(-4.7) + 18, Y(e + .6), L.B, 15, 'center', true);
-  };
-}, 'Los estados del oscilador forman una escalera de peldaños iguales. Un operador te sube uno; el otro te baja.');

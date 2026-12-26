@@ -1,16 +1,4 @@
 // Modelos de Mecánica
-def('canon', [['v', 'Velocidad de disparo', .5, 1.6, 1, .01, 1]], (L, v) => {
-  const est = estrellas(L); let y, P, fin = 0, r = 1; const lanza = () => { y = [0, 1.16, v.v / sqrt(1.16), 0]; P = [[0, 1.16]]; fin = 0; }; lanza();
-  return dt => {
-    const k = L.s * .21, q = z => [L.cx + z[0] * k, L.cy - z[1] * k]; est();
-    if (!fin) { for (let i = 0; i < 5; i++) y = rk(q => { const c = hypot(q[0], q[1]) ** 3; return [q[2], q[3], -q[0] / c, -q[1] / c]; }, y, dt * .28); r = hypot(y[0], y[1]); guarda(P, [y[0], y[1]], 420); if (r < 1 || r > 7) fin = .01; }
-    else if ((fin += dt) > 1.3) lanza();
-    L.p(L.cx, L.cy, k * 1.09, al(L.A, .13)); L.bola(L.cx, L.cy, k, L.A); L.cola(P.map(q), L.C, 2.6);
-    L.rec(L.cx - 5, L.cy - k * 1.17, 10, k * .18, al(L.T, .8), 2); if (r < 7) L.p(...q(y), 6, L.C, 2.6);
-    L.dato(v.v < .93 ? 'Cae al suelo' : v.v < 1.414 ? 'Cae sin llegar nunca: órbita' : 'Se escapa para siempre');
-  };
-}, 'Un cañón en una montaña altísima. Cambia la velocidad: la bala cae, orbita o se escapa.');
-
 def('kepler', [['e', 'Excentricidad', 0, .85, .55, .01]], (L, v, p) => {
   let M = 0; const est = estrellas(L);
   return dt => {
@@ -24,17 +12,6 @@ def('kepler', [['e', 'Excentricidad', 0, .85, .55, .01]], (L, v, p) => {
   };
 }, 'La flecha es la velocidad: el planeta acelera al acercarse a la estrella y se frena al alejarse.');
 
-def('pendulo', [['a', 'Amplitud (grados)', 5, 170, 60, 1, 1]], (L, v) => {
-  let y = [v.a * PI / 180, 0], T = 0; const w = 2.2, P = [], H = [];
-  return dt => {
-    for (let i = 0; i < 6; i++) y = rk(q => [q[1], -w * w * sin(q[0])], y, dt / 6); T += dt;
-    const [q, g] = L.dos(.46, 18), c = [q[0] + q[2] / 2, q[1] + q[3] * (v.a > 95 ? .5 : .16)], l = min(q[2] * .46, q[3] * (v.a > 95 ? .44 : .74)), h = v.a * PI / 180 * cos(w * T), pos = a => [c[0] + l * sin(a), c[1] + l * cos(a)];
-    guarda(P, pos(y[0]), 70); L.cola(P, L.A, 5); L.l([c, pos(h)], al(L.T, .25), 1.2); L.p(...pos(h), 8, al(L.T, .3)); L.l([c, pos(y[0])], L.T, 2); L.p(...c, 4, L.T); L.bola(...pos(y[0]), 15, L.A);
-    guarda(H, [T, y[0], h], 700); g[1] += 26; g[3] -= 26; const E = L.ejes(g, [max(0, T - 9), max(9, T)], [-3.1, 3.1], 't', 'θ', true); L.recorta(g, () => { L.l(H.map(h => [E.X(h[0]), E.Y(h[2])]), al(L.T, .35), 1.6); L.luz(H.map(h => [E.X(h[0]), E.Y(h[1])]), L.A, 2.4); });
-    L.dato('Periodo real: ' + num(1 / agm(1, cos(v.a * PI / 360)), 3) + ' veces el de oscilaciones pequeñas');
-  };
-}, 'En color, el péndulo real; en gris, el ideal de los libros. Con poca amplitud van a la par; con mucha, se separan.');
-
 def('cm', [['m', 'Masa de la cabeza', 1, 8, 4, .1]], (L, v) => {
   let t = 0;
   return dt => {
@@ -47,7 +24,7 @@ def('cm', [['m', 'Masa de la cabeza', 1, 8, 4, .1]], (L, v) => {
 def('patinador', [['r', 'Brazos (cerca o lejos)', .3, 1, 1, .01]], (L, v) => {
   let a = 0, r = 1; const P = []; L.el = .3;
   return dt => {
-    r += (v.r - r) * min(1, dt * 4); const I = .12 + r * r, w = 1.7 / I; a += w * dt; L.gira(dt, 0); const k = L.s * .34, cy = L.H * .56, cx = L.cx - L.W * .1, V = (x, y, z) => L.v3(x, y, z, k, cy, cx);
+    r += (v.r - r) * min(1, dt * 4); const I = .12 + r * r, w = 1.7 / I; a += w * dt; L.gira(dt, 0); const k = min(L.s * .34, (L.W - 172) / 2.32), cy = L.H * .56, cx = min(L.cx - L.W * .1, (L.W - 152) / 2), V = (x, y, z) => L.v3(x, y, z, k, cy, cx);
     L.rell(muestra(0, TAU, 50, t => V(1.15 * cos(t), 1.15 * sin(t), -.95)), al(L.A, .1)); L.l(muestra(0, TAU, 60, t => V(1.15 * cos(t), 1.15 * sin(t), -.95)), al(L.A, .5), 1.4);
     const m = s => V(s * r * cos(a), s * r * sin(a), .12); guarda(P, [a, r], 26); for (const s of [1, -1]) L.cola(P.map(q => V(s * q[1] * cos(q[0]), s * q[1] * sin(q[0]), .12)), L.B, 6);
     L.l([V(0, 0, -.95), V(0, 0, -.25)], L.T, 7); L.l([V(0, 0, -.3), V(0, 0, .16)], L.A, 20); L.bola(...V(0, 0, .5).slice(0, 2), k * .15, L.T);
@@ -55,16 +32,6 @@ def('patinador', [['r', 'Brazos (cerca o lejos)', .3, 1, 1, .01]], (L, v) => {
     const h = L.H * .56, y = L.H * .22, x = L.W - 142; L.barra(x, y, 22, h, I / 1.2, L.B, 'I', num(I)); L.barra(x + 46, y, 22, h, w / 9, L.A, 'ω', num(w, 1)); L.barra(x + 92, y, 22, h, .5, L.C, 'L', num(1.7));
   };
 }, 'Encoge los brazos: el momento de inercia I baja, el giro ω sube y su producto L no cambia.', true);
-
-def('pozo', [['E', 'Energía', .1, 1.5, .85, .01, 1], ['g', 'Rozamiento', 0, .6, .05, .01]], (L, v, p) => {
-  const U = x => (.32 * (x * x - 2) ** 2 + .16 * x + .28) / 1.5, dU = x => (U(x + 1e-3) - U(x - 1e-3)) / 2e-3; let y = [-1.45, sqrt(max(0, 2 * (v.E - U(-1.45))))];
-  return dt => {
-    for (let i = 0; i < 6; i++) y = rk(q => [q[1], -dU(q[0]) * 2.2 - v.g * q[1]], y, dt / 6 * 1.5);
-    const q = [14, L.H * .12, L.W - 90, L.H * .82], X = x => q[0] + (x + 2.35) / 4.7 * q[2], Y = u => q[1] + q[3] * (1 - u / 1.75), c = muestra(-2.35, 2.35, 160, x => [X(x), Y(U(x))]), T = y[1] ** 2 / 4.4, e = T + U(y[0]);
-    L.recorta(q, () => { L.rell([...c, [X(2.35), Y(0)], [X(-2.35), Y(0)]], al(L.A, .16)); L.luz(c, L.A, 2.6); }); L.l([[X(-2.35), Y(e)], [X(2.35), Y(e)]], L.C, 1.6, false, [6, 7]); L.t('energía total', X(0.55), Y(e) + 14, L.C, 13, 'center');
-    L.bola(X(y[0]), Y(U(y[0])) - 13, 13, L.B); const h = L.H * .6; L.barra(L.W - 62, L.H * .18, 18, h, T / 1.6, L.B, 'T'); L.barra(L.W - 32, L.H * .18, 18, h, U(y[0]) / 1.6, L.A, 'U');
-  };
-}, 'La altura del paisaje es la energía potencial U. Lo que la bola baja en U lo gana en movimiento, T.');
 
 def('choque', [['m', 'Masa de la bola roja', .3, 6, 2.5, .1, 1], ['e', 'Rebote (restitución)', 0, 1, 1, .01, 1]], (L, v) => {
   let x = [.22, .7], w = [.42, -.16], fl = 0, q = [0, 0], t = 0; const m = [1, v.m], ini = [...w];
@@ -207,7 +174,7 @@ def('efectivo', [['e', 'Energía', 0, .88, .55, .01], ['l', 'Momento angular', .
   return dt => {
     const l2 = v.l ** 2, e = v.e, a = l2 / (1 - e * e), [q, g] = L.dos(.46, 18); M += dt * 1.9 / max(a, .6) ** 1; const E = kep(M % TAU, e), r = a * (1 - e * cos(E)), f = atan2(sqrt(1 - e * e) * sin(E), cos(E) - e), k = min(q[2], q[3]) * .47 / 4.6, c = [q[0] + q[2] / 2, q[1] + q[3] / 2], K = k * (4.6 / max(a * (1 + e), 1.6)), o = (r, f) => [c[0] + r * K * cos(f), c[1] - r * K * sin(f)];
     L.aro(...c, a * (1 - e) * K, al(L.T, .3), 1.2); L.aro(...c, a * (1 + e) * K, al(L.T, .3), 1.2); L.l(muestra(0, TAU, 120, f => o(l2 / (1 + e * cos(f)), f)), al(L.A, .55), 1.8); L.l([c, o(r, f)], L.B, 2.2); L.bola(...c, 9, L.C); L.bola(...o(r, f), 9, L.A);
-    const m = max(5, a * (1 + e) * 1.15), F = L.ejes(g, [0, m], [-.95, .7], 'r', ''), U = r => l2 / 2 / r / r - 1 / r, En = -1 / 2 / a; L.fn(F, r => l2 / 2 / r / r, .2, m, al(L.T, .4), 1.4, 120, false); L.fn(F, r => -1 / r, .2, m, al(L.T, .4), 1.4, 120, false); L.fn(F, U, .2, m, L.A, 2.8); L.t('U efectivo', g[0] + g[2], g[1] + 8, L.A, 14, 'right');
+    const m = max(5, a * (1 + e) * 1.15), F = L.ejes(g, [0, m], [-.95, .7], 'r', ''), U = r => l2 / 2 / r / r - 1 / r, En = -1 / 2 / a; L.fn(F, r => l2 / 2 / r / r, .2, m, al(L.T, .4), 1.4, 120, false); L.fn(F, r => -1 / r, .2, m, al(L.T, .4), 1.4, 120, false); L.fn(F, U, .2, m, L.A, 2.8); L.t('V efectivo', g[0] + g[2], g[1] + 8, L.A, 14, 'right');
     L.l([[F.X(a * (1 - e)), F.Y(En)], [F.X(a * (1 + e)), F.Y(En)]], L.C, 2.2); L.l([[F.X(0), F.Y(En)], [F.X(m), F.Y(En)]], al(L.C, .4), 1.2, false, [4, 6]); L.l([[F.X(r), F.Y(U(r))], [F.X(r), F.Y(En)]], al(L.B, .7), 1.6); L.bola(F.X(r), F.Y(En), 8, L.B);
   };
 }, 'La distancia r va y viene como una bola en un valle: rebota entre las dos paredes de la curva.');
@@ -221,12 +188,6 @@ def('rutherford', [['k', 'Carga del núcleo', .03, .6, .1, .01, 1]], (L, v) => {
     L.p(L.cx, L.cy, 8, L.C, 4); L.dato('Casi todas pasan de largo; unas pocas vuelven');
   };
 }, 'Cada color es un ángulo de desvío: del violeta, apenas nada, al rojo, media vuelta.');
-
-def('seccion', [['b', 'Puntería: parámetro de impacto', .04, 1.2, .35, .01]], (L, v) => (dt, t) => {
-  const k = max(L.W / 5.4, L.H / 4.2), K = .3, X = p => [L.cx + p[0] * k, L.cy - p[1] * k], d = .09, A = dispersa(K, v.b), B = dispersa(K, v.b + d); for (const s of [1, -1]) { const z = p => X([p[0], s * p[1]]); L.rell([...A.P.map(z), ...B.P.map(z).reverse()], al(L.B, .3)); L.l(A.P.map(z), L.B, 1.8); L.l(B.P.map(z), L.B, 1.8); const u = floor((t * .3 % 1) * A.P.length); L.p(...z(A.P[u]), 4, L.C, 2.4); }
-  const e = X([-2.2, 0]); L.elip(e[0], e[1], k * .1, k * (v.b + d), L.A, 2, al(L.A, .16)); L.elip(e[0], e[1], k * .1 * v.b / (v.b + d), k * v.b, L.A, 1.6); L.l([X([-3.4, 0]), X([3.4, 0])], al(L.T, .3), 1.2, false, [4, 6]); L.p(L.cx, L.cy, 8, L.C, 4);
-  const r = 1.75, z = P => { for (let i = P.length; i--;) if (hypot(...P[i]) < r) return atan2(P[i][1], P[i][0]); }, za = z(A.P), zb = z(B.P); for (const s of [1, -1]) { L.l(muestra(0, PI, 40, a => X([r * cos(a), s * r * sin(a)])), al(L.T, .25), 1.2); L.l(muestra(zb, za, 12, a => X([r * cos(a), s * r * sin(a)])), L.C, 5); } L.dato('Ángulo de salida: ' + num(A.a * 180 / PI, 0) + '°'); L.dato('dσ/dΩ ∝ ' + num(1 / sin(A.a / 2) ** 4, 1), 1);
-}, 'Las partículas que entran por el anillo dσ salen por la franja dΩ. Cuanto más centrado apuntas, más se desvían.');
 
 def('fases', [['g', 'Rozamiento', 0, .5, 0, .01]], (L, v) => {
   const n = 520, nace = () => [azar(-4.4, 4.4), azar(-2.5, 2.5), azar(0, 9)], S = rango(n, nace); let y = [2.2, 0];
@@ -289,7 +250,7 @@ def('lrl', [['d', 'Perturbación de la gravedad', 0, 1, 0, .01]], (L, v) => {
   return dt => {
     est(); M += dt * 1.05; g += dt * v.d * .35; const E = kep(M % TAU, e), a = L.s * .3, c = [L.cx, L.cy], R = q => [c[0] + a * (q[0] * cos(g) - q[1] * sin(g)), c[1] - a * (q[0] * sin(g) + q[1] * cos(g))], o = E => [cos(E) - e, b * sin(E)], r = o(E), n = hypot(...r), u = [r[0] / n, r[1] / n], w = 1 - e * cos(E), V = [-sin(E) / w, b * cos(E) / w], pl = [V[1] * b, -V[0] * b], q = R(r); guarda(P, q, 900); if (v.d) L.cola(P, al(L.A, .5), 1.4); L.l(muestra(0, TAU, 100, E => R(o(E))), al(L.A, .6), 1.8);
     const s = .8, F = (o, w, c, k = 3) => { const p = R(o), z = R([o[0] + w[0] * s, o[1] + w[1] * s]); L.f(...p, ...z, c, k); return z; }; F(r, pl, L.C, 2.2); F([r[0] + pl[0] * s, r[1] + pl[1] * s], [-u[0], -u[1]], L.B, 2.2); F(r, [pl[0] - u[0], pl[1] - u[1]], L.A, 4); F([0, 0], [e * 1.2, 0], L.A, 4); L.bola(...c, 11, L.C); L.bola(...q, 9, L.T);
-    L.dato('p × L', 0, L.C); L.dato('−mk r̂', 1, L.B); L.dato('A, la suma: siempre igual', 2, L.A);
+    L.dato('p × L', 0, L.C); L.dato('−μk r̂', 1, L.B); L.dato('A, la suma: siempre igual', 2, L.A);
   };
 }, 'En cada punto de la órbita, dos flechas que cambian suman siempre la misma. Perturba la gravedad y la flecha empieza a girar.');
 

@@ -4,7 +4,7 @@
 //   fabrica(L, v, p): prepara el estado y devuelve dibuja(dt, t); si lleva .acumula, no se borra el lienzo
 const SIM = {}, R = String.raw, PI = Math.PI, TAU = 2 * Math.PI;
 const def = (n, c, f, h = '', arrastra = false) => { SIM[n] = { c, f, h, arrastra }; };
-const { sin, cos, exp, log, sqrt, abs, min, max, floor, ceil, round, atan2, hypot, tan, sign } = Math;
+const { atan, sin, cos, exp, log, sqrt, abs, min, max, floor, ceil, round, atan2, hypot, tan, sign } = Math;
 
 const lim = (x, a, b) => x < a ? a : x > b ? b : x;
 const mez = (a, b, t) => a + (b - a) * t;
@@ -92,7 +92,7 @@ class Lienzo {
     const [x, y, w, h] = q, X = u => x + (u - xr[0]) / (xr[1] - xr[0]) * w, Y = u => y + h - (u - yr[0]) / (yr[1] - yr[0]) * h, c = al(this.T, 0.38);
     const y0 = cero && yr[0] < 0 && yr[1] > 0 ? Y(0) : y + h;
     this.l([[x, y], [x, y + h]], c, 1.2); this.l([[x, y0], [x + w, y0]], c, 1.2);
-    if (tx) this.t(tx, x + w, y0 + (y0 > y + h - 14 ? -12 : 14), al(this.T, .8), 14, 'right', true); if (ty) this.t(ty, x + dx, y + 8, al(this.T, .8), 14, 'left', true);
+    if (tx) { if (tx.length === 1 && this.W - x - w > 13) this.t(tx, x + w + 8, y0, al(this.T, .8), 14, 'center', true); else this.t(tx, x + w, y0 + (y0 > y + h - 14 ? -12 : 14), al(this.T, .8), 14, 'right', true); } if (ty) this.t(ty, x + dx, y + 8, al(this.T, .8), 14, 'left', true);
     return { X, Y, q };
   }
   fn(E, f, a, b, c = this.A, w = 2.4, n = 180, luz = true) { const P = muestra(a, b, n, x => { const y = E.Y(f(x)); return [E.X(x), y < E.q[1] - 3 * E.q[3] || y > E.q[1] + 4 * E.q[3] ? NaN : y]; }); this.recorta(E.q, () => luz ? this.luz(P, c, w) : this.l(P, c, w)); return P; }
@@ -140,7 +140,7 @@ class Lienzo {
   barra(x, y, w, h, f, c, s, val) {                                            // barra vertical rellena hasta f (0 a 1)
     this.rec(x, y, w, h, al(this.T, .1), 5); const k = lim(f, 0, 1) * h; if (k > 1) this.rec(x, y + h - k, w, k, c, min(5, k / 2)); if (s) this.t(s, x + w / 2, y + h + 14, al(this.T, .9), 13); if (val !== undefined) this.t(val, x + w / 2, y - 12, this.T, 13);
   }
-  dato(s, i = 0, c = this.T) { this.t(s, 16, 20 + 21 * i, c, 14, 'left', false, true, true); }            // lectura, arriba a la izquierda
+  dato(s, i = 0, c = this.T) { this.g.font = '500 14px "Figtree", system-ui, sans-serif'; this.t(s, 16, 20 + 21 * i, c, lim(14 * (this.W - 28) / this.g.measureText(s).width, 11.5, 14), 'left', false, true, true); }            // lectura, arriba a la izquierda
   cola(P, c = this.A, w = 2.2, n = 18) {                                       // estela que se desvanece hacia atrás
     const m = P.length; if (m < 2) return; const g = this.g; g.strokeStyle = c;
     for (let k = 0; k < n; k++) { const a = floor(k * (m - 1) / n), b = floor((k + 1) * (m - 1) / n); if (b <= a) continue; g.globalAlpha = ((k + 1) / n) ** 1.5; g.lineWidth = w * (.45 + .55 * (k + 1) / n); this.ruta(P.slice(a, b + 1)); g.stroke(); }
@@ -173,3 +173,17 @@ const estrellas = (L, n = 70) => { const S = rango(n, () => [azar(), azar(), aza
 const guarda = (P, q, n) => { P.push(q); if (P.length > n) P.splice(0, P.length - n); };
 const agm = (a, b) => { for (let i = 0; i < 9; i++) [a, b] = [(a + b) / 2, sqrt(a * b)]; return a; };
 const cbrt = Math.cbrt, css2 = c => '#' + c.map(x => (x | 0).toString(16).padStart(2, '0')).join(''), mezc2 = (a, b, t) => css2(mixc(a, b, t));   // colores en hexadecimal
+// superficie de revolución: P = [[radio, z], …]; caras ordenadas por profundidad
+const revol = (L, P, n, color, k, cy, cx, borde = .14) => {
+  const g = L.g, V = P.map(([r, z]) => rango(n + 1, j => L.v3(r * cos(j / n * TAU), r * sin(j / n * TAU), z, k, cy, cx))), Q = [];
+  for (let i = 0; i + 1 < P.length; i++) for (let j = 0; j < n; j++) { const a = V[i][j], b = V[i + 1][j], c = V[i + 1][j + 1], d = V[i][j + 1]; Q.push([a[2] + b[2] + c[2] + d[2], a, b, c, d, i, .62 + .38 * cos((j + .5) / n * TAU + L.az + 2.2)]); }
+  Q.sort((a, b) => b[0] - a[0]); for (const q of Q) { L.ruta([q[1], q[2], q[3], q[4]], true); g.fillStyle = color(q[5] / (P.length - 1), q[6]); g.fill(); if (borde) { g.strokeStyle = al(L.T, borde); g.lineWidth = .7; g.stroke(); } }
+};
+// función compleja pintada con colores: el tono es el argumento y el brillo, el módulo. f(x, y) → [re, im]
+const colorea = (L, q, clave, R, f, giro = 0) => {
+  const n = 150, m = max(30, round(n * q[3] / q[2])); if (L._ck !== clave + m) { L._ck = clave + m; L._cv = new Float32Array(n * m * 2); for (let j = 0, k = 0; j < m; j++) for (let i = 0; i < n; i++) { const [a, b] = f(((i + .5) / n - .5) * 2 * R * q[2] / q[3], -((j + .5) / m - .5) * 2 * R); L._cv[k++] = atan2(b, a); L._cv[k++] = log(hypot(a, b) + 1e-9); } }
+  const D = L._cv; L.mapa(q, n, m, (i, j) => { const k = (j * n + i) * 2, a = D[k] + giro, u = D[k + 1], b = 1 / (1 + exp(-u * 1.15)), c = .91 + .09 * cos(u * 9.1), s = b > .5 ? 1 - (b - .5) * 1.7 : 1, w = b < .5 ? .1 + b * 1.7 : .95; return [0, 2.094, 4.189].map(h => { const z = .5 + .5 * cos(a - h); return 255 * c * w * (1 - s * (1 - z)); }); });
+  return { X: x => q[0] + q[2] / 2 + x / R * q[3] / 2, Y: y => q[1] + q[3] / 2 - y / R * q[3] / 2 };
+};
+// texto en una línea que se reduce si no cabe
+Lienzo.prototype.fila = function (s, x, y, c, k, a, w) { this.g.font = `500 ${k}px "Figtree", system-ui, sans-serif`; const z = this.g.measureText(s).width; this.t(s, x, y, c, z > w ? max(11.5, k * w / z) : k, a); };

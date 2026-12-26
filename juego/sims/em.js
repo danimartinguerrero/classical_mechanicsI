@@ -22,14 +22,6 @@ def('cargas', [['a', 'Carga de un lado', -3, 3, 2, .1], ['b', 'Carga del otro', 
   };
 }, 'Arrastra las dos cargas y cambia su valor: el campo se reorganiza al instante.', true);
 
-def('sal', [['T', 'Agitación', 0, 1, .06, .01]], (L, v) => {
-  const n = 42, S = rango(n, i => [azar(-3, 3), azar(-2, 2), 0, 0, i % 2 ? 1 : -1]);
-  return dt => {
-    const k = min(L.W / 7.4, L.H / 5.6), h = min(dt, .02) * 1.6; for (let z = 0; z < 3; z++) { const F = S.map(() => [0, 0]); for (let i = 0; i < n; i++) for (let j = 0; j < i; j++) { const x = S[i][0] - S[j][0], y = S[i][1] - S[j][1], r2 = max(x * x + y * y, .16), r = sqrt(r2), f = (S[i][4] * S[j][4] * 1.6 / r2 + .16 / r2 ** 4) / r; F[i][0] += f * x; F[i][1] += f * y; F[j][0] -= f * x; F[j][1] -= f * y; } S.forEach((s, i) => { s[2] += (F[i][0] - .12 * s[0] - 1.1 * s[2]) * h + gauss() * sqrt(h) * v.T * 2.6; s[3] += (F[i][1] - .2 * s[1] - 1.1 * s[3]) * h + gauss() * sqrt(h) * v.T * 2.6; s[0] += lim(s[2], -4, 4) * h; s[1] += lim(s[3], -4, 4) * h; }); }
-    for (let i = 0; i < n; i++) for (let j = 0; j < i; j++) { const d = hypot(S[i][0] - S[j][0], S[i][1] - S[j][1]); if (S[i][4] !== S[j][4] && d < 1.1) L.l([[L.cx + S[i][0] * k, L.cy + S[i][1] * k], [L.cx + S[j][0] * k, L.cy + S[j][1] * k]], al(L.T, .4 * (1.1 - d) / .5), 2.4); } S.forEach(s => pintaCarga(L, L.cx + s[0] * k, L.cy + s[1] * k, s[4], k * (s[4] > 0 ? .26 : .34)));
-  };
-}, 'Cargas sueltas que solo se atraen o se repelen. Ellas solas se ordenan, + junto a −, como en un grano de sal.');
-
 def('relieve', [['a', 'Carga de un lado', -2, 2, 1.4, .1], ['b', 'Carga del otro', -2, 2, -1.4, .1]], (L, v) => {
   L.el = .62; L.az = .5; const nace = () => [azar(-1.5, 1.5), azar(-1.2, 1.2), 0, 0, 0], S = rango(26, nace);
   return dt => {
@@ -71,16 +63,6 @@ def('condensador', [['V', 'Voltaje de la pila', 0, 2, 1.2, .01], ['d', 'Separaci
   };
 }, 'La pila empuja carga hasta que las placas igualan su voltaje. Acércalas y cabrá más.');
 def('dielectrico', [['x', 'Introducir el material', 0, 1, .6, .01], ['k', 'Permitividad relativa κ', 1, 8, 4, .1]], (L, v) => SIM.condensador.f(L, v, { diel: 1 }), 'Al meter el material entre las placas, sus moléculas se estiran y el condensador admite más carga con la misma pila.');
-
-def('flujo', [['a', 'Inclinación del aro (grados)', 0, 180, 35, 1], ['E', 'Intensidad del campo', .2, 1.5, 1, .01]], (L, v) => {
-  L.el = .3; L.az = .55; const S = rango(80, () => [azar(-1.7, 1.7), azar(-1.05, 1.05), azar(-.95, .95)]);
-  return dt => {
-    L.gira(dt, 0); const k = L.s * .34, cy = L.cy, cx = L.cx - 26, V = (x, y, z) => L.v3(x, y, z, k, cy, cx), a = v.a * PI / 180, n = [cos(a), sin(a), 0], R = .8, C = muestra(0, TAU, 60, b => V(-sin(a) * R * cos(b), cos(a) * R * cos(b), R * sin(b))), F = cos(a) * v.E; let q = [];
-    S.forEach(s => { s[0] += dt * .7 * v.E; if (s[0] > 1.7) { s[0] = -1.7; s[1] = azar(-1.05, 1.05); s[2] = azar(-.95, .95); } const d = s[0] * n[0] + s[1] * n[1], x = -(s[1] * n[1]) / (n[0] || 1e-6), dentro = hypot(hypot(x, s[1]), s[2]) < R, p = V(s[0] - .2 * v.E, s[1], s[2]), z = V(s[0], s[1], s[2]); q.push([p, z, dentro, d]); }); const dib = f => q.filter(f).forEach(([p, z, i]) => L.f(p[0], p[1], z[0], z[1], i ? L.C : al(L.A, .5), i ? 2.4 : 1.6));
-    const de = n[0] * sin(L.az) + n[1] * cos(L.az) > 0 ? 1 : -1; dib(z => z[3] * de > 0); L.rell(C, al(L.B, .28)); L.l(C, L.B, 4); const o = V(0, 0, 0), m = V(n[0] * .75, n[1] * .75, 0); L.f(o[0], o[1], m[0], m[1], L.B, 3.4); L.t('n', m[0] + 10, m[1] - 10, L.B, 16, 'center', true); dib(z => z[3] * de <= 0);
-    const x = L.W - 48, y = L.H * .18, h = L.H * .6; L.rec(x, y, 22, h, al(L.T, .1), 5); const m0 = y + h / 2, u = F / 1.5 * h / 2; L.rec(x, min(m0, m0 - u), 22, max(abs(u), 1), F >= 0 ? L.C : L.B, 4); L.l([[x - 5, m0], [x + 27, m0]], L.T, 1.6); L.t('Φ', x + 11, y + h + 16, L.T, 16, 'center', true); L.t(num(F), x + 11, y - 13, L.T, 14);
-  };
-}, 'El flujo cuenta cuánto campo atraviesa el aro. De frente pasa todo; de canto, nada. Arrastra para girar la vista.', true);
 
 def('punta', [['b', 'Redondez', .12, .98, .3, .01]], (L, v) => {
   let ch = [];
@@ -225,5 +207,5 @@ def('electrete', [['E', 'Campo aplicado', -2, 2, 1.8, .01]], (L, v) => {
 
 def('coulomb', [['a', 'Primera carga', -3, 3, 2, .1], ['b', 'Segunda carga', -3, 3, -2, .1], ['r', 'Distancia', .6, 4, 1.8, .01]], (L, v) => (dt, t) => {
   const F = v.a * v.b / v.r ** 2, k = (L.W - 90) / 4.6, y = L.H * .27, x = [L.cx - v.r * k / 2, L.cx + v.r * k / 2], c = q => q > 0 ? L.C : q < 0 ? L.B : '#8d97ab', l = min(sqrt(abs(F)) * 26, v.r * k * (F < 0 ? .44 : 1) + 40, F < 0 ? 999 : x[0] - 10) + 1.5 * sin(t * 6) * (F ? 1 : 0), s = F < 0 ? 1 : -1; L.l([[x[0], y], [x[1], y]], al(L.T, .3), 1.4, false, [5, 6]); if (abs(F) > .02) { const R = 15; L.f(x[0] + s * R * .6, y, x[0] + s * (R + l), y, L.A, 5); L.f(x[1] - s * R * .6, y, x[1] - s * (R + l), y, L.A, 5); } [v.a, v.b].forEach((q, i) => { const r = 11 + 4.4 * sqrt(abs(q)); L.p(x[i], y, r, al(c(q), .25), 1.9); L.bola(x[i], y, r, c(q)); L.t(q > 0 ? '+' : q < 0 ? '−' : '0', x[i], y, '#16131c', 20, 'center', false, false); }); L.t(abs(F) < .02 ? 'sin fuerza' : F < 0 ? 'se atraen' : 'se repelen', L.cx, y + 44, L.T, 15);
-  const E = L.ejes([24, L.H * .5, L.W - 48, L.H * .43], [0, 4.2], [0, 9], 'r', 'F'), q = abs(v.a * v.b); L.fn(E, u => q / u / u, .2, 4.2, L.A, 3, 200); L.l([[E.X(v.r), E.Y(0)], [E.X(v.r), E.Y(q / v.r ** 2)], [E.X(0), E.Y(q / v.r ** 2)]], al(L.C, .7), 1.4, false, [5, 5]); L.recorta(E.q, () => L.bola(E.X(v.r), E.Y(q / v.r ** 2), 8, L.C)); L.t('al doble de distancia, cuatro veces menos', L.W - 24, L.H * .5 + 6, al(L.T, .85), 13, 'right');
+  const E = L.ejes([24, L.H * .5, L.W - 48, L.H * .43], [0, 4.2], [0, 9], 'r', 'F'), q = abs(v.a * v.b); L.fn(E, u => q / u / u, .2, 4.2, L.A, 3, 200); L.l([[E.X(v.r), E.Y(0)], [E.X(v.r), E.Y(q / v.r ** 2)], [E.X(0), E.Y(q / v.r ** 2)]], al(L.C, .7), 1.4, false, [5, 5]); L.recorta(E.q, () => L.bola(E.X(v.r), E.Y(q / v.r ** 2), 8, L.C)); L.t('el doble de lejos, la cuarta parte', L.W - 24, L.H * .5 + 6, al(L.T, .85), 13, 'right');
 }, 'Signos iguales se repelen y opuestos se atraen. Sepáralas y mira cómo se desploma la fuerza.');
