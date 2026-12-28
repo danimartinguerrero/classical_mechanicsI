@@ -50,7 +50,7 @@ const Elenco = (() => {
     for (let i = 0; i < 24; i += n) { const f = crea('div', 'grada', '<canvas class="fondo" aria-hidden="true"></canvas>'); f.dataset.n = i; for (const id of ORDEN.slice(i, i + n)) { const s = SABIOS[id], b = crea('button', 'pose', `${Arte.ficha(id)}<span>${s.corto}</span>`); b.dataset.id = id; b.setAttribute('aria-label', s.n); b.onclick = () => elige(id, true); f.append(b); } C.append(f); }
   }
   function elige(id, celebra) {
-    const s = SABIOS[id]; if (celebra) { G.sab = id; graba(); miSabio(); }
+    const s = SABIOS[id]; if (celebra) { Sonido.toca(id); G.sab = id; graba(); miSabio(); }
     document.querySelectorAll('#gradas .pose').forEach(b => { const on = b.dataset.id === id; b.setAttribute('aria-pressed', on); b.firstElementChild.dataset.modo = on ? 'celebra' : ''; });
     const v = $('elegido'); v.dataset.sab = id; v.dataset.modo = 'numero'; $('eNombre').textContent = s.n; $('eFechas').textContent = s.f; $('eDice').textContent = DICEN[id]; if (celebra && !calma.matches) $('eTexto').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260 });
   }

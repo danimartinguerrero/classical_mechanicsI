@@ -44,9 +44,9 @@ const Baraja = (() => {
   const D = $('carta'), mueve = (e, k, o) => calma.matches ? { finished: Promise.resolve() } : e.animate(k, { easing: 'cubic-bezier(.3, .75, .25, 1)', fill: 'both', ...o });
   const telon = (a, b, d = 380) => { if (!calma.matches) try { D.animate([{ opacity: a }, { opacity: b }], { duration: d, easing: 'ease', fill: 'both', pseudoElement: '::backdrop' }); } catch { /* sin animación del fondo */ } };
   function abre(i) {
-    const c = MAZOS[sec][i], q = naipe(i), vista = est(sec)[i] !== undefined; para(); abierta = i; viste(de(sec)); if (!D.open) { D.showModal(); telon(0, 1); }
+    const c = MAZOS[sec][i], q = naipe(i), vista = est(sec)[i] !== undefined; para(); abierta = i; viste(de(sec)); if (!D.open) { D.showModal(); telon(0, 1); } Sonido.baja(true);
     $('palabra').className = 'palabra' + (c.c ? ' eq' : ''); $('palabra').style.width = $('palabra').style.height = '';
-    if (vista) return explica(true);
+    if (vista) return explica(true); Sonido.toca('carta', { desde: .1 });
     $('panel').hidden = true; $('escena').hidden = false; $('rango').innerHTML = `<b>${c.n}</b>${'<i></i>'.repeat(c.n)}`; $('sello').innerHTML = emblema(sec); $('palabra').innerHTML = c.c ? tex(c.c) : esc(c.t); $('pregunta').innerHTML = `<b>¿Qué crees que ${c.c ? 'significa' : 'es'}?</b><span>Toca para comprobarlo</span>`; $('grande').setAttribute('aria-label', `${c.t}. Nivel ${c.n}. Pulsa para ver la explicación.`);
     Pincel.pinta($('frente'), 'frente:' + de(sec).tono); cabe(); if (c.c) cabeEc(); $('deja').classList.remove('sale'); Pincel.pinta($('deja'));
     const a = q.getBoundingClientRect(), z = $('grande').getBoundingClientRect(), k = a.width / z.width; q.classList.add('fuera');
@@ -66,7 +66,7 @@ const Baraja = (() => {
   ['KaTeX_Main', 'italic 1em KaTeX_Math', 'italic 700 1em KaTeX_Math', 'KaTeX_Size1', 'KaTeX_Size2', 'KaTeX_Size3', 'KaTeX_Size4', 'KaTeX_AMS', '500 1em "Alegreya Sans"', 'italic 600 1em Alegreya', '500 1em "Source Sans 3"', 'italic 600 1em "Source Serif 4"'].forEach(f => document.fonts?.load(f.includes(' ') ? f : '1em ' + f, 'a0').catch(() => {}));   // las letras de las fórmulas y de los modelos, antes de que hagan falta
   document.fonts?.addEventListener('loadingdone', () => { if (sec && !$('seccion').hidden) entalla(); if (abierta === null) return; if ($('panel').hidden) { cabe(); if (MAZOS[sec][abierta].c) cabeEc(); } else { ajusta(MAZOS[sec][abierta].f); if (M && !M.on) nace(); } });
   function explica(directo) {
-    const c = MAZOS[sec][abierta], P = $('panel'); $('escena').hidden = true; P.hidden = false; P.scrollTop = 0; P.querySelector('.texto').scrollTop = 0; P.style.backgroundImage = Pincel.pano(de(sec).N, .8);
+    const c = MAZOS[sec][abierta], P = $('panel'); Sonido.toca('abre'); $('escena').hidden = true; P.hidden = false; P.scrollTop = 0; P.querySelector('.texto').scrollTop = 0; P.style.backgroundImage = Pincel.pano(de(sec).N, .8);
     $('nivel').innerHTML = `${emblema(sec)}<span>Nivel ${c.n}</span>`; $('termino').textContent = c.t; $('simbolo').hidden = !c.c; $('simbolo').innerHTML = c.c ? tex(c.c) : ''; Pincel.todo(P); ajusta(c.f); modo(false); juicio();
     mueve(P, [{ opacity: 0, transform: directo ? 'translateY(18px)' : 'scale(.94)' }, { opacity: 1, transform: 'none' }], { duration: 420 }); arranca(c); $('cierra').focus({ preventScroll: true });
   }
@@ -81,13 +81,13 @@ const Baraja = (() => {
   $('mDiv').onclick = () => modo(false); $('mEsp').onclick = () => modo(true);
   const J = [...document.querySelectorAll('.juicio button')];
   const juicio = () => { const r = est(sec)[abierta], n = MAZOS[sec][abierta].n; $('jLabel').textContent = r === undefined ? `¿Se ha acertado? Vale ${pts(n)}.` : 'Resultado (puedes cambiarlo)'; J.forEach(b => { const k = +b.dataset.r; b.setAttribute('aria-pressed', String(k === r)); Pincel.pinta(b, 'losa:' + (r === undefined || k === r ? ['mal', '', 'ok'][k] : 'noche')); }); };
-  J.forEach(b => b.onclick = () => { est(sec)[abierta] = +b.dataset.r; graba(); marcador(); juicio(); cierra(); });
+  J.forEach(b => b.onclick = () => { Sonido.toca(['mal', 'medias', 'bien'][b.dataset.r]); est(sec)[abierta] = +b.dataset.r; graba(); marcador(); juicio(); cierra(); });
   $('grande').onclick = () => explica(false); $('deja').onclick = () => cierra(); $('cierra').onclick = () => cierra();
   D.addEventListener('cancel', e => { e.preventDefault(); cierra(); }); D.addEventListener('click', e => { if (e.target === D || e.target === $('escena')) cierra(); });
   const cierra = () => ve('#' + sec);
   async function recoge() {
-    if (abierta === null) return; const i = abierta, q = naipe(i); abierta = null; para(); telon(1, 0, 420);
-    if (!$('escena').hidden && q && !calma.matches) { const a = q.getBoundingClientRect(), z = $('grande').getBoundingClientRect(); $('deja').classList.remove('sale'); mueve($('gira'), [{ transform: 'rotateY(180deg)' }, { transform: 'rotateY(0deg)' }], { duration: 420 }); await mueve($('grande'), [{ transform: 'none' }, { transform: `translate(${a.left + a.width / 2 - z.left - z.width / 2}px, ${a.top + a.height / 2 - z.top - z.height / 2}px) scale(${a.width / z.width})` }], { duration: 460 }).finished; $('grande').getAnimations().forEach(x => x.cancel()); }
+    if (abierta === null) return; const i = abierta, q = naipe(i); abierta = null; para(); telon(1, 0, 420); Sonido.baja(false);
+    if (!$('escena').hidden && q && !calma.matches) { Sonido.toca('carta', { dura: .42, vol: .7 }); const a = q.getBoundingClientRect(), z = $('grande').getBoundingClientRect(); $('deja').classList.remove('sale'); mueve($('gira'), [{ transform: 'rotateY(180deg)' }, { transform: 'rotateY(0deg)' }], { duration: 420 }); await mueve($('grande'), [{ transform: 'none' }, { transform: `translate(${a.left + a.width / 2 - z.left - z.width / 2}px, ${a.top + a.height / 2 - z.top - z.height / 2}px) scale(${a.width / z.width})` }], { duration: 460 }).finished; $('grande').getAnimations().forEach(x => x.cancel()); }
     else if (!$('panel').hidden) { await mueve($('panel'), [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(14px)' }], { duration: 240, easing: 'ease-in' }).finished; $('panel').getAnimations().forEach(x => x.cancel()); }
     if (abierta !== null) return; D.close(); if (q) { pintaNaipe(q, i); q.focus({ preventScroll: true }); }
   }
@@ -116,7 +116,7 @@ const Baraja = (() => {
   document.fonts?.ready.then(() => { if (sec && !$('seccion').hidden && abierta === null) montaSeccion(sec); });
   return {
     mazos: { entra() { montaMazos(); Vistas.pon($('vBaraja'), 'conchas'); }, sale() { Vistas.para(); } },
-    tablero: { entra(id) { if (sec !== id) montaSeccion(id); else { viste(de(id)); marcador(); } }, sale() { if (D.open) { para(); abierta = null; D.close(); } sec = null; } },
+    tablero: { entra(id) { if (sec !== id) montaSeccion(id); else { viste(de(id)); marcador(); } }, sale() { if (D.open) { para(); abierta = null; D.close(); Sonido.baja(false); } sec = null; } },
     carta: i => { if (i === null || !MAZOS[sec]?.[i]) recoge(); else if (abierta !== i) abre(i); }, get sec() { return sec; },
   };
 })();

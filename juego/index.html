@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Eppur si croa</title>
-<meta name="claude:search" content="Juego de Física en pixel art, ambientado en Salamanca. Tiene cuatro modos: una baraja de 288 cartas boca abajo con explicación y simulación, un examen tipo test a medida, una ruleta por asignaturas para jugar con amigos y El gran salto, un reto diario en el que puntúa más la respuesta menos obvia. Cubre Mecánica, Ecuaciones Diferenciales, Electromagnetismo I, Laboratorio, Termodinámica, Instrumentación Electrónica y símbolos.">
+<meta name="claude:search" content="Juego de Física en pixel art, ambientado en Salamanca. Tiene cuatro modos: una baraja de 288 cartas boca abajo con explicación y simulación, un examen tipo test a medida, una ruleta por asignaturas para jugar con amigos y El gran salto, un reto diario en el que puntúa más la respuesta menos obvia. Tiene música propia en cada lugar y se puede silenciar. Cubre Mecánica, Ecuaciones Diferenciales, Electromagnetismo I, Laboratorio, Termodinámica, Instrumentación Electrónica y símbolos.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1033">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,6 +20,7 @@
   <canvas id="cuadro" aria-hidden="true"></canvas>
   <h1 class="solo">Eppur si croa</h1>
   <a id="miSabio" href="#elenco"><span id="miNombre"></span></a>
+  <button type="button" id="gramola" data-son></button>
   <nav id="letrero" aria-label="Modos de juego">
     <a href="#baraja" data-p="cartel:der"><b>La baraja</b><span>288 cartas boca abajo</span></a>
     <a href="#examen" data-p="cartel:der"><b>El examen</b><span>Tipo test, a tu medida</span></a>
@@ -97,6 +98,7 @@
     <div id="eTexto" aria-live="polite"><h2 id="eNombre"></h2><p id="eFechas"></p><p id="eDice"></p></div>
   </div>
   <div id="gradas"></div>
+  <p class="creditos">La música está compuesta para el juego, salvo la melodía del examen, el <i lang="la">Gaudeamus igitur</i>, que es tradicional. El piano es el <a href="https://archive.org/details/SalamanderGrandPianoV3" target="_blank" rel="noopener">Salamander Grand Piano</a>, de Alexander Holm, adaptado con licencia <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>.</p>
 </main>
 
 <main class="pag" id="examen" hidden>
@@ -209,6 +211,7 @@
 <script src="datos/preguntas.js"></script>
 <script src="arte.js"></script>
 <script src="nucleo.js"></script>
+<script src="sonido.js"></script>
 <script src="portada.js"></script>
 <script src="vistas.js"></script>
 <script src="baraja.js"></script>

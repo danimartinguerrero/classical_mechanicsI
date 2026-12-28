@@ -1,0 +1,223 @@
+# La música de «Eppur si croa»: los temas de los clips del hilo, más lentos y tocados con piano, cuerdas y coro.
+#   python3 piezas.py <carpeta de salida> [lugar …]
+from orquesta import *; from orquesta import _t
+
+def ambiente(p, x): p.ambiente = getattr(p, 'ambiente', []) + [(x, 1.)]
+
+
+def rio(n, nivel, semilla=4):                                              # agua que corre lejos: ruido que se mece, en vueltas enteras
+    g = np.random.default_rng(semilla); F = np.fft.rfftfreq(n, 1 / SR); T = n / SR; t = np.arange(n) / SR; y = np.zeros((2, n))
+    for a, b, q in ((160, 420, 1.), (420, 1100, .8), (1100, 2600, .42), (2600, 5200, .15)):
+        for c in (0, 1): z = np.fft.irfft(((F > a) & (F < b)) * np.exp(1j * g.uniform(0, 2 * np.pi, F.size)), n); z /= np.sqrt((z ** 2).mean()); m = sum(np.sin(2 * np.pi * max(1, round(f * T)) / T * t + g.uniform(0, 6.3)) for f in (.07, .13, .31, .77)) / 4; y[c] += q * z * (1 + .55 * m)
+    return y * dB(nivel) / np.sqrt((y ** 2).mean())
+
+
+def grillos(n, nivel, semilla=2, cuantos=3):                               # cada grillo, a su aire: tres golpes y una pausa
+    g = np.random.default_rng(semilla); y = np.zeros((2, n)); T = n / SR
+    for q in range(cuantos):
+        f = 4250 * g.uniform(.93, 1.09); t = g.uniform(0, 1); pan = g.uniform(-.8, .8); l, r = np.cos((pan + 1) * np.pi / 4), np.sin((pan + 1) * np.pi / 4); fuerte = g.uniform(.5, 1)
+        while t < T:
+            for k in range(3): u = _t(.022 * SR); x = np.sin(2 * np.pi * f * u) * np.sin(np.pi * u / .022) ** 2 * (.7 + .3 * (k == 1)) * fuerte; i = (np.arange(u.size) + int((t + k * .034) * SR)) % n; y[0, i] += x * l; y[1, i] += x * r
+            t += g.uniform(.55, .95) + (g.random() < .22) * g.uniform(1.2, 4.5)
+    return y * dB(nivel)
+
+
+def cuerdas(p, b, d, voces, v=.3, din=((0, .25), (.45, 1), (.8, .8), (1, .55)), brillo=1500, nave=.5, sala=.2, gan=1., atq=.9):   # un acorde tenido, repartido entre las secciones según la altura
+    for w in voces.split():
+        m = midi(w); q = 'contrabajos' if m < 43 else 'chelos_s' if m < 57 else 'violas' if m < 69 else 'violines_s'; p.uno(b, m, v, d, q, pista='cuerdas', pan={'c': -.05, 'h': .25}.get(q[1], -.2) if q != 'violines_s' else -.3, gan=gan * (.8 if m > 66 else 1), hum=.02, din=din, brillo=brillo, nave=nave, sala=sala, atq=atq, rel=1.8)
+
+
+def arpegio(p, b, dib, v=.24, paso=.5, pedal=4., ins='fieltro', pista='izquierda', gan=1., acento=(1.35, .92, .98, 1.02, 1.1, .94, .9, .84), hum=.008, **q):   # mano izquierda: cada nota queda sonando hasta que cambia el pedal
+    for i, w in enumerate(dib.split()):
+        if w != '-': [p.uno(b + i * paso, x, v * acento[i % len(acento)], max(.6, pedal - i * paso), ins, pista=pista, gan=gan, hum=hum, **q) for x in w.split('+')]
+
+
+# el tema, en re dórico: el si natural le da el aire antiguo
+T1 = 'D5:1.5 E5?:.5 F5:1 A5!:1'; T2 = 'G5:1.5 F5?:.5 E5:1 D5:1'; T3 = 'F5:1.5 E5?:.5 D5:1 A4:1'; T4 = 'C5:1 D5:1 E5:2'; T6 = 'B5:1.5 A5?:.5 G5:1 D5:1'; T7 = 'F5:1 E5?:.5 D5:.5 E5:1 C5:1'
+IZQ = {'Dm': 'D2 A2 F3 A3 C4 A3 F3 A2', 'Dm9': 'D2 A2 F3 A3 E4 A3 F3 A2', 'Dm+': 'D2 A2 F3 A3 D4 C4 A3 F3', 'G/B': 'B1 G2 D3 G3 A3 G3 D3 G2', 'Bb': 'Bb1 F2 D3 F3 A3 F3 D3 F2', 'Bb+': 'Bb1 F2 D3 F3 C4 F3 D3 F2', 'Am': 'A1 E2 C3 E3 G3 E3 C3 E2', 'C': 'C2 G2 D3 E3 G3 E3 D3 G2', 'D': 'D2 A2 E3 F#3 A3 E4 A3 F#3', 'D5': 'D2 A2 E3 A3 D4 - A3 E3'}
+CUE = {'Dm': 'D3 A3 F4', 'Dm9': 'D3 A3 C4 E4', 'Dm+': 'D2 A2 F3 C4 A4', 'G/B': 'B2 G3 D4 G4', 'Bb': 'Bb2 F3 D4 F4', 'Bb+': 'Bb2 F3 D4 A4', 'Am': 'A2 E3 C4 E4', 'C': 'C3 G3 D4 E4', 'D': 'D3 A3 E4 F#4', 'D5': 'D3 A3 E4'}
+
+
+# ---------------------------------------------------------------- la portada: de noche junto al Tormes
+def portada():
+    p = Pieza(64., mapa=[(0, 0.), (36, 31.6), (40, 35.6), (52, 46.1), (56, 50.0), (68, 60.2), (72, 64.)])
+    AC = 'Dm9 Dm9 Dm G/B Bb Am Dm+ G/B Bb+ D Am Bb C Dm+ Bb C D D5'.split()
+    for k, c in enumerate(AC): b = 4 * k; arpegio(p, b, IZQ[c], (.27, .27, .25, .25, .25, .25, .29, .29, .29, .26, .29, .30, .32, .33, .28, .27, .25, .22)[k], sala=.22, nave=.2, pan=-.12)
+    p.canta(8, f'{T1} {T2} {T3} {T4}', 'fieltro', .50, 1.12, pista='melodía', sala=.24, nave=.34, eco=.10, pan=.1, hum=.012)
+    p.canta(24, f'{T1} {T2} {T7} D5:3.6', 'fieltro', .47, 1.12, pista='melodía', sala=.24, nave=.34, eco=.10, pan=.1, hum=.012); p.canta(24, f'{T1} {T2} {T7} D5:3', 'flauta', .42, .98, pista='flauta', nave=.5, sala=.15, eco=.08, pan=-.15, hum=.014)
+    S = 'C5:1.5 B4:.5 A4:1 ~E5:1 D5:1.5 E5:.5 F5:1 ~D5:1 E5:1.5 D5:.5 C5:1 ~G5:1 F5:1.5 G5:.5 ~A5:2'; onda = ((0, .65), (.4, 1), (1, .8))
+    p.desliza(40, S, 'violines', .34, .20, .14, 5.1, pista='violines', pan=-.15, sala=.25, nave=.42, brillo=3000, din=onda, cola=1.4); p.canta(40, S.replace('~', ''), 'fieltro', .40, 1.1, tr=-12, pista='melodía', sala=.2, nave=.3, pan=.06, hum=.012)
+    p.canta(56, f'{T3} {T4} D5:4.5', 'fieltro', .46, 1.12, pista='melodía', sala=.24, nave=.36, eco=.10, pan=.1, hum=.012)
+    p.desliza(24, 'A3:4 ~B3:4 F3:2 ~G3:2 F#3:3.4 -:.6 C4:4 ~D4:4 E4:4 ~F4:2 E4:2 D4:4 ~C4:2 G3:2 A3:4 -:4', 'chelos', .30, .24, .10, 5., pista='chelo', pan=.25, sala=.2, nave=.45, brillo=1500, cola=1.5)      # la voz de dentro
+    for b, g in ((37, .8), (65, 1.)): p.canta(b, 'A5:.5 D6:.5 E6:1 F#6:2 A5?:1', 'cajita', .5 * g, 1, pista='caja', nave=.6, eco=.45, pan=.35, hum=.008)       # la cajita del final, en mayor
+    for b, q in ((0, 'D3 A3 D4 F4 A4 F4 D4 A3 D3 A3 D4 E4 A4 E4 C4 A3'), (68, 'D3 A3 D4 E4 A4 E4 D4 A3')): arpegio(p, b, q, .42, pedal=1.6, ins='laud', pista='laud', nave=.22, sala=.25, eco=.14, pan=.3)
+    b = 0
+    for k, c in enumerate(AC):
+        v = (.14, .16, .16, .18, .18, .18, .26, .28, .28, .24, .32, .36, .40, .40, .28, .26, .24, .18)[k]; cuerdas(p, 4 * k - .3, 4.6, CUE[c], v)
+        if 10 <= k < 17: [p.uno(4 * k - .3, w, .3, 4.6, 'coro' if midi(w) < 60 else 'uh', pista='coro', nave=.9, din=((0, .3), (.5, 1), (1, .3)), atq=1., rel=2., brillo=1200, hum=.03) for w in CUE[c].split()[1:]]
+        r = midi(IZQ[c].split()[0]); p.pon(p.t(4 * k), subgrave(r, .8, p.t(4 * k + 4) - p.t(4 * k) - .1, .1, .7, calor=.42), 1, pista='sub')
+    for t, v in ((.05, 1.), (4.3, .7)): p.pon(t, filtro(campana(294), 'low', 1300), v, -.5, nave=1.6, pista='campana')
+    ambiente(p, rio(p.n, -46)); ambiente(p, grillos(p.n, -47))
+    return p, dict(sala=1.5, nave=5.2, eco=.667, oscuro=2.0, cinta=(5., 1.1), lufs=-20, balance={'melodía': 0, 'izquierda': -5, 'violines': 0, 'flauta': -6, 'chelo': -8, 'cuerdas': -9, 'coro': -13, 'laud': -4, 'caja': -3, 'sub': -1, 'campana': -13},
+                   curva=[(30, -3), (70, 1), (150, 2), (300, 0), (520, -2), (900, 0), (1600, 1), (3200, 0), (7000, -3), (14000, -8)])
+
+
+# ---------------------------------------------------------------- la baraja: siete péndulos. El más largo da 12 vaivenes por vuelta y el más corto, 18.
+def baraja():                                                              # se sueltan a la vez, se desfasan, y al acabar la vuelta coinciden otra vez: el dibujo entero sale de ahí
+    p = Pieza(64., 64); N = range(12, 19)
+    AC = [('Bb1', 'Bb2 F3 D4', 'D4 F4 A4 C5 D5 F5 A5', 'F4 D5'), ('C2', 'C3 G3 E4', 'D4 E4 G4 C5 D5 E5 G5', 'G4 C5'), ('D2', 'D3 A3 F4', 'D4 F4 A4 C5 D5 E5 A5', 'A4 D5'), ('B1', 'B2 G3 D4', 'D4 G4 A4 B4 D5 G5 A5', 'G4 D5'), ('Bb1', 'Bb2 F3 D4', 'D4 F4 A4 C5 D5 F5 A5', 'F4 D5'), ('A1', 'A2 E3 C4', 'D4 E4 G4 C5 D5 E5 G5', 'E4 C5'), ('G1', 'G2 D3 Bb3', 'D4 F4 G4 Bb4 D5 F5 A5', 'F4 D5'), ('A1', 'A2 E3 D4', 'D4 E4 G4 B4 D5 E5 G5', 'E4 D5')]
+    for k, n in enumerate(N):
+        for j in range(n):
+            t = 64. * j / n; w = AC[int(t // 8) % 8][2].split()[k]; v = (.34 if j == 0 else .28) + .03 * np.sin(2 * np.pi * j / n * 3 + k); x = -.6 + 1.2 * k / 6; t0 = t + (.02 * k if j == 0 else 0); i = int(t // 8) % 8; sig = {midi(q) % 12 for q in (AC[(i + 1) % 8][1] + ' ' + AC[(i + 1) % 8][2]).split()}; D = 4.6 if midi(w) % 12 in sig else min(4.6, max(.9, 8 * (t // 8 + 1) - t0 + .15))
+            p.uno(t0, w, v * (1 - .03 * k), D, 'fieltro', pista='péndulos', pan=x * .8, sala=.2, nave=.34, eco=.14, hum=.005)
+            if k >= 3: p.uno(t0, w, .30, min(D, 3.), 'vibrafono', pista='vibráfono', pan=-x * .7, nave=.55, hum=.005, brillo=2600)
+            elif k == 0: p.uno(t0, w, .40, 1.4, 'laud', pista='laúd', pan=-.4, nave=.3, sala=.2, hum=.005)
+    for k, (s, v, _, h) in enumerate(AC):
+        b = 8 * k; r = midi(s); p.pon(b + .02, subgrave(r, .8, 7.2, .25, 1.6, calor=.42), 1, pista='sub'); p.uno(b, r, .34, 7.5, 'fieltro', pista='bajo', sala=.2, nave=.2); p.uno(b + 4, r + (7 if k != 3 else 8), .24, 3.6, 'fieltro', pista='bajo', sala=.2, nave=.2)
+        cuerdas(p, b - .6, 9.0, v, .24, ((0, 0), (.3, .85), (.6, 1), (.85, .5), (1, .15)), 1100, .6, .1)
+        for w in h.split(): p.uno(b, w, .24, 7.2, 'uh', pista='coro', nave=.9, din=((0, 0), (.45, 1), (1, .2)), atq=1.6, rel=2.5, brillo=900, hum=.03)
+    p.desliza(17, 'D4:2.4 E4:.8 F4:1.6 ~A4:2.2 G4:2.4 F4:.8 E4:1.6 ~D4:3', 'chelos', .30, .24, .12, 4.9, pista='chelo', pan=.25, nave=.7, brillo=1500, cola=1.8)      # el tema, lejos y sin prisa: lo empieza un chelo…
+    p.canta(33, 'F5:2.4 E5:.8 D5:1.6 A4:2.6 C5:1.6 D5:1.6 E5:3.6', 'flauta', .34, .98, pista='flauta', pan=-.3, nave=.8, eco=.1, rel=.4)                                  # …y lo acaba una flauta
+    return p, dict(sala=1.3, nave=5.6, eco=.8, vuelve=.36, oscuro=2.4, cinta=(4., .8), lufs=-22, balance={'péndulos': 0, 'vibráfono': -9, 'laúd': -10, 'bajo': -5, 'sub': -1, 'cuerdas': -9, 'coro': -14, 'chelo': -5, 'flauta': -6}, curva=[(30, -4), (80, 1), (170, 2), (300, 0), (520, -2), (900, 0), (1800, 0), (3500, -2), (8000, -6), (14000, -12)])
+
+
+# ---------------------------------------------------------------- el examen: el «Gaudeamus igitur» (tradicional), a un pulso por segundo
+def reloj(n, nivel):                                                       # un reloj de pared: tic y tac, cada uno con su madera
+    y = np.zeros((2, n)); g = np.random.default_rng(8)
+    for k in range(n // SR):
+        t = _t(.11 * SR); f = (1180, 900)[k % 2]; x = sum(a * np.sin(2 * np.pi * f * r * t + k) * np.exp(-t / d) for r, a, d in ((1, 1, .012), (1.51, .6, .009), (2.63, .3, .004), (.34, .8, .018))) + filtro(g.standard_normal(t.size), 'band', [1500, 5200]) * np.exp(-t / .0022) * .5
+        x = x * np.minimum(1, t / .0008) * g.uniform(.85, 1.1) * (1, .8)[k % 2]; i = (np.arange(t.size) + k * SR + int(g.normal(0, 40))) % n; y[0, i] += x * .75; y[1, i] += x * 1.05
+    return y * dB(nivel)
+
+
+def examen():
+    p = Pieza(60., 60)
+    G1 = 'C5:.75 G4?:.25 G4:1 C5:1 A4:.75 A4?:.25 A4:2 B4:.5 C5:.5 D5!:1 B4:1 C5:.5 E5:.5 C5:1.6 -:.4'; G2 = 'B4:.75 C5?:.25 D5:1 D5:1 E5!:.5 C5:.5 D5:1 D5:1 B4:.75 C5?:.25 D5:1 D5:1 E5!:.5 C5:.5 D5:1.8 -:.2'; G3 = 'C5:.75 B4?:.25 A4:1 F5!:.5 D5:.5 C5:1 B4:1 C5:1'
+    IZ = [('C2+G2', 'D3+G3', 'E3'), ('F2+C3', 'A3+E4', 'G3'), ('E2+B2', 'G3+D4', 'B3'), ('A1+E2', 'G3+C4', 'E3'), ('F2+C3', 'A3+E4', 'C4'), ('D2+A2', 'F3+C4', 'A3'), ('G1+D2', 'F3+B3', 'A3'), ('C2+G2', 'E3+D4', 'G3'),
+          ('E2+B2', 'G3+D4', 'B3'), ('F2+C3', 'A3+E4', 'G3'), ('B1+G2', 'D3+G3', 'A3'), ('C2+G2', 'E3+D4', 'G3'), ('D2+A2', 'F3+C4', 'A3'), ('A1+E2', 'G3+C4', 'E3'), ('F2+C3', 'A3+E4', 'C4'), ('G1+D2', 'F3+C4', 'C3+G3'),
+          ('D2+A2', 'F3+A3', 'C4'), ('B1+G2', 'D3+A3', 'G3'), ('F2+C3', 'G3+C4', 'A3'), ('G1+D2', 'F3+C4', 'D3+A3')]
+    for k, z in enumerate(IZ):
+        for i, w in enumerate(z): [p.uno(3 * k + i, x, (.32, .22, .20)[i], 3.0 - i + .02, 'fieltro', pista='izquierda', sala=.2, nave=.26, pan=-.1, hum=.012) for x in w.split('+')]
+    for b, L, v in ((0, G1, .44), (12, G1, .46), (24, G2, .50), (36, G3 + ' ' + G3, .48)): p.canta(b, L, 'fieltro', v, 1.15, pista='melodía', sala=.24, nave=.36, eco=.08, pan=.08, hum=.012)
+    p.canta(12, G1, 'laud', .46, 1.3, pista='laúd', sala=.3, nave=.3, pan=.35, hum=.014); p.canta(36, G3 + ' ' + G3, 'laud', .46, 1.3, pista='laúd', sala=.3, nave=.3, pan=.35, hum=.014); p.canta(24, G2, 'flauta', .4, .96, pista='flauta', sala=.15, nave=.5, pan=-.2, hum=.014)
+    T = 'D5:1 E5?:.5 F5?:.5 A5:1 G5:1 F5?:.5 E5?:.5 D5:1 F5:.5 E5?:.5 D5:1 C5:1 E5?:1 D5:2'; p.canta(48, T, 'celesta', .60, 1.4, pista='celesta', sala=.1, nave=.5, eco=.3, pan=.25, brillo=4200); p.canta(48, T, 'fieltro', .46, 1.2, pista='celesta', sala=.2, nave=.3, pan=-.1, hum=.012)      # entre vuelta y vuelta, el tema de la rana
+    AC = ['C3 G3 D4 E4', 'F2 C3 A3 E4', 'E2 B2 G3 D4', 'A2 E3 G3 C4', 'F2 C3 A3 E4', 'D3 A3 C4 F4', 'G2 D3 F3 B3', 'C3 G3 D4 E4', 'E2 B2 G3 D4', 'F2 C3 A3 E4', 'B2 G3 D4 G4', 'C3 G3 D4 E4', 'D3 A3 C4 F4', 'A2 E3 G3 C4', 'F2 C3 A3 E4', 'G2 D3 F3 C4', 'D3 A3 F4', 'B2 G3 D4', 'F2 C3 G3 A3', 'G2 D3 F3 C4']
+    for k, a in enumerate(AC):
+        cuerdas(p, 3 * k - .2, 3.3, a, (.16, .24, .32, .38, .26)[k // 4], ((0, .35), (.4, 1), (1, .35)), 1250, .6, .15)
+        if 8 <= k < 16: [p.uno(3 * k - .15, w, .3, 3.2, 'coro' if midi(w) < 60 else 'uh', pista='coro', nave=.9, din=((0, .3), (.5, 1), (1, .3)), atq=.6, rel=1.2, brillo=1100, hum=.03) for w in a.split()[1:]]
+        p.pon(3 * k, subgrave(midi(IZ[k][0].split('+')[0]), .8, 2.7, .1, .6, calor=.42), 1, pista='sub')
+    ambiente(p, reloj(p.n, -46))
+    return p, dict(sala=1.6, nave=5.6, eco=.75, vuelve=.4, oscuro=2.3, cinta=(5., 1.), lufs=-21, balance={'melodía': 0, 'izquierda': -6, 'laúd': -9, 'flauta': -9, 'celesta': -1, 'cuerdas': -9, 'coro': -12, 'sub': -1}, curva=[(30, -3), (70, 1), (150, 2), (300, 0), (520, -2), (900, 0), (1600, .5), (3200, -1), (7000, -4), (14000, -10)])
+
+
+# ---------------------------------------------------------------- la ruleta: la tuna de ronda por la Plaza Mayor, en un disco viejo
+def chasquidos(n, nivel, vuelta=1.8):                                      # el surco: motas al azar y un arañazo que pasa a cada vuelta del plato
+    g = np.random.default_rng(21); y = np.zeros((2, n)); T = n / SR
+    def mota(t, a, d): u = _t(.006 * SR); x = np.sin(2 * np.pi * g.uniform(900, 3400) * u) * np.exp(-u / d) * a * g.choice([-1, 1]); i = (np.arange(u.size) + int(t * SR)) % n; y[0, i] += x; y[1, i] += x * .9
+    for t in np.sort(g.uniform(0, T, int(T * 8))): mota(t, .25 * g.exponential(), .0004)
+    q = round(T / vuelta); [(mota(k * T / q + .41, .5, .0009), mota(k * T / q + .447, .28, .0006)) for k in range(q)]
+    return y * dB(nivel)
+
+
+def pandereta(v=1.): t = _t(.3 * SR); g = np.random.default_rng(int(v * 1e6) % 9973); x = sum(np.sin(2 * np.pi * f * t + k) for k, f in enumerate((5320, 6740, 7910, 9130))) * .10 + filtro(g.standard_normal(t.size), 'high', 5200, 2) * .5; return x * (np.exp(-t / .03) + .25 * np.exp(-t / .10)) * np.minimum(1, t / .002) * v * .3
+def parche(v=1.): t = _t(.5 * SR); g = np.random.default_rng(int(v * 1e6) % 9973); return (np.sin(2 * np.pi * (104 * t + 30 * .03 * (1 - np.exp(-t / .03)))) * np.exp(-t / .13) + filtro(g.standard_normal(t.size), 'band', [250, 1500]) * np.exp(-t / .02) * .22) * np.minimum(1, t / .003) * v * .5
+
+
+def ruleta():                                                              # seis por ocho: el pulso es la negra con puntillo, a 0,75 s
+    p = Pieza(60., 80); s3 = 1 / 3
+    R1 = 'D5:.667 E5:.333 F#5:.667 A5!:.333 G5:.667 F#5:.333 E5:.667 D5:.333'; R2 = 'F#5:.667 E5:.333 D5:.667 A4:.333 B4:.333 C#5:.333 D5:.334 E5:1'; R3 = 'D5:.667 E5:.333 F#5:.667 A5:.333 B5!:.667 A5:.333 G5:.667 D5:.333'; R4 = 'F#5:.333 G5:.333 F#5:.334 E5:.667 C#5:.333 D5:1.667 -:.333'; R5 = 'F#5:.667 D5:.333 B4:1 G5:.667 E5:.333 B4:1 A4:.333 C#5:.333 E5:.334 G5!:1 E5:1.667 -:.333'
+    R6 = 'B4:.667 D5:.333 G5!:1 F#5:.667 E5:.333 D5:1 E5:.667 F#5:.333 G5:.667 B5!:.333 A5:.667 G5:.333 E5:1 B5:.667 A5:.333 Bb5:.667 A5:.333 A5:.667 F#5:.333 D5:.667 F#5:.333 G5:.667 E5:.333 C#5:.667 E5:.333 D5:1.667 -:.333'; R7 = R1 + ' B5:.667 A5:.333 G5:.667 B5:.333 A5:.333 B5:.333 C#6!:.334 E6:.667 C#6:.333 D6:3 A5:1 F#5:1 D5:2.6 -:.4'
+    CH = {'D': ('D3 A2', 'F#3 A3 D4'), 'Dmaj': ('D3 A2', 'F#3 A3 C#4'), 'Em': ('E3 B2', 'G3 B3 D4'), 'A': ('A2 E3', 'G3 C#4 E4'), 'G': ('G2 D3', 'G3 B3 F#4'), 'Gm': ('G2 D3', 'G3 Bb3 E4'), 'Bm': ('B2 F#3', 'F#3 A3 D4')}
+    PR = 'Dmaj:2 Em:2 D:2 A:2 Dmaj:2 G:2 D:1 A:1 D:2 Bm:2 Em:2 A:4 Dmaj:2 Em:2 Bm:2 A:2 Dmaj:2 G:1 Gm:1 D:1 A:1 D:2 G:2 D:2 Em:2 A:2 G:1 Gm:1 D:1 Bm:1 Em:1 A:1 D:2 Bm:2 Em:2 A:4 Dmaj:2 Em:2 G:2 A:2 D:2 G:1 Gm:1 D:4'; b = 0
+    for x in PR.split():
+        c, d = x.split(':'); d = int(d); lo, hi = CH[c]
+        for i in range(d):                                                  # la guitarra: bajo, y dos acordes rasgados al aire
+            w = lo.split()[i % 2]; p.uno(b + i, w, .42 if i % 2 == 0 else .36, 1.1, 'guitarra', pista='guitarra', pan=-.2, sala=.3, nave=.06, hum=.008); p.uno(b + i, midi(w) - 12 if midi(w) > 43 else w, .50 if i % 2 == 0 else .40, .85, 'contrabajo', pista='bajo', sala=.12, hum=.006)
+            for k, q in ((1, .24), (2, .28)): [p.uno(b + i + k * s3 + .012 * m, y, q, .34, 'guitarra', pista='guitarra', pan=-.2, sala=.3, nave=.06, hum=.004) for m, y in enumerate(hi.split())]
+            p.pon(p.t(b + i + 2 * s3), pandereta(.30 + .001 * (b + i)), 1, .3, sala=.35, pista='pandereta'); i % 2 == 0 and p.pon(p.t(b + i), pandereta(.5 + .001 * (b + i)), 1, .3, sala=.35, pista='pandereta'); i % 2 == 0 and p.pon(p.t(b + i), parche(.5 + .001 * (b + i)), 1, -.05, sala=.25, pista='parche')
+        b += d
+    assert b == 80
+    onda = ((0, .75), (.35, 1), (1, .85)); q = dict(sala=.4, nave=.14, hum=.008); viol = lambda b, L, v=.42: (p.desliza(b, _liga(L), 'violines', v, .16, .2, 5.5, pista='violines', pan=-.05, sala=.4, nave=.16, brillo=4200, din=onda, cola=.7), p.desliza(b, _liga(L), 'violas', v * .5, .16, .16, 5.1, -12, pista='violines', pan=.1, sala=.4, nave=.16, brillo=3000, din=onda, cola=.7))
+    p.canta(0, f'{R1} {R2} {R3} {R4} {R5}', 'tremolo', .52, .96, pista='bandurria', pan=.15, **q); viol(24, f'{R1} {R2} {R3} {R4}'); p.canta(24, f'{R1} {R2} {R3} {R4}', 'tremolo', .30, .96, tr=-12, pista='bandurria', pan=.2, **q)
+    p.canta(40, R6, 'acordeon', .34, .95, pista='acordeón', pan=.12, brillo=3000, din=((0, .8), (.4, 1), (1, .75)), **q); p.canta(40, R6, 'acordeon', .13, .95, tr=12, pista='acordeón', pan=.12, brillo=3000, **q)
+    p.canta(56, R5, 'tremolo', .52, .96, pista='bandurria', pan=.15, **q); viol(64, R7, .44); p.canta(64, R7, 'tremolo', .44, .96, pista='bandurria', pan=.15, **q)
+    for b0, d, v in ((16, 2, 'B3 D4'), (18, 2, 'B3 E4'), (20, 4, 'C#4 G4'), (40, 2, 'B3 D4'), (42, 2, 'A3 F#4'), (44, 2, 'B3 E4'), (46, 2, 'C#4 G4'), (48, 1, 'B3 G4'), (49, 1, 'Bb3 G4'), (50, 2, 'A3 F#4'), (52, 2, 'C#4 G4'), (54, 2, 'A3 F#4'), (56, 2, 'B3 D4'), (58, 2, 'B3 E4'), (60, 4, 'C#4 G4'), (72, 2, 'A3 F#4'), (74, 1, 'B3 G4'), (75, 1, 'Bb3 G4'), (76, 4, 'A3 F#4')): cuerdas(p, b0, d, v, .24, brillo=1800, nave=.2, sala=.35, atq=.3)
+    p.canta(77, ' '.join(f'{x}:.3333' for x in 'D4 F#4 A4 D5 E5 F#5 A4 B4 C#5'.split()), 'guitarra', .44, 2., pista='punteo', pan=-.1, **q)          # el punteo que devuelve al principio
+    ambiente(p, chasquidos(p.n, -38))
+    return p, dict(sala=1.1, nave=3.0, oscuro=1.8, cinta=(7., 1.6), lufs=-20, sopla=-62., disco=True, balance={'bandurria': -1, 'violines': 0, 'acordeón': 0, 'guitarra': -5, 'bajo': -6, 'cuerdas': -13, 'pandereta': -19, 'parche': -14, 'punteo': -6}, curva=[(40, -14), (90, -3), (160, 0), (500, 1), (1200, 2), (2600, 1), (4200, -3), (7000, -12), (12000, -24)])
+
+
+def _liga(L):                                                               # portamento en los saltos de más de una tercera
+    o, a = [], None
+    for x in L.replace('!', '').replace('?', '').split(): w, d = x.split(':'); o.append(('~' if a and w != '-' and a != '-' and abs(midi(w) - midi(a)) > 4 else '') + x); a = w
+    return ' '.join(o)
+
+
+# ---------------------------------------------------------------- el gran salto: una escalera que siempre sube y nunca llega
+def salto():                                                                # tonos de Shepard: cada nota suena en todas las octavas y las de los extremos se desvanecen; al dar la vuelta, sigue subiendo
+    p = Pieza(64., 56); GR = [('D', 'D F A C'), ('E', 'E G C D'), ('F', 'F A C G'), ('G', 'G B D A'), ('A', 'A C E G'), ('Bb', 'Bb D F C'), ('C', 'C E G D'), ('D', 'D F A C'), ('E', 'E G C D'), ('F', 'F A C G'), ('G', 'G Bb D F'), ('A', 'A D E G'), ('Bb', 'Bb D F C'), ('C', 'C E G D')]
+    campana_ = lambda m, c, s: float(np.exp(-((m - c) / s) ** 2 / 2)); toda = lambda n: [midi(n + str(o)) for o in range(0, 8)]
+    for k, (r, a) in enumerate(GR):
+        b = 4 * k; u = (k % 7) / 7
+        for m in toda(r):
+            v = campana_(m, 36, 6.5)
+            if v > .06 and m > 23: p.pon(p.t(b) - .3, subgrave(m, .8 * v, p.t(b + 4) - p.t(b) + .25, .5, .9, calor=.42), 1, pista='sub')
+        for w in a.split():
+            for m in toda(w):
+                v = campana_(m, 57, 9.5) * (.62 if w == a.split()[3] else 1)
+                if v > .08 and 38 <= m <= 84: cuerdas(p, b - .35, 4.75, nota(m), .34 * v, ((0, 0), (.3, .9), (.6, 1), (1, .1)), 1000, .8, .05, atq=1.3)
+                v = campana_(m, 66, 7.5) * (.6 if w == a.split()[3] else 1)
+                if v > .15: p.uno(b - .3, m, .32 * v, 4.7, 'coro' if m < 72 else 'uh', pista='coro', nave=1.1, din=((0, 0), (.35, .9), (.6, 1), (1, .1)), atq=1.4, rel=2.6, brillo=1300, hum=.05)
+        A = [midi(a.split()[j] + str(o)) for j, o in ((0, 3), (2, 3), (1, 4), (3, 4))]; A = sorted(m if m > 48 else m + 12 for m in A)
+        for i, j in enumerate((0, 2, 1, 3, 2, 1, 3, 2)): p.uno(b + i / 2, A[j], .34 - .02 * (i % 4), 1.4, 'sordo' if i % 2 else 'fieltro', pista='pasos', pan=-.35 + .7 * (i % 2), sala=.25, nave=.3, eco=.2, hum=.008)
+    M = ['D4:1.5 E4:.5 F4:1 A4:1', 'G4:1.5 F4:.5 E4:1 C4:1', 'F4:1.5 G4:.5 A4:1 C5:1', 'B4:1.5 A4:.5 G4:1 D5:1', 'C5:1.5 B4:.5 A4:1 E5:1', 'D5:1.5 E5:.5 F5:1 D5:1', 'E5:1.5 D5:.5 C5:1 G5:1', 'F5:1.5 G5:.5 A5:2', 'G5:1.5 A5:.5 G5:1 E5:1', 'A5:1.5 G5:.5 C6:1 A5:1', 'Bb5:1.5 C6:.5 D6:1 Bb5:1', 'A5:1.5 G5:.5 D6:1 E6:1', 'D6:1.5 E6:.5 F6:2', 'E6:1.5 F6:.5 G6:2']
+    b = 0
+    for x in ' '.join(M).split():
+        w, d = x.split(':'); d = float(d)
+        for o in (-24, 0, 24):
+            m = midi(w) + o; v = campana_(m, 74, 8.5)
+            if v > .12: p.uno(b, m, .30 + .24 * v, d * 1.4, 'celesta', pista='estrellas', gan=v, pan=.22 * (-1) ** int(b), sala=.1, nave=.6, eco=.42, brillo=3600, hum=.01); m < 84 and p.uno(b, m, .24 + .18 * v, d * 1.2, 'fieltro', pista='estrellas', gan=v, pan=.1, sala=.2, nave=.4, eco=.15, hum=.01)
+        b += d
+    n = p.n; g = np.random.default_rng(31); tt = np.arange(n) / SR; F = np.fft.rfftfreq(n, 1 / SR); viento = np.zeros((2, n))
+    for c in (0, 1):
+        for f0, fase in ((380, 0), (620, 2.1), (980, 4.2)): z = np.fft.irfft(np.exp(-((F - f0) / (f0 * .16)) ** 2) * np.exp(1j * g.uniform(0, 2 * np.pi, F.size)), n); viento[c] += z / np.sqrt((z ** 2).mean()) * (.5 + .5 * np.sin(2 * np.pi * 3 * tt / p.dur + fase + .5 * c)) ** 2
+    ambiente(p, viento * dB(-52))
+    return p, dict(sala=1.8, nave=7., eco=.8571, vuelve=.48, ecos=7, oscuro=1.9, cinta=(4., .5), lufs=-22, balance={'estrellas': 0, 'pasos': -6, 'cuerdas': -4, 'coro': -8, 'sub': 0}, curva=[(30, -3), (70, 1), (150, 2), (300, 0), (520, -2), (900, 0), (1600, 1), (3200, 0), (7000, -3), (14000, -8)])
+def nota(m): return 'C C# D Eb E F F# G Ab A Bb B'.split()[m % 12] + str(m // 12 - 1)
+
+
+# ---------------------------------------------------------------- el elenco: un cuarteto de madrugada; cada científico pone su número encima
+def escobilla(d, v, semilla, golpe=False):                                 # escobilla sobre el parche: barrida o golpeada
+    g = np.random.default_rng(semilla); t = _t(d * SR); x = filtro(g.standard_normal(t.size), 'band', [900, 5200] if golpe else [1800, 6000]); return x * (np.exp(-t / .07) * np.minimum(1, t / .003) if golpe else np.sin(np.pi * np.minimum(t / d, 1)) ** 1.5) * v
+def bombo(v=1.): t = _t(.34 * SR); return (np.sin(2 * np.pi * (52 * t + 60 * .026 * (1 - np.exp(-t / .026)))) * np.exp(-t / .10)) * np.minimum(1, t / .004) * np.minimum(1, (.34 - t) / .02) * v
+
+
+def elenco():
+    p = Pieza(48., 64, swing=.22); BA = 'D2:.9 -:.6 D2:.5 F2:.5 G2:.5 A2:1'; BB = 'G2:.9 -:.6 G2:.5 B2:.5 D3:.5 C3:.5 A2:.5'; BC = 'Bb1:.9 -:.6 Bb1:.5 C2:.9 -:.6 C#2:.5'; q = dict(sala=.25, nave=.16)
+    for k in range(16):
+        b = 4 * k; r = 'C' if k == 15 else 'AB'[k % 2]; p.canta(b, {'A': BA, 'B': BB, 'C': BC}[r], 'contrabajo', .56, .9, pista='bajo', sala=.12, hum=.006)
+        for o in (1.5, 3.5): [p.uno(b + o, w, .30, .5, 'vertical', pista='piano', pan=-.25, hum=.008, **q) for w in ({'A': 'F3 A3 C4 E4', 'B': 'F3 A3 B3 D4', 'C': 'D3 F3 A3 D4' if o < 2 else 'E3 G3 B3 D4'}[r]).split()]
+        cuerdas(p, b - .2, 4.3, {'A': 'D3 A3 C4 F4', 'B': 'G2 D3 F3 B3', 'C': 'Bb2 F3 D4'}[r], .2 if k < 12 else .3, brillo=1100, nave=.45)
+        for i in range(4): p.pon(p.t(b + i), escobilla(.42, .05, 40 + 4 * k + i), 1, .2, sala=.3, pista='batería'); p.pon(p.t(b + i + .5), escobilla(.10, .030, 900 + 4 * k + i, True), 1, .25, sala=.3, pista='batería')
+        for i in (1, 3): p.pon(p.t(b + i), escobilla(.26, .10, 300 + 4 * k + i, True), 1, .1, sala=.3, pista='batería')
+        for o in (0, 1.5, 2.5): p.pon(p.t(b + o), bombo(.16 if o else .22), 1, sala=.1, pista='batería')
+    A = 'D5:.5 -:.5 F5:.5 D5:.5 A5!:1 G5:1 F5:.5 G5:.5 F5:.5 D5:.5 B4:1 D5:1'; C = 'A5:1.5 G5:.5 F5:1 D5:1 B5!:1.5 A5:.5 G5:1 F5:1'; C2 = 'F5:1.5 E5:.5 D5:1 A4:1 G5:1.5 F5:.5 D5:1 B4:1'; G = 'D4:.5 E4:.5 F4:.5 F#4:.5 G4:.5 -:.5 A4:.5 -:.5 B4:.5 Bb4:.5 A4:.5 G4:.5 F4:.5 -:.5 D4:.5 -:.5'
+    p.canta(0, A, 'vibrafono', .50, 1.4, pista='vibráfono', pan=.2, eco=.12, brillo=3400, **q); p.canta(8, 'D5:.5 -:.5 F5:.5 D5:.5 C6!:1 A5:1 G5:.5 A5:.5 G5:.5 F5:.5 D5:1 -:1', 'vibrafono', .50, 1.4, pista='vibráfono', pan=.2, eco=.12, brillo=3400, **q)
+    p.canta(16, f'{C} {C}', 'cajita', .54, 1, pista='caja', pan=.1, nave=.4, eco=.14); p.canta(16, f'{C2} {C2}', 'flauta', .34, .96, pista='flauta', pan=-.2, nave=.35, sala=.2)
+    p.canta(32, G, 'pizz', .52, .9, pista='pizz', pan=.1, eco=.1, **q); p.canta(40, 'D4:.5 E4:.5 F4:.5 F#4:.5 G4:.5 -:.5 C5:.5 -:.5 B4:.5 Bb4:.5 A4:.5 F4:.5 D4:.5 -:1.5', 'pizz', .52, .9, pista='pizz', pan=.1, eco=.1, **q); p.canta(32, 'A4:3 -:1 G4:3 -:1 A4:3 -:1 B4:3 -:1', 'clarinete', .24, 1, pista='clarinete', pan=-.25, brillo=1600, din=((0, .3), (.5, 1), (1, .3)), **q)
+    p.canta(48, f'{T1} {T6}', 'fieltro', .52, 1.1, pista='melodía', pan=.05, nave=.3, sala=.2, eco=.1); p.canta(56, 'F5:1.5 E5:.5 D5:1 A4:1 C5:1 D5:1 E5:1.6 -:.4', 'fieltro', .50, 1.1, pista='melodía', pan=.05, nave=.3, sala=.2, eco=.1); p.canta(48, f'{T1} {T6} F5:1.5 E5:.5 D5:1 A4:1 C5:1 D5:1 E5:1.6 -:.4', 'consola', .5, .94, pista='consola', pan=-.2, nave=.45, sala=.25, eco=.2)
+    return p, dict(sala=1.1, nave=3.2, eco=.5, vuelve=.34, oscuro=1.8, cinta=(6., 1.4), lufs=-21, sopla=-64., balance={'vibráfono': 0, 'caja': 0, 'melodía': 0, 'pizz': -1, 'flauta': -7, 'clarinete': -8, 'consola': -6, 'bajo': -4, 'piano': -9, 'cuerdas': -13, 'batería': -13}, curva=[(30, -6), (80, -1), (160, 0), (400, 0), (1200, 1), (2600, 1), (5000, -1), (9000, -5), (14000, -10)])
+
+
+PIEZAS = dict(portada=portada, baraja=baraja, examen=examen, ruleta=ruleta, salto=salto, elenco=elenco)
+
+
+def cuece(k, crudo=False):                                                 # partitura → audio en bucle
+    p, q = PIEZAS[k](); q = dict(q); disco = q.pop('disco', False); lufs = q.pop('lufs'); y = p.mezcla(**q, crudo=True)
+    if disco: M = y.mean(0); y = M + (y - M) * .22; y = y * dB(-16 - sonoridad(y)); y = np.tanh(y * 1.9) / 1.9                      # disco viejo: casi una sola pista, y algo saturado
+    return p, (y if crudo else nivela(y, lufs))
+
+
+if __name__ == '__main__':
+    import sys, time
+    for k in sys.argv[2:] or PIEZAS: t = time.time(); p, y = cuece(k); guarda(y, f'{sys.argv[1]}/{k}.wav'); print(k, f'{p.dur} s, {len(p.notas)} notas, {sonoridad(y):.1f} LUFS, en {time.time() - t:.0f} s')

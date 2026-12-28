@@ -8,7 +8,7 @@ async function ruta() {
   const h = decodeURIComponent(location.hash.slice(1)), b = BARAJAS.find(b => h === b.id || (h.startsWith(b.id + '-') && /^\d+$/.test(h.slice(b.id.length + 1)))), i = b && h !== b.id ? +h.slice(b.id.length + 1) - 1 : null, id = b ? 'seccion' : h === 'baraja' ? 'casa' : PAGS[h] && h !== 'seccion' && h !== 'casa' ? h : 'portada', n = ++turno, misma = pag === id && (id !== 'seccion' || Baraja.sec === b.id);
   if (misma) { $(pag).getAnimations().forEach(a => { if (a.effect.getTiming().fill === 'forwards') a.cancel(); }); if (b) Baraja.carta(i); return; }   // si se vuelve antes de haber salido, se deshace el fundido
   const v = pag && $(pag), z = $(id); if (v && !calma.matches) await v.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, easing: 'ease-in', fill: 'forwards' }).finished.catch(() => {}); if (n !== turno) return;
-  if (pag) { PAGS[pag].sale(); v.hidden = true; v.getAnimations().forEach(a => a.cancel()); } pag = id; z.hidden = false; scrollTo(0, 0); document.title = b ? `${b.n} · Eppur si croa` : TITULOS[id] ? `${TITULOS[id]} · Eppur si croa` : 'Eppur si croa';
+  if (pag) { PAGS[pag].sale(); v.hidden = true; v.getAnimations().forEach(a => a.cancel()); } pag = id; Sonido.lugar(id); z.hidden = false; scrollTo(0, 0); document.title = b ? `${b.n} · Eppur si croa` : TITULOS[id] ? `${TITULOS[id]} · Eppur si croa` : 'Eppur si croa';
   Pincel.todo(z); PAGS[id].entra(b?.id); if (!calma.matches) z.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, easing: 'ease-out' });
   if (v) z.querySelector('h1')?.focus({ preventScroll: true }); if (b && i !== null) Baraja.carta(i);
 }

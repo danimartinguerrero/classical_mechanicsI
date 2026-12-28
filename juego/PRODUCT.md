@@ -37,3 +37,4 @@ Cercana y con humor seco, sin perder el rigor. Primero lo entiende cualquiera; d
 - **Cartas** (`cartas/*.js`): `[nivel, término, modelo, parámetros, valores, divulgativa, especializada, fórmula]`. El modelo es el nombre de una función de `sims/`.
 - **Preguntas** (`datos/preguntas.js`): una por línea, `nivel | pregunta | buena | cuatro malas | por qué`. La buena va siempre la primera; el juego las baraja.
 - **El gran salto** (`datos/salto.js`): cada categoría lleva cinco líneas, de la respuesta que dice todo el mundo (10 puntos) a la que no dice nadie (100). Las respuestas se separan con `;`, los sinónimos con `|` y la explicación con `~`. La línea que empieza por `!` recoge las que no valen y por qué. El corrector usa esa misma lista, no hay que tocarlo.
+- **Música y efectos** (`sonido/`): salen de `fuente-sonido/`; su `LEEME.md` explica cómo cambiarlos y a quién hay que citar.
