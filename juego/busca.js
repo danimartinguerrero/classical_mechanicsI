@@ -34,8 +34,8 @@ const Busca = (() => {
     const M = new Map(); for (const [j, k] of claves(texto, c.q).entries()) { if (!k) continue; const Q = ficha(k, llano(texto)); for (const A of indice(c)) { const s = nota(Q, A) - j * .01; if (s < .6) continue; const id = (A.no ? 'n' : '') + A.i, v = M.get(id); if (!v || v.s < s) M.set(id, { i: A.i, no: !!A.no, s, l: k.length / A.k.length }); } }
     return [...M.values()].sort((a, b) => b.s - a.s || a.i - b.i);
   }
-  // mientras se escribe: hasta tres, y solo si ya está puesta más de la mitad
-  const sugiere = (c, texto) => { if (clave(texto, c.q).length < 4) return []; const L = mira(c, texto).filter(x => !x.no && x.s >= .74 && (x.l >= .55 || x.s === 1)); return L.filter(x => x.s >= L[0].s - .12).slice(0, L[0]?.s === 1 ? 1 : 3); };
+  // mientras se escribe: hasta tres, y solo si ya está puesta más de la mitad. Si hay otra que encaja mucho mejor pero le faltan letras, se espera
+  const sugiere = (c, texto) => { if (clave(texto, c.q).length < 4) return []; const T = mira(c, texto), L = T.filter(x => !x.no && x.s >= .74 && (x.l >= .55 || x.s === 1)); return L.filter(x => x.s >= T[0].s - (L[0] === T[0] ? .12 : 0)).slice(0, L[0]?.s === 1 ? 1 : 3); };
   // al dar a Intro: { vale: i } | { no: i } | { duda: [i…] } | {}
   function juzga(c, texto) {
     const L = mira(c, texto); if (!L.length) return {}; const [a, b] = L; if (a.no) return a.s >= .88 ? { no: a.i } : L[1] && !L[1].no && L[1].s >= .74 ? { vale: L[1].i } : {};

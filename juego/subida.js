@@ -111,7 +111,7 @@ const Subida = (() => {
   function sitios(o, q, bajo) {
     const { h, w, a } = o, dcha = innerWidth - 12 - w, X = x => lim(x, izq + 12, dcha); if (h.p === 85) return [[izq + 14, q.y - a - 4], [dcha, q.y - a - 4], [izq + 14, q.y + 7], [dcha, q.y + 7]]; if (h.p === 700) return [[izq + 16, arr + 14], [dcha, arr + 14], [izq + 16, bajo - a - 14]];
     const L = [], y0 = q.y + q.b + 5, y1 = q.y - q.b - a - 5; for (const y of [y0, y1]) L.push([X(q.x - w / 2), y], [X(q.x - 12), y], [X(q.x - w + 12), y]); L.push([q.x + q.a + 8, q.y - a / 2], [q.x - q.a - w - 8, q.y - a / 2]);
-    if (q.b > 50 * E) { const y2 = min(bajo - a - 10, y0), y3 = max(arr + 10, y1); for (const y of [y2, y3]) L.push([X(q.x - w / 2), y], [X(q.x - q.a), y], [X(q.x + q.a - w), y]); } return L.map(p => p[0] < izq + 8 || p[0] + w > innerWidth - 8 ? null : p);
+    if (q.b > 50 * E) { const y2 = min(bajo - a - 10, y0), y3 = max(arr + 10, y1); if (h.k === 'centro') L.push([izq + 14, y3], [dcha, y3]); for (const y of [y2, y3]) L.push([X(q.x - w / 2), y], [X(q.x - q.a), y], [X(q.x + q.a - w), y]); } return L.map(p => p[0] < izq + 8 || p[0] + w > innerWidth - 8 ? null : p);
   }
   function rotula() {
     const s = E, caj = (x, y, w, h) => ({ x: x * s, y: y * s, w: w * s, h: h * s }), bajo = min(aba, limbo * s), L = [], C = [], puestos = [caj(fx - 23, F - 68, 45, 70), c > 60 ? caj(fx + 22, F - 42, 28, 48) : caj(fx + 44, F - 32, 28, 44)];
