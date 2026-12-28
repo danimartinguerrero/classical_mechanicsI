@@ -38,7 +38,7 @@ const resuelve = (A, b) => {
   return x;
 };
 
-const LETRA = k => `500 ${(k * 1.12).toFixed(2)}px "Alegreya Sans", "Gill Sans", system-ui, sans-serif`;
+const LETRA = k => `500 ${(k * 1.12).toFixed(2)}px "Source Sans 3", "Alegreya Sans", "Gill Sans", system-ui, sans-serif`;   // las cifras, de Source: la de Alegreya dibuja el cero como una o
 class Lienzo {
   constructor(cv, pal) {
     this.cv = cv; this.g = cv.getContext('2d'); Object.assign(this, pal);     // A, B, C: acentos; T: tinta; N: fondo
@@ -84,7 +84,7 @@ class Lienzo {
     g.beginPath(); g.moveTo(x1, y1); g.lineTo(x1 - h * cos(a - 0.42), y1 - h * sin(a - 0.42)); g.lineTo(x1 - h * cos(a + 0.42), y1 - h * sin(a + 0.42)); g.fill();
   }
   t(s, x, y, c = this.T, k = 14, a = 'center', mat = false, orla = true, placa = false) {                  // rótulo; mat: letra matemática
-    const g = this.g; g.font = mat ? `italic 600 ${k * 1.14}px "Alegreya", Georgia, serif` : LETRA(k);
+    const g = this.g; g.font = mat ? `italic 600 ${k * 1.14}px "Source Serif 4", "Alegreya", Georgia, serif` : LETRA(k);
     g.textAlign = a; g.textBaseline = 'middle'; if (placa) { const w = g.measureText(s).width, m = x - (a === 'left' ? 0 : a === 'right' ? w : w / 2); g.fillStyle = al(this.N, 0.82); g.beginPath(); g.roundRect(m - 7, y - k * 0.76, w + 14, k * 1.5, 5); g.fill(); } else if (orla) { g.lineWidth = 4; g.strokeStyle = al(this.N, 0.75); g.strokeText(s, x, y); } g.fillStyle = c; g.fillText(s, x, y);
   }
   caja(a = 0, b = 0, c = 1, d = 1, m = 16) { return [this.W * a + m, this.H * b + m, this.W * (c - a) - 2 * m, this.H * (d - b) - 2 * m]; }

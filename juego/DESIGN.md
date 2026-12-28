@@ -1,0 +1,73 @@
+---
+name: Eppur si croa
+description: Salamanca de noche, pintada píxel a píxel, con la Física dentro.
+colors:
+  noche: "#0b1033"
+  panel: "#131a49"
+  tinta: "#eef0ff"
+  tenue: "#b4bdec"
+  oro: "#ffd98c"
+  coral: "#ff8f7e"
+  piedra: "#e3a05c"
+  cacao: "#1d1233"
+  acierto: "#a6e283"
+  fallo: "#ff9a86"
+typography:
+  titulo:
+    fontFamily: "Jersey 25, Arial Narrow, sans-serif"
+    fontWeight: 400
+    lineHeight: 1
+  cuerpo:
+    fontFamily: "Alegreya Sans, Gill Sans, sans-serif"
+    fontSize: "18px"
+    fontWeight: 500
+    lineHeight: 1.5
+---
+
+## Overview
+
+Cada modo es un sitio de Salamanca y toda la interfaz está pintada como el decorado: losas de piedra dorada, letreros de madera, pergaminos y vigas de noche. Nada es una caja plana con esquinas redondeadas.
+
+Las referencias son cinco paisajes de pixel art: árboles oscuros que enmarcan, filo de luz coral en los contornos, cielo a pinceladas horizontales y nubes a trazos sueltos.
+
+## Colors
+
+- De noche: azules de `noche` a `panel`, con la luz en `oro` y `coral`.
+- La acción principal de cada pantalla va en losa dorada; las demás, en azul noche o en piedra.
+- Verde y rojo solo para acierto y fallo, siempre con su marca (✓ o ✗ dibujada), nunca solo con el color.
+- Cada baraja tiene su tono en `BARAJAS` (`nucleo.js`): mesa, marco de la carta y los colores de sus modelos.
+
+## Typography
+
+- **Jersey 25** para títulos, botones y números. Siempre a peso normal y en minúsculas.
+- **Alegreya Sans** para leer. Nunca por debajo de 16 px en textos ni de 13 px en rótulos.
+- Las fórmulas, con KaTeX. En los lienzos, las cifras van en Source Sans 3 y las letras de las magnitudes en Source Serif 4 cursiva, porque el cero antiguo de Alegreya parece una «o».
+
+## Layout
+
+- Primero, un móvil de 360 px. Márgenes de 16 px y botones de 44 px como mínimo.
+- En un móvil apaisado (menos de 480 px de alto) la cabecera y los decorados encogen (`--cab`, `--px`).
+- El tamaño de la casilla es `Pincel.px()`: 2 px en móvil y 3 px a partir de 700.
+
+## Shapes
+
+- Las superficies las pinta `Pincel` (`nucleo.js`) según `data-p="tipo:variante"`: `losa`, `cartel`, `viga`, `pergamino`, `frente`…
+- Pixel art de verdad: casillas enteras, sin suavizado ni degradados. Los bordes se rompen y las manchas llevan trazos encima.
+- Nada de bloques «sólidos». Si algo se ve plano, le faltan trazos.
+
+## Components
+
+- **La rana sobre la calavera** es la marca. No se cambia el dibujo; sí parpadea, croa y se le encienden las estrellas de las cuencas.
+- **Los científicos** son de cuerpo entero, delgados y cada uno con su cara y su gesto: quieto, parpadeo, su número, celebración y chasco.
+- **Los modelos** de las cartas se mueven a su paso natural, sin pulso artificial.
+
+## Do's and Don'ts
+
+- Sí: transiciones que casi no se noten, y todo quieto si el sistema pide menos movimiento.
+- Sí: el foco del teclado, visible en todas partes.
+- No: emojis ni caracteres sueltos como iconos, texto con degradado, cristal esmerilado, tarjetas dentro de tarjetas.
+- No: rehacer la rana ni el paisaje sin preguntar. Costaron varias vueltas y están aprobados.
+
+## Rehacer el arte
+
+Los dibujos salen de los programas de `fuente-arte/`. `arma.py` los junta en `arte/` y escribe sus coordenadas en `arte.js`.

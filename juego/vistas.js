@@ -54,7 +54,7 @@ const Vistas = (() => {
   // lo que necesita una escena escrita fuera de aquí
   const K = { suelo, halo, parp, rana, fijo, nocheClara, titila, brillo, muro, get g() { return g; }, get W() { return W; }, get H() { return H; }, get z() { return z; }, get t() { return t; }, get st() { return st; } };
   function pinta() { g.imageSmoothingEnabled = false; F.f(K); }
-  function mide() { if (!cv) return; z = Pincel.px(); W = max(10, round(cv.clientWidth / z)); H = max(10, round(cv.clientHeight / z)); cv.width = W; cv.height = H; g = cv.getContext('2d'); st = {}; g.imageSmoothingEnabled = false; F.mide?.(K); }
+  function mide() { if (!cv) return; z = F.z?.(cv.clientWidth, cv.clientHeight) ?? Pincel.px(); W = max(10, round(cv.clientWidth / z)); H = max(10, round(cv.clientHeight / z)); cv.width = W; cv.height = H; g = cv.getContext('2d'); st = {}; g.imageSmoothingEnabled = false; F.mide?.(K); }
   const anda = ms => { id = requestAnimationFrame(anda); if (ms - prev < (F.cada ?? 62)) return; t += min(.12, (ms - prev) / 1000); prev = ms; pinta(); };
   async function pon(c, n, e) { para(); Object.assign(E, { modo: '', ...e }); cv = c; F = V[n]; await Arte.carga(...F.arte); if (cv !== c) return; mide(); t = 1; pinta(); if (!calma.matches) id = requestAnimationFrame(anda); }
   function para() { cancelAnimationFrame(id); cv = null; }

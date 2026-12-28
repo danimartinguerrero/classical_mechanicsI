@@ -45,7 +45,8 @@ const Subida = (() => {
   }
   // la rana se coloca en medio del hueco que dejan los paneles
   let arr = 0, aba = 9999, izq = 0;
-  function marco(y0, y1, x) { arr = y0; aba = min(y1, innerHeight); izq = x ? max(0, 2 * x - innerWidth) : 0; const a = y0 / E, b = min(y1, innerHeight) / E, m = b - a < 74 ? H * .62 : (a + b) / 2; Ft = lim(m + 34, 76, H - 14); if (c < 60 && !J) Ft = lim(max(Ft, H * .52), 76, H - 46); fx = round((x ?? innerWidth / 2) / E); if (!F) F = Ft; }
+  function marco(y0, y1, x) { arr = y0; aba = min(y1, innerHeight); izq = x ? max(0, 2 * x - innerWidth) : 0; const a = y0 / E, b = min(y1, innerHeight) / E, m = b - a < 74 ? H * .62 : (a + b) / 2; Ft = lim(m + 34, 76, H - 14); if (c < 60 && !J) Ft = lim(max(Ft, H * .52), 76, H - 46); fx = round((x ?? innerWidth / 2) / E); if (!F) F = Ft; posa(); }
+  const posa = () => { if (viva && g && calma.matches) { F = Ft; pinta(.016); rotula(); } };   // sin animaciones: un cuadro quieto
   const yM = (h, f = 1) => F - 34 - (h.p * U - c) * f;
 
   function burbuja(x, y, r, a) { for (let i = 0; i < 64; i++) { const u = i / 64 * TAU, X = round(x + r * cos(u) - .5), Y = round(y + r * sin(u) - .5); g.globalAlpha = a * (u > 3.5 && u < 4.4 ? 1 : u > .5 && u < 1.3 ? .8 : .42); g.fillStyle = u > 3.5 && u < 4.4 ? '#ffffff' : '#bfdcff'; g.fillRect(X, Y, 1, 1); } g.globalAlpha = a * .9; g.fillStyle = '#ffffff'; for (const [i, j] of [[-.62, -.44], [-.56, -.54], [-.46, -.62], [-.70, -.30]]) g.fillRect(round(x + i * r), round(y + j * r), 1, 1); g.globalAlpha = a * .08; g.fillStyle = '#9fd0ff'; for (let j = -floor(r) + 1; j < r; j++) { const l = floor(sqrt(max(0, r * r - j * j))); g.fillRect(round(x - l), round(y + j), 2 * l, 1); } g.globalAlpha = 1; }
@@ -134,15 +135,15 @@ const Subida = (() => {
     if (J) { const u = (t - J.t0) / J.T; if (t < J.t0) agacha = suave(1 - (J.t0 - t) / .2); else if (u < 1) { J.on = true; const s = u ** 1.3; c = J.a + (J.b - J.a) * (1 - (1 - s) ** 2.7); agacha = -.8 * exp(-u * J.T * 3.2) + 1.8 * exp(-u * J.T * 16); } else { c = J.b; agacha = 0; const f = J.f; J = null; quieto = true; rotula(); f(); } e.alSubir?.(c / U); }
     v = max(0, (c - c1) / dt); const L = J && J.on ? min(26, v * .06) : 0; sy += (L - sy) * (1 - exp(-dt * 6)); pinta(dt); rotula();
   }
-  const salta = p => new Promise(f => { const b = p * U; if (calma.matches || b === c) { c = b; e.alSubir?.(p); F = Ft; quieto = true; if (calma.matches) { pinta(.016); rotula(); } return f(); } quieto = false; J = { t0: t + .2, T: 1.15 + 2.05 * sqrt(abs(b - c) / 400), a: c, b, f, on: false }; });
+  const salta = p => new Promise(f => { const b = p * U; if (calma.matches || b === c) { c = b; e.alSubir?.(p); F = Ft; quieto = true; posa(); return f(); } quieto = false; J = { t0: t + .2, T: 1.15 + 2.05 * sqrt(abs(b - c) / 400), a: c, b, f, on: false }; });
   const corta = () => { if (J) { J.t0 = min(J.t0, t); J.T = min(J.T, max(.05, t - J.t0 + .25)); } };
-  const ve = p => { J = null; c = p * U; v = 0; quieto = true; e.alSubir?.(p); if (viva && calma.matches) { F = Ft; pinta(.016); rotula(); } };
+  const ve = p => { J = null; c = p * U; v = 0; quieto = true; e.alSubir?.(p); posa(); };
   async function pon(canvas, rot) {
     cv = canvas; zR = rot; viva = true; await Promise.all([Arte.carga('espacio', 'cielo', 'sierra', 'tejados', 'azotea', 'rana', 'elenco'), document.fonts?.ready]); if (!viva || !mide()) return; Arte.carga('nubes', 'tierra', 'cosmos', 'viaje', 'borde'); ap = max(1, min(1.5, min(fx, W - fx) / 97));
-    if (!R.length) for (const h of H_) if (h.n) { const el = crea('p', '', `<b>${h.n}</b> <span>${h.d}</span>`); zR.append(el); R.push({ h, e: el, v: false, op: 1 }); } mideRotulos(); cancelAnimationFrame(reloj); if (calma.matches) { F = Ft; await Arte.carga('nubes', 'tierra', 'cosmos', 'viaje', 'borde'); pinta(.016); rotula(); } else reloj = requestAnimationFrame(anda);
+    if (!R.length) for (const h of H_) if (h.n) { const el = crea('p', '', `<b>${h.n}</b> <span>${h.d}</span>`); zR.append(el); R.push({ h, e: el, v: false, op: 1 }); } mideRotulos(); cancelAnimationFrame(reloj); if (calma.matches) { posa(); await Arte.carga('nubes', 'tierra', 'cosmos', 'viaje', 'borde'); posa(); } else reloj = requestAnimationFrame(anda);
   }
   const para = () => { viva = false; cancelAnimationFrame(reloj); J = null; };
-  addEventListener('resize', () => { if (!viva || !mide()) return; ap = max(1, min(1.5, min(fx, W - fx) / 97)); mideRotulos(); if (calma.matches) { F = Ft; pinta(.016); rotula(); } });
+  addEventListener('resize', () => { if (!viva || !mide()) return; ap = max(1, min(1.5, min(fx, W - fx) / 97)); mideRotulos(); posa(); });
   const tras = p => [...H_].reverse().find(h => h.a && h.p <= p), sigue = p => H_.find(h => h.a && h.p > p);
   return { pon, para, salta, corta, ve, marco, altura, tras, sigue, E: e, HITOS: H_, toca: ev => { const x = ev.clientX / E, y = ev.clientY / E; if (abs(x - fx) < 26 && y > F - 70 && y < F + 6) { e.croa = t; return true; } return false; }, get p() { return c / U; }, get salta_() { return !!J; } };
 })();
