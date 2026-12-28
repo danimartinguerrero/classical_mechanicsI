@@ -12,15 +12,7 @@ def cielo(sem=1):
     m = np.where(t.Y > H * .86, 0, m); ra = racha(W, H, 77, 3); m = m + (ra - .5) * .20 * (m < .62); q = np.digitize(m, [.30, .40, .50, .61, .72, .84, .96]); t.tonos(q > 0, q - 1, ['#222f6c', '#2c3a80', '#3f4f9e', '#5f6cc2', '#8d92e2', '#c2bff8', '#f3eeff'])
     po = np.exp(-((v + (n2 - .5) * 30 + 3) / (an * .24)) ** 2) * (n1 * .5 + n3 * .5) + (ra - .5) * .1; t.tonos((q > 1) & (po > .34), np.digitize(po, [.46, .60]), ['#5457a8', '#41438f', '#333474'])
     ce = np.exp(-(v / (an * .36)) ** 2) * (n2 * .7 + n3 * .3); t.pon((ce > .66) & (q > 4), '#fff6e6')
-    # galaxia lejana, a trazos que siguen los brazos
-    r = RNG(4); cx, cy = FOCO + 66, H * .60
-    for th in np.arange(0, 10.5, .05):
-        for b_ in (0, math.pi):
-            R_ = 1.5 * math.exp(.27 * th) * (1 + r.normal(0, .07)); 
-            if R_ > 27: continue
-            e, o = R_ * math.cos(th + b_), R_ * math.sin(th + b_) * .42; w = math.radians(-24); xx, yy = cx + e * math.cos(w) - o * math.sin(w), cy + e * math.sin(w) + o * math.cos(w); t.px(xx, yy, ['#ffffff', '#e4deff', '#b4b2f4', '#8a86dd', '#7a5fb4'][min(4, int(R_ / 5.6 + r.random()))])
-    for e, o in ((0, 0), (1, 0), (-1, 0), (0, 1), (1, -1), (-1, 1), (2, -1), (-2, 1), (2, 0), (-2, 0)): t.px(cx + e, cy + o, '#fff6dc')
-    # estrellas menudas: más donde pasa la Vía Láctea
+    r = RNG(4)                                               # estrellas menudas: más donde pasa la Vía Láctea
     for _ in range(2300):
         x, y = int(r.integers(W)), int(H * .80 * r.random() ** 1.25)
         if r.random() < .34 + .66 * b[y, x]: t.px(x, y, ['#4a5cae', '#7384d2', '#a9b8f4', '#e8ecff', '#ffffff', '#ffd9a8', '#ffb3a0'][min(6, int(r.random() ** 1.5 * 7))])
@@ -44,6 +36,15 @@ def cielo(sem=1):
             for q_ in range(max(i0, 0), min(i1, W)):
                 yy = y + j - int((q_ - x) * .07)
                 if 0 <= yy < H and t.a[yy, q_][0] < 250 and abs(int(t.a[yy, q_][0]) - rgb(c)[0]) < 46 and t.a[yy, q_][2] < 175: t.px(q_, yy, c)
+    return t
+def galaxia():                                                 # galaxia lejana, a trazos que siguen los brazos
+    t = Tela(62, 46); r = RNG(4); cx, cy = 31, 23
+    for th in np.arange(0, 10.5, .05):
+        for b_ in (0, math.pi):
+            R_ = 1.5 * math.exp(.27 * th) * (1 + r.normal(0, .07))
+            if R_ > 27: continue
+            e, o = R_ * math.cos(th + b_), R_ * math.sin(th + b_) * .42; w = math.radians(-24); xx, yy = cx + e * math.cos(w) - o * math.sin(w), cy + e * math.sin(w) + o * math.cos(w); t.px(xx, yy, ['#ffffff', '#e4deff', '#b4b2f4', '#8a86dd', '#7a5fb4'][min(4, int(R_ / 5.6 + r.random()))])
+    for e, o in ((0, 0), (1, 0), (-1, 0), (0, 1), (1, -1), (-1, 1), (2, -1), (-2, 1), (2, 0), (-2, 0)): t.px(cx + e, cy + o, '#fff6dc')
     return t
 def sierra(h=92, sem=3):                                       # picos a dos planos, con la sombra en zigzag, y niebla al pie
     t = Tela(W, h); r = RNG(sem); PI = [(52, 58, 80), (118, 40, 62), (176, 66, 92), (238, 46, 70), (292, 34, 60), (470, 44, 64), (520, 70, 90), (588, 52, 78), (640, 62, 80), (8, 40, 60)]; cap = [('#5a4a94', '#c5668f', '#f08a83'), ('#443a82', '#8f519a', '#c9658d')]
@@ -241,5 +242,5 @@ def compon(d, w, h, agua):                                     # montaje: así s
     def pega(im, x, y): x, y = int(x), int(y); M.alpha_composite(im.crop((max(-x, 0), max(-y, 0), min(im.width, w - x), min(im.height, h - y))), (max(x, 0), max(y, 0)))
     an and pega(P_, w - 168, g - P_.height + 26); pega(J_, w - (96 if an else 62), g - 48); pega(Q_, w - (92 if an else 52), h - Q_.height + (0 if an else -96)); pega(G_, -x0, g); pega(K_, w * .16 if an else 2, g - 8); pega(E_, -6 if an else -44, -52); return M
 if __name__ == '__main__':                                    # python3 escena.py carpeta/ capa…
-    d = sys.argv[1]; F_ = dict(cielo=cielo, sierra=sierra, ciudad=ciudad, encina=encina, pinos=pinos, pino=pino, suelo=suelo, juncos=juncos, penasco=penasco)
+    d = sys.argv[1]; F_ = dict(galaxia=galaxia, cielo=cielo, sierra=sierra, ciudad=ciudad, encina=encina, pinos=pinos, pino=pino, suelo=suelo, juncos=juncos, penasco=penasco)
     for q in sys.argv[2:]: F_[q]().guarda(d + q + '.png', 128 if q == 'cielo' else None)

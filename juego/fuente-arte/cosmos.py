@@ -4,11 +4,12 @@ P = {}
 def pieza(f): P[f.__name__] = f; return f
 def disco(t, cx, cy, r): return np.hypot(t.X - cx, t.Y - cy) < r
 @pieza
-def nubes(w=300, h=96):
-    t = Tela(w, h); g = lambda c, a: np.exp(-((t.X - c) / a) ** 2)
-    for c_, (al, R) in enumerate((((70 * g(70, 34) + 52 * g(132, 30) + 60 * g(236, 32)), ['#3a4a94', '#4b5ea8', '#2f3c80', '#6f7fc4', '#a4aee6', '#cdd2fb']), ((46 * g(40, 30) + 50 * g(104, 30) + 30 * g(170, 26) + 44 * g(258, 26)), ['#4a5aa4', '#5f70b8', '#3d4a90', '#8391d2', '#bcc4f2', '#eceeff']))):
-        n, f = bulto(w, h, 30, 5 + c_, 4), campo(w, h, 8, 8, 9 + c_, 3); M = (t.Y - (h - 8 - al) + (n - .6) * 44 + (f - .5) * 8 > 0) & (t.Y < h - 4) & (al > 5); M &= ~((t.Y > h - 26) & (racha(w, h, 3 + c_, 11) < (t.Y - h + 26) / 24)); d = hasta(M, -.4, -1, 24); p, z = eq(campo(w, h, 15, 12, 21 + c_, 3)), eq(campo(w, h, 5, 5, 22 + c_, 2)); fr = 8 * (.3 + 1.8 * (p * .7 + z * .3) ** 2)
-        t.pon(M, R[0]); t.pon(M & (p > .62), R[1]); t.pon(M & (p < .25), R[2]); t.pon(M & (d < fr + 2) & (z > .3), R[3]); t.pon(M & (d < fr) & ~((z < .16) & (d > 3)), R[4]); t.pon(M & (d <= 1.01) & (z > .25), R[5])
+def nubes(w=640, h=150):                                       # mar de nubes: bancos a franjas, solo el borde de arriba coge luz, roto y a manchas
+    t = Tela(w, h); G = [(20, 22, 11, ['#33418a', '#3c4c98', '#2b377a'], ['#5a66b4', '#8d8fd6', '#c79ed0', '#f2b4b8']), (52, 30, 14, ['#3f50a0', '#4a5cae', '#35448e'], ['#6b77c4', '#a7a6e6', '#e2b0d0', '#ffd0bc']), (92, 26, 12, ['#5062b4', '#5c70c2', '#4454a2'], ['#8591da', '#c4c4f6', '#f4c6d4', '#fff0dc'])]
+    for i, (y0, al, e, R, L) in enumerate(G):
+        c, n = campo(w, h, 120, 400, 31 + i, 3), bulto(w, h, 26, 41 + i, 4); f, d, r1, r2 = campo(w, h, 5, 3, 51 + i, 2), eq(campo(w, h, 46, 6, 61 + i, 3)), racha(w, h, 71 + i, 18), racha(w, h, 81 + i, 9); cresta = y0 + al - (c - .3) * al * 2.4; g = t.Y - cresta + (n - .55) * e * 2.2 + (f - .5) * 6
+        M = g > 0; k = g / 46; M &= r1 > k * k * 1.5 - .1; suel = (g > -9) & (g <= 0) & (r2 > .88) & (n > .5); q = np.clip(g, 0, 99); z, p = eq(campo(w, h, 11, 7, 91 + i, 3)), eq(campo(w, h, 30, 60, 96 + i, 2)); an = 9 * (.15 + 1.5 * p ** 2)
+        t.pon(M | suel, R[0]); t.pon(M & (d > .66), R[1]); t.pon(M & (d < .24), R[2]); t.pon(M & (q < an * 1.5) & (z > .36), L[0]); t.pon(M & (q < an) & (z > .3), L[1]); t.pon(M & (q < an * .6) & (z > .44), L[2]); t.pon(M & (q < 1.6 + an * .16) & (z > .52), L[3]); t.trazos(M & (q > 6), int(w * .35), (6, 34), 0, [R[1], R[2], L[0]], 101 + i)
     return t
 @pieza
 def avion(w=52, h=20):
@@ -29,11 +30,21 @@ def tierra(w=640, h=120):                                      # el limbo de la 
         for _ in range(int(r.integers(4, 16))): X_, Y_ = x + r.normal(0, 5), y + r.normal(0, 2.4); 0 < X_ < w and 0 < Y_ < h and M[int(Y_), int(X_)] and t.px(X_, Y_, ['#ffd66f', '#ff9d4f', '#fff3b8'][int(r.integers(3))])
     return t
 @pieza
-def luna(w=120, h=120):
-    t = Tela(w, h); M = disco(t, 60, 60, 56); n, m = eq(campo(w, h, 34, 30, 8, 4)), eq(campo(w, h, 7, 6, 9, 3)); lx = (t.X - 60) / 56 * .8 + (t.Y - 60) / 56 * .45; s = lx + (m - .5) * .34; t.pon(M, '#d8dcf6'); t.pon(M & (n > .60), '#aeb6e0'); t.pon(M & (n > .80), '#8f99cc'); t.pon(M & (m > .86) & (n < .6), '#f6f6ff'); r = RNG(5)
-    for _ in range(34):
-        a, q = r.random() * 6.283, 52 * r.random() ** .6; x, y, g = 60 + q * math.cos(a), 60 + q * math.sin(a), r.choice([1.6, 2.2, 3, 4.4, 6.4], p=[.35, .28, .2, .12, .05]); D = np.hypot((t.X - x) * (1 + .5 * abs(math.cos(a)) * q / 56), (t.Y - y) * (1 + .5 * abs(math.sin(a)) * q / 56)); t.pon(M & (D < g), '#9aa3d2'); t.pon(M & (D < g) & (D > g - 1.2) & (t.X + t.Y > x + y), '#ffffff'); t.pon(M & (D < g - .6) & (t.X + t.Y < x + y - g * .4), '#6f79b4')
-    t.pon(M & (s > .30), '#7680bb'); t.pon(M & (s > .30) & (n > .66), '#626ca8'); t.pon(M & (s > .52), '#3f4886'); t.pon(M & (s > .72), '#262e66'); t.pon(M & (s > .90), '#171e4a'); t.filo(M, -1, -1, '#ffffff', .6, 4, 1, 8); return t
+def luna(w=120, h=120):                                        # con sus mares en su sitio, cráteres con rayos y el borde de la noche a trazos
+    t = Tela(w, h); M = disco(t, 60, 60, 56); f, m, r1 = campo(w, h, 9, 8, 8, 3), eq(campo(w, h, 6, 4, 9, 3)), racha(w, h, 12, 5); x, y = (t.X - 60) / 56, (t.Y - 60) / 56; t.pon(M, '#d3d7f2'); t.pon(M & (m > .74), '#e6e8fb'); t.pon(M & (m < .16), '#c3c8ea')
+    mar = np.full((h, w), 9.)
+    for a, b, p, q in ((-.36, -.46, .30, .24), (.10, -.42, .20, .17), (.36, -.16, .24, .20), (.62, .02, .13, .17), (-.62, -.08, .24, .40), (-.24, -.02, .24, .13), (-.30, .32, .24, .16), (.44, .20, .15, .13), (.70, -.34, .11, .08), (-.02, -.70, .42, .055)): mar = np.minimum(mar, ((x - a) / p) ** 2 + ((y - b) / q) ** 2)
+    N = mar + (f - .5) * 1.5; t.pon(M & (N < 1.12), '#a9b1dd'); t.pon(M & (N < .86), '#959fd0'); t.pon(M & (N < .8) & (m > .7), '#a3acdb'); t.pon(M & (N < .55) & (m < .3), '#848fc4')
+    r = RNG(5)
+    for a, b, g, n in ((-.10, .70, 4.6, 16), (-.34, -.12, 2.6, 11), (-.66, -.24, 2.2, 8)):
+        for k in range(n):
+            u = k / n * 6.283 + r.random() * .3; L = g * r.uniform(2, 5.5)
+            for j in np.arange(g, L, .7): t.px(60 + a * 56 + j * math.cos(u), 60 + b * 56 + j * math.sin(u) * .9, '#eceefc') if r.random() < 1.15 - j / L else None
+    for a, b, g in [(-.10, .70, 4.6), (-.34, -.12, 2.6), (-.66, -.24, 2.2), (.20, .52, 3.4), (.02, .40, 2.2), (.34, .66, 2.6), (.52, .46, 2), (-.44, .62, 2), (.12, .12, 1.8), (.24, -.74, 2.2), (.5, -.62, 1.8), (-.5, -.74, 1.8)] + [(q * math.cos(u), q * math.sin(u), g) for q, u, g in zip(.92 * r.random(34) ** .5, r.random(34) * 6.283, r.choice([1.1, 1.5, 2], 34))]:
+        D = np.hypot(t.X - 60 - a * 56, (t.Y - 60 - b * 56) * 1.08); o = t.X - 60 - a * 56 + t.Y - 60 - b * 56; t.pon(M & (D < g), '#b3bae0'); t.pon(M & (D < g) & (o < -g * .25), '#7f89bd'); t.pon(M & (D < g + .7) & (D > g - .7) & (o > g * .5), '#ffffff')
+    u, v = x * .86 + y * .5, -x * .5 + y * .86; s_ = u - .34 * np.sqrt(np.clip(1 - v * v, 0, 1)) + (r1 - .5) * .10 + (f - .5) * .16                              # terminador: media elipse, girada hacia la luz
+    for k, c in ((-.10, '#8f98cb'), (.02, '#6a74b0'), (.13, '#454f8e'), (.27, '#2b3468'), (.46, '#1b2350')): t.pon(M & (s_ > k), c) if k > -.05 else t.pon(M & (s_ > k) & (m > .45), c)
+    t.pon(M & (s_ > .13) & (N < .86), '#353e7a'); t.pon(M & (s_ > .27) & (N < .86), '#222a5a'); t.filo(M, -1, -.6, '#ffffff', .75, 4, 1, 8); return t
 @pieza
 def sol(w=190, h=190):
     t = Tela(w, h); c = 95; D = np.hypot(t.X - c, t.Y - c); A = np.arctan2(t.Y - c, t.X - c); n = campo(w, h, 9, 9, 3, 3); an = np.array([RNG(4).random(73)]).ravel(); k = np.interp((A + math.pi) / (2 * math.pi) * 72, np.arange(73), an); ra = racha(w, h, 8, 4)
@@ -65,7 +76,7 @@ def orion(w=330, h=230):
 @pieza
 def centro(w=300, h=190):                                      # el agujero negro del centro de la galaxia, con el disco curvado por la gravedad
     t = Tela(w, h); cx, cy = 150, 95; x, y = t.X - cx, t.Y - cy; n1, n2 = eq(campo(w, h, 26, 5, 3, 3)), eq(campo(w, h, 9, 3, 4, 2)); ra = racha(w, h, 6, 6); RA = ['#3a1440', '#6b1f48', '#a83248', '#e0603c', '#ff9d42', '#ffd06a', '#fff2c0']
-    D = np.hypot(x, y / .20); e = np.interp(D, [26, 34, 60, 100, 146], [1, .95, .7, .38, .0]) * (1 + (n1 - .5) * .9 + (n2 - .5) * .4 - .2 * np.clip(x / 120, -1, 1)); q = np.digitize(e, np.linspace(.12, .98, 7)); a = (D > 27) & (D < 148); H_ = np.hypot(x, y); arc = np.interp(np.abs(H_ - 37), [0, 5, 11, 17], [1., .75, .35, 0]) + (n2 - .5) * .3 - .2 * np.clip(x / 60, -1, 1); q2 = np.digitize(arc, np.linspace(.18, .95, 7)); t.tonos(a & (q > 0) & (y < 0), q - 1, RA); t.tonos((q2 > 0) & (H_ > 28), q2 - 1, RA); t.pon(H_ < 28.5, '#05030c'); t.pon((H_ < 28.5) & (H_ > 26.6), '#ffe6a0'); t.pon((H_ < 26.6) & (H_ > 25.8) & (n2 > .4), '#a83248'); f = np.interp(np.abs(y - 3 - 0 * x), [0, 3, 7, 11], [1.02, .86, .5, 0]) * np.interp(np.abs(x), [0, 60, 146], [1, .85, .0]); f = f * (1 + (n1 - .5) * .9 - .2 * np.clip(x / 120, -1, 1)); q3 = np.digitize(f, np.linspace(.16, .95, 7)); t.tonos((q3 > 0) & (np.abs(x) < 148), q3 - 1, RA); s = RNG(5)
+    D = np.hypot(x, y / .20); e = np.interp(D, [26, 34, 60, 100, 146], [1, .95, .7, .38, .0]) * (1 + (n1 - .5) * .9 + (n2 - .5) * .4 - .2 * np.clip(x / 120, -1, 1)); q = np.digitize(e, np.linspace(.12, .98, 7)); a = (D > 27) & (D < 148); H_ = np.hypot(x, y); arc = np.interp(np.abs(H_ - 37), [0, 5, 11, 17], [1., .75, .35, 0]); arc = np.where(arc > .02, arc + (n2 - .5) * .3 - .2 * np.clip(x / 60, -1, 1), 0); q2 = np.digitize(arc, np.linspace(.18, .95, 7)); t.tonos(a & (q > 0) & (y < 0), q - 1, RA); t.tonos((q2 > 0) & (H_ > 28), q2 - 1, RA); t.pon(H_ < 28.5, '#05030c'); t.pon((H_ < 28.5) & (H_ > 26.6), '#ffe6a0'); t.pon((H_ < 26.6) & (H_ > 25.8) & (n2 > .4), '#a83248'); f = np.interp(np.abs(y - 3 - 0 * x), [0, 3, 7, 11], [1.02, .86, .5, 0]) * np.interp(np.abs(x), [0, 60, 146], [1, .85, .0]); f = f * (1 + (n1 - .5) * .9 - .2 * np.clip(x / 120, -1, 1)); q3 = np.digitize(f, np.linspace(.16, .95, 7)); t.tonos((q3 > 0) & (np.abs(x) < 148), q3 - 1, RA); s = RNG(5)
     for _ in range(120): X_, Y_ = s.uniform(0, w), s.uniform(0, h); t.a[int(Y_), int(X_), 3] == 0 and t.px(X_, Y_, ['#ffd9a8', '#ffffff', '#ff9d6a', '#8a7ad0'][int(s.integers(4))])
     return t
 @pieza
@@ -86,11 +97,21 @@ def borde(w=640, h=300):                                       # la red cósmica
         for _ in range(int(r.integers(4, 13))): t.px(x + r.normal(0, 2.2), y + r.normal(0, 1.8), ['#ffd9f0', '#ffffff', '#ffb0d8', '#d29ae0'][int(r.integers(4))])
     return t
 @pieza
-def cometa(w=150, h=64):
-    t = Tela(w, h); r = RNG(3); cx, cy = 20, 50
+def cometa(w=172, h=76):
+    t = Tela(w, h); r = RNG(3); cx, cy = 20, 60
     for c, an, L, g in (('#26408f', .05, 128, 9), ('#3f68c8', .04, 104, 6), ('#79a8f0', .03, 78, 3.6), ('#c8e6ff', .02, 48, 2)):
-        for _ in range(int(L * g * 1.1)): u = r.random() ** .75; a = -.34 + r.normal(0, an) - u * .06; x, y = cx + L * u * math.cos(a), cy + L * u * math.sin(a) + r.normal(0, g * (.25 + .75 * u) * .5); [t.px(x + j, y - j * .3, c) for j in range(int(r.integers(2, 6)))]
+        for _ in range(int(L * g * 1.35)):
+            u = r.random() ** .8 * 1.12
+            if r.random() < u ** 5: continue
+            a = -.34 + r.normal(0, an) - u * .06; x, y = cx + L * u * math.cos(a), cy + L * u * math.sin(a) + r.normal(0, g * (.25 + .75 * u) * .5); [t.px(x + j, y - j * .3, c) for j in range(int(r.integers(2, 6)))]
     D = np.hypot(t.X - cx, t.Y - cy); t.pon(D < 6.4, '#79a8f0'); t.pon(D < 4.6, '#c8e6ff'); t.pon(D < 3, '#ffffff'); return t
+@pieza
+def espacio(w=640, h=320):                                     # el cielo de arriba del todo, casi negro; se repite a lo alto y a lo ancho
+    t = Tela(w, h, '#0a0f30'); r = RNG(8)
+    for c, n, lon in (('#0c1238', 900, (8, 60)), ('#090d2a', 900, (8, 60)), ('#0f1642', 260, (6, 40)), ('#120f3a', 160, (10, 50))):
+        for _ in range(n):
+            x, y, l = int(r.integers(w)), int(r.integers(h)), int(r.integers(*lon)); [t.px((x + i) % w, y, c) for i in range(l)]
+    return t
 if __name__ == '__main__':                                    # python3 cosmos.py carpeta/ pieza…
     d = sys.argv[1]
     for q in (sys.argv[2:] or P): P[q]().guarda(d + q + '.png')

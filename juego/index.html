@@ -2,80 +2,32 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<title>La baraja de Física</title>
-<meta name="claude:search" content="Juego de cartas para adivinar términos de la carrera de Física. Tiene siete barajas (Mecánica, Ecuaciones Diferenciales, Electromagnetismo I, Laboratorio de Mecánica y Ondas, Termodinámica, Instrumentación Electrónica, y ecuaciones y símbolos) con 288 cartas en cinco niveles. Se elige una carta boca abajo, se adivina el término y se abre una explicación divulgativa, otra especializada y una simulación interactiva.">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eppur si croa</title>
+<meta name="claude:search" content="Juego de Física en pixel art, ambientado en Salamanca. Tiene cuatro modos: una baraja de 288 cartas boca abajo con explicación y simulación, un examen tipo test a medida, una ruleta por asignaturas para jugar con amigos y El gran salto, un reto diario en el que puntúa más la respuesta menos obvia. Cubre Mecánica, Ecuaciones Diferenciales, Electromagnetismo I, Laboratorio, Termodinámica, Instrumentación Electrónica y símbolos.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1033">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,600&family=Figtree:wght@400;500;600;700&family=Gloock&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Alegreya:ital,wght@1,600&family=Jersey+25&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
-<main id="portada">
-  <header class="presenta">
-    <h1>La baraja de Física</h1>
-    <p>Elige una baraja, señala una carta y di qué crees que significa. Luego vuelve a tocarla y verás si has acertado.</p>
-  </header>
-  <div class="mesa" id="barajas"></div>
-  <footer class="pie">
-    <p>Cada baraja va de menos a más en cinco niveles. Una carta acertada vale tantos puntos como su nivel; si se queda a medias, la mitad.</p>
-    <p class="total" id="total" hidden></p>
-  </footer>
-</main>
 
-<main id="seccion" hidden>
-  <nav class="barra" aria-label="Barajas"><a href="#portada" class="vuelve" aria-label="Todas las barajas"><span class="largo">Todas las barajas</span><span class="corto">Barajas</span></a><div class="lista" id="lista"></div><div class="saltos" id="saltos" role="group" aria-label="Ir a un nivel"></div></nav>
-  <header class="cabeza">
-    <div><h1 id="titulo" tabindex="-1"></h1><p id="resumen"></p></div>
-    <div class="marcador"><p id="marca" aria-live="polite"></p><div class="botones"><button type="button" class="boton lleno" id="azar">Carta al azar</button><button type="button" class="boton" id="limpia">Empezar de nuevo</button></div></div>
-  </header>
-  <div id="tablero"></div>
-  <nav class="otras" aria-label="Otras barajas"><h2>Otras barajas</h2><div id="otras"></div></nav>
+<main class="pag" id="portada">
+  <canvas id="cuadro" aria-hidden="true"></canvas>
+  <h1 class="solo">Eppur si croa</h1>
+  <a id="miSabio" href="#elenco"><span id="miNombre"></span></a>
+  <nav id="letrero" aria-label="Modos de juego">
+    <a href="#baraja" data-p="cartel:der"><b>La baraja</b><span>288 cartas boca abajo</span></a>
+    <a href="#examen" data-p="cartel:der"><b>El examen</b><span>Tipo test, a tu medida</span></a>
+    <a href="#ruleta" data-p="cartel:der"><b>La ruleta</b><span>Con y contra amigos</span></a>
+    <a href="#salto" data-p="cartel:der"><b>El gran salto</b><span>El reto de cada día</span></a>
+  </nav>
 </main>
-
-<dialog id="carta" aria-labelledby="termino">
-  <div class="escena" id="escena">
-    <button type="button" class="grande" id="grande">
-      <span class="gira" id="gira">
-        <span class="cara dorso" id="dorso"></span>
-        <span class="cara frente"><span class="rango" id="rango"></span><span class="palabra" id="palabra"></span><span class="pregunta" id="pregunta"></span><span class="rango vuelto" id="rango2" aria-hidden="true"></span></span>
-      </span>
-    </button>
-    <button type="button" class="boton" id="deja">Dejarla en la mesa</button>
-  </div>
-  <article class="panel" id="panel" hidden>
-    <div class="modelo">
-      <div class="lienzo"><canvas id="lienzo"></canvas></div>
-      <p class="pista" id="pista"></p>
-      <div class="mandos" id="mandos"></div>
-    </div>
-    <div class="texto">
-      <div class="tope"><p class="nivel" id="nivel"></p><button type="button" class="cierra" id="cierra" aria-label="Cerrar la carta"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 5 19 19M19 5 5 19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>
-      <h2 id="termino"></h2>
-      <div class="simbolo" id="simbolo" hidden></div>
-      <div class="modo" role="group" aria-label="Tipo de explicación"><button type="button" id="mDiv" aria-pressed="true">Para todos</button><button type="button" id="mEsp" aria-pressed="false">Para especialistas</button></div>
-      <div class="cuerpo" id="cuerpo"></div>
-      <div class="formula" id="formula" role="group" aria-label="Fórmula"></div>
-      <div class="juicio"><p id="jLabel"></p><div><button type="button" data-r="2" class="boton tinta">Acertada</button><button type="button" data-r="1" class="boton tinta">A medias</button><button type="button" data-r="0" class="boton tinta">No la sabía</button></div></div>
-    </div>
-  </article>
-</dialog>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script src="sims/base.js"></script>
-<script src="sims/mec.js"></script>
-<script src="sims/mec2.js"></script>
-<script src="sims/edo.js"></script>
-<script src="sims/edo2.js"></script>
-<script src="sims/em.js"></script>
-<script src="sims/em2.js"></script>
-<script src="sims/lab.js"></script>
-<script src="sims/termo.js"></script>
-<script src="sims/termo2.js"></script>
-<script src="sims/elec.js"></script>
-<script src="sims/elec2.js"></script>
-<script src="sims/ecu.js"></script>
 <script src="cartas/mec.js"></script>
 <script src="cartas/edo.js"></script>
 <script src="cartas/em.js"></script>
@@ -83,7 +35,9 @@
 <script src="cartas/termo.js"></script>
 <script src="cartas/elec.js"></script>
 <script src="cartas/ecu.js"></script>
-<script src="dorsos.js"></script>
-<script src="app.js"></script>
+<script src="arte.js"></script>
+<script src="nucleo.js"></script>
+<script src="portada.js"></script>
+<script>recupera(); Portada.entra(); document.getElementById('miNombre').innerHTML = SABIOS[G.sab].corto + Icono('cambia', 1.5); document.getElementById('cuadro').onclick = Portada.toca;</script>
 </body>
 </html>
