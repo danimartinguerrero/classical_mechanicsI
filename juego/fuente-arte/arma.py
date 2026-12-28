@@ -13,6 +13,7 @@ def hoja(n, L, ancho=512, c=200):                              # estantes, de m�
 def suelta(n, i, c=128): guarda(i, n, c); PZ[n] = [n, 0, 0, i.width, i.height]
 A = R + 'arte/'
 for n, c in (('cielo', 160), ('sierra', 64), ('ciudad', 160), ('suelo', 64)): suelta(n, abre(A + n + '.png'), c)
+for n, c in (('azotea', 64), ('tejados', 64)): suelta(n, abre(R + 'cos/' + n + '.png'), c)
 hoja('orilla', [(n, abre(A + n + '.png')) for n in ('encina', 'pinos', 'pino', 'juncos', 'penasco', 'galaxia')], 512, 128)
 # el reflejo del agua, ya virado y con su paleta: en la página solo se mecen las filas
 W, H, ag, n = 640, 400, 400, 46; M = abre(A + 'cielo.png'); M.alpha_composite(abre(A + 'sierra.png'), (0, ag - 92 - 34)); M.alpha_composite(abre(A + 'ciudad.png'), (0, ag - 190)); a = np.array(M)[..., :3].astype(float); T_, O_ = racha(W, n, 9, 9), campo(W, n, 60, 3, 4, 3)
@@ -39,7 +40,7 @@ for y, x in zip(*np.nonzero(luz)):
     if 4 <= len(C) <= 140 and w <= 9 and len(C) > .7 * w * h: V.append([int(v) for v in (min(xs), min(ys), w, h)])
 F = [[int(x), int(y)] for y, x in zip(*np.nonzero(np.abs(u[..., :3].astype(int) - 255).sum(-1) == 0)) if y > 100 and abs(int(u[y - 2 if y > 1 else 0, x, 0]) - 0x4b) < 3]
 # ranas, elenco, naipes, emblemas, lugares, cosmos, rótulo
-S = R + 'svg/'; hoja('rana', [(f'rana{z}{k}', abre(f'{S}{k}-{z}.png')) for z in (62, 26) for k in 'abcde'] + [('rana40a', abre(S + 'a-40.png')), ('rana40d', abre(S + 'd-40.png'))], 330, None)
+S = R + 'svg/'; hoja('rana', [(f'rana{z}{k}', abre(f'{S}{k}-{z}.png')) for z in (62, 40, 26) for k in 'abcde'], 330, None)
 suelta('elenco', abre(R + 'hoja.png'), 220); B = ['mecanica', 'ecuaciones-diferenciales', 'electromagnetismo', 'laboratorio', 'termodinamica', 'electronica', 'ecuaciones', 'azar']
 for n in B: guarda(abre(R + 'nai/' + n + '.png'), 'naipe-' + n, 64)
 suelta('emblemas', abre(R + 'nai/emblemas.png'), 128)
@@ -48,6 +49,7 @@ hoja('lugares', [(k, f().img()) for k, f in L.P.items() if k != 'conchas'] + [('
 C = R + 'cos/'
 for n in ('nubes', 'tierra', 'borde', 'espacio'): suelta(n, abre(C + n + '.png'), 48)
 hoja('cosmos', [(n, abre(C + n + '.png')) for n in ('avion', 'estacion', 'luna', 'sol', 'saturno', 'proxima', 'orion', 'centro', 'andromeda', 'cometa')], 640, 160)
+hoja('viaje', [(n, abre(C + n + '.png')) for n in ('ciguena', 'globo', 'satelite', 'casa', 'webb', 'marte', 'voyager', 'trappist', 'virgo', 'lente')], 484, 160)
 suelta('rotulo', abre(A + 'rotulo.png'), 128)
 open(D + '../arte.js', 'w').write('// Dónde está cada dibujo: [archivo, x, y, ancho, alto]. Lo escribe fuente-arte/arma.py\nconst PZ = ' + json.dumps(PZ, separators=(',', ':')).replace('],', '],\n') + ';\nconst VENTANAS = ' + json.dumps(V, separators=(',', ':')) + ', FAROLAS = ' + json.dumps(F, separators=(',', ':')) + ';\n')
 print(len(V), 'ventanas', len(F), 'farolas', sum(os.path.getsize(D + f) for f in os.listdir(D)) // 1024, 'KB')

@@ -9,7 +9,7 @@ def cielo(sem=1, cumulos=False):
     t.tonos(np.ones((H, W), bool), np.floor(k + (N - .5) * 3.4 + (racha(W, H, 5, 9) - .5) * .95), CIELO)
     # la Vía Láctea: manchas planas que se encienden hacia el centro
     a = math.radians(-46); X, Y = t.X - FOCO - 4, t.Y - H * .40; uu, v = X * math.cos(a) + Y * math.sin(a), -X * math.sin(a) + Y * math.cos(a); n1, n2, n3 = eq(campo(W, H, 44, 44, 21, 3)), eq(campo(W, H, 15, 15, 22, 3)), eq(campo(W, H, 5, 5, 23, 2)); v = v + (n1 - .5) * 34; an = 34 + 12 * np.cos(uu / 60); b = np.exp(-(v / an) ** 2); m = b * .92 + (n2 - .5) * .5 * b ** .5 + (n3 - .5) * .2 * b ** .4 + .10 * np.exp(-((uu + 60) / 90) ** 2) * b
-    m = np.where(t.Y > H * .86, 0, m); ra = racha(W, H, 77, 3); m = m + (ra - .5) * .20 * (m < .62); q = np.digitize(m, [.30, .40, .50, .61, .72, .84, .96]); t.tonos(q > 0, q - 1, ['#222f6c', '#2c3a80', '#3f4f9e', '#5f6cc2', '#8d92e2', '#c2bff8', '#f3eeff'])
+    ra = racha(W, H, 77, 3); ho = np.clip((t.Y / H - .60) / .22, 0, 1); m = m - ho * .8 - (racha(W, H, 78, 7) < ho * 1.5) * .6; te = np.clip((96 - t.Y) / 84, 0, 1); m = m - te * .75 - (racha(W, H, 79, 6) < te * 1.35) * .6; m = m + (ra - .5) * .20 * (m < .62); q = np.digitize(m, [.30, .40, .50, .61, .72, .84, .96]); t.tonos(q > 0, q - 1, ['#222f6c', '#2c3a80', '#3f4f9e', '#5f6cc2', '#8d92e2', '#c2bff8', '#f3eeff'])
     po = np.exp(-((v + (n2 - .5) * 30 + 3) / (an * .24)) ** 2) * (n1 * .5 + n3 * .5) + (ra - .5) * .1; t.tonos((q > 1) & (po > .34), np.digitize(po, [.46, .60]), ['#5457a8', '#41438f', '#333474'])
     ce = np.exp(-(v / (an * .36)) ** 2) * (n2 * .7 + n3 * .3); t.pon((ce > .66) & (q > 4), '#fff6e6')
     r = RNG(4)                                               # estrellas menudas: más donde pasa la Vía Láctea
@@ -25,7 +25,14 @@ def cielo(sem=1, cumulos=False):
     F1 = [['#61438f', '#724a98', '#523b87', '#9a5596', '#d06a8c', '#ee8583', '#ffb08c']]
     F2 = [['#3a2b70', '#47327a', '#2f2463', '#6f3f8a', '#c2577f', '#e87479', '#ffab86'], ['#4a357e', '#5a3d88', '#3d2d72', '#8a478d', '#e0657c', '#fb8876', '#ffc394'], ['#5d4089', '#6f4993', '#4e377e', '#a35290', '#f0777a', '#ff9a7a', '#ffd3a0']]
     on = campo(W, 1, 40, 1, 31, 3)[0]; ON = np.broadcast_to(on, (H, W))
-    nube(lambda x: 24 + 44 * ON - 46 * g_(x, x0 + 10, 92), H - 46, 41, (.8, .6), F1, 7, 11, 24)
+    # cirros: haces de pinceladas finas que se abren por la cola, sin cuerpo
+    g = RNG(17)
+    for X0, Y0, L_, a_, n_ in ((40, 262, 120, 15, 60), (168, 290, 96, 10, 44), (330, 276, 80, 9, 34), (520, 254, 130, 14, 60), (612, 284, 84, 10, 36), (86, 306, 130, 8, 40), (470, 300, 110, 8, 38)):
+        for _ in range(n_):
+            u_, w_ = g.random(), g.normal(0, 1); x, y = X0 + (u_ - .5) * L_ * 1.5, Y0 + w_ * a_ * (.25 + .75 * u_) - (u_ - .5) * 9; l = int(g.integers(7, 34) * (1.25 - u_ * .6)); q0 = int(np.clip((y / H - .60) * 21 + (w_ < -.2) * 1.4, 0, 5)); co = ['#5b4594', '#7f4d98', '#a95896', '#d4688a', '#f08480', '#ffa980'][q0]
+            for q_ in range(max(int(x), 0), min(int(x + l), W)):
+                yy = int(y - (q_ - x) * .06)
+                if 0 <= yy < H and g.random() < .93 and t.a[yy, q_][2] < 190: t.px(q_, yy, co)
     if cumulos: nube(lambda x: 196 * g_(x, 22, 56) + 136 * g_(x, 108, 40) + 84 * g_(x, 172, 30) + 44 * g_(x, 222, 28) + 20 * g_(x, 266, 26), H - 42, 52, (1, .22), F2, 13, 22, 40, 4)
     if cumulos: nube(lambda x: 150 * g_(x, 640, 40) + 96 * g_(x, 588, 28) + 52 * g_(x, 546, 24) + 22 * g_(x, 508, 24), H - 42, 63, (-1, .22), F2, 11, 18, 34, 4)
     # estratos: pinceladas largas, una por una, con la cola afilada

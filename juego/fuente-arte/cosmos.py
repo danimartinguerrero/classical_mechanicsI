@@ -87,8 +87,8 @@ def andromeda(w=380, h=220):
     for _ in range(150): X_, Y_ = s.uniform(0, w), s.uniform(0, h); t.px(X_, Y_, ['#ffffff', '#a9b8f4', '#ffd9a8', '#7384d2'][int(s.integers(4))])
     return t
 @pieza
-def borde(w=640, h=300):                                       # la red cósmica y, al fondo, la luz más antigua
-    t = Tela(w, h); n = eq(campo(w, h, 26, 15, 3, 3)); m = eq(campo(w, h, 8, 5, 4, 2)); f = np.clip((150 - t.Y) / 110, 0, 1); ra = racha(w, h, 5, 8); q = np.floor((n * .75 + m * .25) * 7.99); M = ra < f * 1.15; t.tonos(M, q, ['#16307e', '#2358a8', '#2f8fb0', '#6fc09a', '#f0d070', '#f49a4e', '#d8543f', '#8f2a4a']); r = RNG(7); P_ = np.stack([r.uniform(-20, w + 20, 90), r.uniform(110, h + 10, 90)], 1)
+def borde(w=640, h=510, A=210):                                       # la red cósmica y, al fondo, la luz más antigua
+    t = Tela(w, h); n = eq(campo(w, h, 26, 15, 3, 3)); m = eq(campo(w, h, 8, 5, 4, 2)); f = np.clip((150 + A - t.Y) / 110, 0, 1); ra = racha(w, h, 5, 8); q = np.floor((n * .75 + m * .25) * 7.99); M = ra < f * 1.15; t.tonos(M, q, ['#16307e', '#2358a8', '#2f8fb0', '#6fc09a', '#f0d070', '#f49a4e', '#d8543f', '#8f2a4a']); r = RNG(7); P_ = np.stack([r.uniform(-20, w + 20, 90), r.uniform(A + 110, h + 10, 90)], 1)
     for i, p in enumerate(P_):
         for j in np.argsort(((P_ - p) ** 2).sum(1))[1:4]:
             a, L = P_[j], np.hypot(*(P_[j] - p)); c = r.normal(0, L * .13, 2); N = int(L * 1.3)

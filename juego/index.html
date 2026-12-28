@@ -49,6 +49,45 @@
   </div>
 </main>
 
+<main class="pag" id="salto" hidden>
+  <canvas id="saCielo" aria-hidden="true"></canvas>
+  <div id="saRotulos" aria-hidden="true"></div>
+  <header class="alto pegado" data-p="noche"><button type="button" class="losa cuadra" data-p="losa:noche" id="saAtras" aria-label="Volver"><span data-i="atras"></span></button><h1 tabindex="-1" id="saTitulo">El gran salto</h1><p id="saLleva" hidden><b id="saNum"></b><span id="saAlt"></span></p><a href="#elenco" class="yo"></a></header>
+  <section id="saEntrada" class="saCol">
+    <div id="saPrimera"><div id="saPresenta" data-p="noche">
+      <p class="rot" id="saDia"></p>
+      <p class="entrada" id="saDice"></p>
+      <div class="saBotones"><button type="button" class="losa grandota" data-p="losa:elegida" id="saEmpieza">Saltar</button><button type="button" class="losa grandota" data-p="losa:noche" id="saLibre">Vuelo libre</button></div>
+      <p class="nota" id="saRacha" role="status" hidden></p><p class="nota" id="saProximo" hidden>El próximo salto, en <b class="saFalta"></b>.</p>
+    </div></div>
+    <div id="saReglas" data-p="noche">
+      <h2>Cómo se puntúa</h2>
+      <ol id="saEscala"></ol>
+      <p>Tienes 25 segundos por pregunta. Escribe como te salga, que las faltas se corrigen solas. La rareza de cada respuesta está puesta a mano, así que se aceptan quejas.</p>
+      <button type="button" class="interruptor" role="switch" aria-checked="false" id="saReposo"><span><b>Vuelo libre sin reloj</b><small>Siete preguntas al azar, sin prisa y sin que cuenten para la racha.</small></span><i aria-hidden="true"></i></button>
+    </div>
+  </section>
+  <section id="saJuego" class="saCol" hidden><div id="saMarco">
+    <div id="saTarjeta" data-p="papel">
+      <h2 id="saPide"></h2><p id="saVale"></p>
+      <div id="saReloj" aria-hidden="true"></div>
+      <form id="saForma"><span class="campo" data-p="hueco"><input id="saTexto" type="text" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="go" maxlength="70" placeholder="Escribe tu respuesta" aria-labelledby="saPide" aria-describedby="saVale"></span><button class="losa cuadra" data-p="losa:elegida" aria-label="Saltar con esta respuesta"><span data-i="sigue"></span></button></form>
+      <div id="saPista" role="status"></div>
+    </div>
+    <div id="saCartel" data-p="noche:viva" hidden><div class="d"></div></div>
+    <div id="saPie" class="pie" data-p="noche:viva" hidden><div class="d"></div></div>
+    <p id="saVoz" class="solo" role="status"></p>
+  </div></section>
+  <section id="saFin" class="saCol" hidden>
+    <div id="saHueco"></div>
+    <div id="saNota" data-p="noche">
+      <p class="rot" id="saPuntos"></p><h2 id="saDonde" tabindex="-1"></h2><p class="entrada" id="saFrase"></p><p id="saAlto"></p>
+      <div class="acciones"><button type="button" class="losa" data-p="losa:elegida" id="saComparte"><span class="tx">Copiar mi salto</span></button><button type="button" class="losa" data-p="losa:noche" id="saOtro">Vuelo libre</button></div><textarea id="saCopia" readonly hidden rows="4" aria-label="Texto de tu salto"></textarea>
+      <p class="nota" id="saSigue"></p>
+      <ol id="saLista"></ol>
+    </div>
+  </section>
+</main>
 <main class="pag" id="elenco" hidden>
   <header class="alto pegado" data-p="noche"><a href="#" class="losa cuadra" data-p="losa:noche" id="eAtras" aria-label="Volver"><span data-i="atras"></span></a><h1 tabindex="-1">Elige personaje</h1></header>
   <div class="cuerpoPag ficha">
@@ -175,6 +214,9 @@
 <script src="pregunta.js"></script>
 <script src="examen.js"></script>
 <script src="ruleta.js"></script>
+<script src="busca.js"></script>
+<script src="subida.js"></script>
+<script src="ascenso.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
