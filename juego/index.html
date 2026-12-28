@@ -14,7 +14,7 @@
 </head>
 <body>
 
-<main class="pag" id="portada">
+<main class="pag" id="portada" hidden>
   <canvas id="cuadro" aria-hidden="true"></canvas>
   <h1 class="solo">Eppur si croa</h1>
   <a id="miSabio" href="#elenco"><span id="miNombre"></span></a>
@@ -26,8 +26,138 @@
   </nav>
 </main>
 
+<main class="pag" id="casa" hidden>
+  <header class="alto" data-p="noche"><a href="#" class="losa cuadra" data-p="losa:noche" aria-label="Volver a la portada"><span data-i="atras"></span></a><h1 tabindex="-1">La baraja</h1><a href="#elenco" class="yo"></a></header>
+  <canvas class="vista" id="vBaraja" aria-hidden="true"></canvas>
+  <div class="cuerpoPag">
+    <p class="entrada">Elige una baraja, señala una carta y di qué crees que significa. Luego vuelve a tocarla y verás si has acertado.</p>
+    <div id="mazos"></div>
+    <p class="nota" id="total"></p>
+  </div>
+</main>
+
+<main class="pag" id="seccion" hidden>
+  <header class="alto pegado" data-p="noche"><a href="#baraja" class="losa cuadra" data-p="losa:noche" aria-label="Todas las barajas"><span data-i="atras"></span></a><div class="saltos" id="saltos" role="group" aria-label="Ir a un nivel"></div><a href="#elenco" class="yo"></a></header>
+  <div id="tapete">
+    <header class="cabeza">
+      <div class="emblema" id="emblema"></div>
+      <div class="dice"><h1 id="titulo" tabindex="-1"></h1><p id="resumen"></p></div>
+      <div class="marcador"><p id="marca" aria-live="polite"></p><button type="button" class="losa" data-p="losa" id="azar"><span data-i="dado"></span>Carta al azar</button><button type="button" class="plano" id="limpia">Empezar de nuevo</button></div>
+    </header>
+    <div id="tablero"></div>
+    <nav class="otras" aria-label="Otras barajas"><h2>Otras barajas</h2><div id="otras"></div></nav>
+  </div>
+</main>
+
+<main class="pag" id="elenco" hidden>
+  <header class="alto pegado" data-p="noche"><a href="#" class="losa cuadra" data-p="losa:noche" id="eAtras" aria-label="Volver"><span data-i="atras"></span></a><h1 tabindex="-1">Elige personaje</h1></header>
+  <div class="cuerpoPag ficha">
+    <div class="retrato"><canvas id="medallon" aria-hidden="true"></canvas><canvas class="sab" id="elegido" width="41" height="32" data-sab="einstein" data-modo="numero" aria-hidden="true"></canvas></div>
+    <div id="eTexto" aria-live="polite"><h2 id="eNombre"></h2><p id="eFechas"></p><p id="eDice"></p></div>
+  </div>
+  <div id="gradas"></div>
+</main>
+
+<main class="pag" id="examen" hidden>
+  <header class="alto pegado" data-p="noche"><button type="button" class="losa cuadra" data-p="losa:noche" id="exAtras" aria-label="Volver"><span data-i="atras"></span></button><h1 tabindex="-1" id="exTitulo">El examen</h1><p class="lleva" id="exLleva" hidden></p><a href="#elenco" class="yo"></a></header>
+  <div id="exSeguro" class="seguro" data-p="noche:viva" hidden><p>Si sales ahora, este examen se pierde.</p><div><button type="button" class="losa" data-p="losa:mal" id="exSi">Salir</button><button type="button" class="losa" data-p="losa" id="exNo">Seguir</button></div></div>
+  <section id="exAjustes">
+    <canvas class="vista" id="vExamen" aria-hidden="true"></canvas>
+    <div class="cuerpoPag">
+      <p class="entrada" id="exPista">En la fachada de la Universidad hay una rana escondida. Si la encuentras durante el examen y la tocas, te deja solo dos opciones.</p>
+      <div class="ajustes">
+        <div><h2 id="hTema">¿De qué asignatura?</h2><div id="exTemas" role="group" aria-labelledby="hTema"></div></div>
+        <div class="resto">
+          <div class="fila"><h2><label for="exN">¿Cuántas preguntas?</label></h2><output id="exNum" for="exN"></output></div>
+          <div class="paso"><button type="button" class="losa cuadra" id="exMenos" aria-label="Una menos"><span data-i="menos"></span></button><input type="range" id="exN" min="5" max="40" step="1"><button type="button" class="losa cuadra" id="exMas" aria-label="Una más"><span data-i="mas"></span></button></div>
+          <p class="nota" id="exTope"></p>
+          <div class="fila"><h2 id="hOp">Opciones en cada una</h2><div id="exOp" role="group" aria-labelledby="hOp"></div></div>
+          <h2 id="hNiv">Dificultad</h2><div id="exNiv" role="group" aria-labelledby="hNiv"></div>
+          <button type="button" class="interruptor" role="switch" aria-checked="false" id="exResta" aria-describedby="exRestaDice"><span><b>Los fallos restan</b><small id="exRestaDice"></small></span><i aria-hidden="true"></i></button>
+          <button type="button" class="losa grandota" data-p="losa:elegida" id="exEmpieza">Empezar el examen</button>
+        </div>
+      </div>
+      <form id="exCodigo" class="codigo"><h2><label for="exClave">¿Te ha retado alguien?</label></h2><p>Escribe su código y harás exactamente el mismo examen.</p><div><span class="campo" data-p="hueco"><input id="exClave" type="text" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="exFallo"></span><button class="losa" data-p="losa">Entrar</button></div><p class="fallo" id="exFallo" role="alert"></p></form>
+    </div>
+  </section>
+  <section id="exCurso" hidden>
+    <div class="marco"><canvas class="vista baja" id="vFriso" aria-hidden="true"></canvas><button type="button" class="losa alfoco" data-p="losa" id="exRana">Pedir ayuda a la rana</button><p id="exAviso" role="status"></p></div>
+    <div class="cuerpoPag prueba"><div id="exPregunta"></div><button type="button" class="plano" id="exPasar">Pasar esta</button></div>
+    <div class="pie" id="exPie" hidden></div>
+  </section>
+  <section id="exNota" hidden>
+    <div class="marco"><canvas class="vista alta" id="vNota" aria-hidden="true"></canvas><p id="exCifra" aria-hidden="true"></p></div>
+    <div class="cuerpoPag">
+      <div class="veredicto"><h2 id="exLetra"></h2><p class="entrada" id="exDice"></p><p id="exCuenta"></p></div>
+      <div class="acciones"><button type="button" class="losa" data-p="losa:elegida" id="exOtra">Otro igual, con otras preguntas</button><button type="button" class="losa" data-p="losa:noche" id="exCambia">Cambiar los ajustes</button></div>
+      <div class="reta"><p>Para que un amigo haga este mismo examen: <b id="exCod"></b></p><button type="button" class="losa" data-p="losa" id="exReta"><span class="tx">Copiar el reto</span></button><textarea id="exTexto" readonly hidden rows="4" aria-label="Texto del reto"></textarea></div>
+      <div id="exRepaso"></div>
+    </div>
+  </section>
+</main>
+
+<main class="pag" id="ruleta" hidden>
+  <header class="alto pegado" data-p="noche"><button type="button" class="losa cuadra" data-p="losa:noche" id="ruAtras" aria-label="Volver"><span data-i="atras"></span></button><h1 tabindex="-1" id="ruTitulo">La ruleta</h1><p id="ruVidas" role="img" hidden></p></header>
+  <section id="ruAjustes">
+    <canvas class="vista" id="vRuleta" aria-hidden="true"></canvas>
+    <div class="cuerpoPag">
+      <button type="button" class="losa grandota" data-p="losa:elegida" id="ruSigue">Seguir la partida que dejasteis</button>
+      <div class="ajustes">
+        <div class="resto"><h2 id="hModo">¿Cómo jugáis?</h2><div id="ruModo" role="group" aria-labelledby="hModo"></div><p id="ruRegla"></p><h2 id="hMeta">Medallones para ganar</h2><div id="ruMeta" role="group" aria-labelledby="hMeta"></div><h2 id="hRuNiv">Dificultad</h2><div id="ruNiv" role="group" aria-labelledby="hRuNiv"></div></div>
+        <div class="resto"><h2>¿Quién juega?</h2><p class="nota" id="ruAyuda">Toca un personaje para cambiarlo y pon el nombre si quieres. Os vais pasando el móvil.</p><div id="ruJugadores"></div><button type="button" class="plano" id="ruMas">Añadir a alguien</button><button type="button" class="losa grandota" data-p="losa:elegida" id="ruEmpieza">A la plaza</button></div>
+      </div>
+    </div>
+  </section>
+  <section id="ruMesa" hidden><canvas id="plaza" aria-hidden="true"></canvas><div id="ruNombres" aria-hidden="true"></div>
+    <div id="ruMando"><p id="ruDice" aria-live="polite"></p><button type="button" class="losa" data-p="losa:elegida" id="ruGira">Girar</button><div id="ruOtra" hidden><button type="button" class="losa" data-p="losa:elegida" id="ruRevancha">Revancha</button><button type="button" class="losa" data-p="losa:noche" id="ruCambia">Cambiar jugadores</button></div></div>
+  </section>
+</main>
+
+<dialog id="ruPanel" aria-label="Pregunta de la ruleta"><div class="hoja" id="ruFondo"><div id="ruDentro"></div><div class="pie dentro" id="ruPie" hidden></div></div></dialog>
+<dialog id="ruEscoge" aria-label="Elige personaje"><div class="hoja" data-p="noche"><header class="quienes"><h2>Elige personaje</h2><button type="button" class="losa cuadra" data-p="losa:noche" id="ruCierra" aria-label="Cerrar"><span data-i="no"></span></button></header><div id="ruElenco"></div></div></dialog>
+
+<dialog id="carta" aria-labelledby="termino">
+  <div class="escena" id="escena">
+    <button type="button" class="grande" id="grande">
+      <span class="gira" id="gira">
+        <span class="cara dorso"></span>
+        <span class="cara frente" id="frente"><span class="rango" id="rango"></span><span class="palabra" id="palabra"></span><span class="pregunta" id="pregunta"></span><span class="sello" id="sello" aria-hidden="true"></span></span>
+      </span>
+    </button>
+    <button type="button" class="losa" data-p="losa:noche" id="deja">Dejarla en la mesa</button>
+  </div>
+  <article class="panel" id="panel" hidden>
+    <div class="modelo">
+      <div class="lienzo"><canvas id="lienzo"></canvas></div>
+      <p class="pista" id="pista"></p>
+      <div class="mandos" id="mandos"></div>
+    </div>
+    <div class="texto">
+      <div class="tope"><p class="nivel" id="nivel"></p><button type="button" class="losa cuadra" data-p="losa:noche" id="cierra" aria-label="Cerrar la carta"><span data-i="no"></span></button></div>
+      <h2 id="termino"></h2>
+      <div class="simbolo" id="simbolo" hidden></div>
+      <div class="modo" role="group" aria-label="Tipo de explicación"><button type="button" class="losa" id="mDiv" aria-pressed="true">Para todos</button><button type="button" class="losa" id="mEsp" aria-pressed="false">Para especialistas</button></div>
+      <div class="cuerpo" id="cuerpo"></div>
+      <div class="formula" id="formula" role="group" aria-label="Fórmula"></div>
+      <div class="juicio"><p id="jLabel"></p><div><button type="button" data-r="2" class="losa">Acertada</button><button type="button" data-r="1" class="losa">A medias</button><button type="button" data-r="0" class="losa">No la sabía</button></div></div>
+    </div>
+  </article>
+</dialog>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script src="sims/base.js"></script>
+<script src="sims/mec.js"></script>
+<script src="sims/mec2.js"></script>
+<script src="sims/edo.js"></script>
+<script src="sims/edo2.js"></script>
+<script src="sims/em.js"></script>
+<script src="sims/em2.js"></script>
+<script src="sims/lab.js"></script>
+<script src="sims/termo.js"></script>
+<script src="sims/termo2.js"></script>
+<script src="sims/elec.js"></script>
+<script src="sims/elec2.js"></script>
+<script src="sims/ecu.js"></script>
 <script src="cartas/mec.js"></script>
 <script src="cartas/edo.js"></script>
 <script src="cartas/em.js"></script>
@@ -35,9 +165,16 @@
 <script src="cartas/termo.js"></script>
 <script src="cartas/elec.js"></script>
 <script src="cartas/ecu.js"></script>
+<script src="datos/preguntas.js"></script>
 <script src="arte.js"></script>
 <script src="nucleo.js"></script>
 <script src="portada.js"></script>
-<script>recupera(); Portada.entra(); document.getElementById('miNombre').innerHTML = SABIOS[G.sab].corto + Icono('cambia', 1.5); document.getElementById('cuadro').onclick = Portada.toca;</script>
+<script src="vistas.js"></script>
+<script src="baraja.js"></script>
+<script src="elenco.js"></script>
+<script src="pregunta.js"></script>
+<script src="examen.js"></script>
+<script src="ruleta.js"></script>
+<script src="app.js"></script>
 </body>
 </html>

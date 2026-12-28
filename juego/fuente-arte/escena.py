@@ -3,7 +3,7 @@ import sys; from pincel import *
 W, H, FOCO = 640, 400, 372
 g_ = lambda x, c, a: np.exp(-((x - c) / a) ** 2)
 CIELO = ['#070920', '#0b0f30', '#111844', '#182459', '#22326d', '#323f80', '#4b478e', '#6b4c96', '#8e5298', '#b05b94', '#cf678b', '#e97b80', '#fb9779', '#ffb97e', '#ffdc96']
-def cielo(sem=1):
+def cielo(sem=1, cumulos=False):
     t = Tela(W, H); y = t.Y; x0 = FOCO + 66; d = np.abs(t.X - x0) / W; u = (y - 66 * d ** 1.1 + 52) / H        # la luz se queda detrás de la catedral
     k = np.interp(u, [0, .16, .32, .46, .56, .64, .71, .77, .82, .865, .905, .94, .97, .99, 1.02], range(15)); inc = np.clip(np.arange(H)[:, None] + (np.arange(W)[None] - 320) * -.10, 0, H - 1).astype(int); N = campo(W, H, 190, 26, sem, 4); N = N[inc, np.arange(W)[None]]
     t.tonos(np.ones((H, W), bool), np.floor(k + (N - .5) * 3.4 + (racha(W, H, 5, 9) - .5) * .95), CIELO)
@@ -26,8 +26,8 @@ def cielo(sem=1):
     F2 = [['#3a2b70', '#47327a', '#2f2463', '#6f3f8a', '#c2577f', '#e87479', '#ffab86'], ['#4a357e', '#5a3d88', '#3d2d72', '#8a478d', '#e0657c', '#fb8876', '#ffc394'], ['#5d4089', '#6f4993', '#4e377e', '#a35290', '#f0777a', '#ff9a7a', '#ffd3a0']]
     on = campo(W, 1, 40, 1, 31, 3)[0]; ON = np.broadcast_to(on, (H, W))
     nube(lambda x: 24 + 44 * ON - 46 * g_(x, x0 + 10, 92), H - 46, 41, (.8, .6), F1, 7, 11, 24)
-    nube(lambda x: 196 * g_(x, 22, 56) + 136 * g_(x, 108, 40) + 84 * g_(x, 172, 30) + 44 * g_(x, 222, 28) + 20 * g_(x, 266, 26), H - 42, 52, (1, .22), F2, 13, 22, 40, 4)
-    nube(lambda x: 150 * g_(x, 640, 40) + 96 * g_(x, 588, 28) + 52 * g_(x, 546, 24) + 22 * g_(x, 508, 24), H - 42, 63, (-1, .22), F2, 11, 18, 34, 4)
+    if cumulos: nube(lambda x: 196 * g_(x, 22, 56) + 136 * g_(x, 108, 40) + 84 * g_(x, 172, 30) + 44 * g_(x, 222, 28) + 20 * g_(x, 266, 26), H - 42, 52, (1, .22), F2, 13, 22, 40, 4)
+    if cumulos: nube(lambda x: 150 * g_(x, 640, 40) + 96 * g_(x, 588, 28) + 52 * g_(x, 546, 24) + 22 * g_(x, 508, 24), H - 42, 63, (-1, .22), F2, 11, 18, 34, 4)
     # estratos: pinceladas largas, una por una, con la cola afilada
     for _ in range(64):
         y = int(H * r.uniform(.56, .87)); x = int(r.integers(-20, W)); l = int(r.integers(26, 120)); al = int(r.integers(1, 4)); u_ = y / H; c = ['#5b4594', '#7b4c97', '#a25796', '#c9638b', '#ea7c80', '#ffa07c'][int(np.clip((u_ - .56) * 19, 0, 5))]

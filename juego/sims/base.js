@@ -38,6 +38,7 @@ const resuelve = (A, b) => {
   return x;
 };
 
+const LETRA = k => `500 ${(k * 1.12).toFixed(2)}px "Alegreya Sans", "Gill Sans", system-ui, sans-serif`;
 class Lienzo {
   constructor(cv, pal) {
     this.cv = cv; this.g = cv.getContext('2d'); Object.assign(this, pal);     // A, B, C: acentos; T: tinta; N: fondo
@@ -83,7 +84,7 @@ class Lienzo {
     g.beginPath(); g.moveTo(x1, y1); g.lineTo(x1 - h * cos(a - 0.42), y1 - h * sin(a - 0.42)); g.lineTo(x1 - h * cos(a + 0.42), y1 - h * sin(a + 0.42)); g.fill();
   }
   t(s, x, y, c = this.T, k = 14, a = 'center', mat = false, orla = true, placa = false) {                  // rótulo; mat: letra matemática
-    const g = this.g; g.font = mat ? `italic 600 ${k * 1.28}px "Cormorant Garamond", Georgia, serif` : `500 ${k}px "Figtree", system-ui, sans-serif`;
+    const g = this.g; g.font = mat ? `italic 600 ${k * 1.14}px "Alegreya", Georgia, serif` : LETRA(k);
     g.textAlign = a; g.textBaseline = 'middle'; if (placa) { const w = g.measureText(s).width, m = x - (a === 'left' ? 0 : a === 'right' ? w : w / 2); g.fillStyle = al(this.N, 0.82); g.beginPath(); g.roundRect(m - 7, y - k * 0.76, w + 14, k * 1.5, 5); g.fill(); } else if (orla) { g.lineWidth = 4; g.strokeStyle = al(this.N, 0.75); g.strokeText(s, x, y); } g.fillStyle = c; g.fillText(s, x, y);
   }
   caja(a = 0, b = 0, c = 1, d = 1, m = 16) { return [this.W * a + m, this.H * b + m, this.W * (c - a) - 2 * m, this.H * (d - b) - 2 * m]; }
@@ -140,7 +141,7 @@ class Lienzo {
   barra(x, y, w, h, f, c, s, val) {                                            // barra vertical rellena hasta f (0 a 1)
     this.rec(x, y, w, h, al(this.T, .1), 5); const k = lim(f, 0, 1) * h; if (k > 1) this.rec(x, y + h - k, w, k, c, min(5, k / 2)); if (s) this.t(s, x + w / 2, y + h + 14, al(this.T, .9), 13); if (val !== undefined) this.t(val, x + w / 2, y - 12, this.T, 13);
   }
-  dato(s, i = 0, c = this.T) { this.g.font = '500 14px "Figtree", system-ui, sans-serif'; this.t(s, 16, 20 + 21 * i, c, lim(14 * (this.W - 28) / this.g.measureText(s).width, 11.5, 14), 'left', false, true, true); }            // lectura, arriba a la izquierda
+  dato(s, i = 0, c = this.T) { this.g.font = LETRA(14); this.t(s, 16, 20 + 21 * i, c, lim(14 * (this.W - 28) / this.g.measureText(s).width, 11.5, 14), 'left', false, true, true); }            // lectura, arriba a la izquierda
   cola(P, c = this.A, w = 2.2, n = 18) {                                       // estela que se desvanece hacia atrás
     const m = P.length; if (m < 2) return; const g = this.g; g.strokeStyle = c;
     for (let k = 0; k < n; k++) { const a = floor(k * (m - 1) / n), b = floor((k + 1) * (m - 1) / n); if (b <= a) continue; g.globalAlpha = ((k + 1) / n) ** 1.5; g.lineWidth = w * (.45 + .55 * (k + 1) / n); this.ruta(P.slice(a, b + 1)); g.stroke(); }
@@ -186,4 +187,4 @@ const colorea = (L, q, clave, R, f, giro = 0) => {
   return { X: x => q[0] + q[2] / 2 + x / R * q[3] / 2, Y: y => q[1] + q[3] / 2 - y / R * q[3] / 2 };
 };
 // texto en una línea que se reduce si no cabe
-Lienzo.prototype.fila = function (s, x, y, c, k, a, w) { this.g.font = `500 ${k}px "Figtree", system-ui, sans-serif`; const z = this.g.measureText(s).width; this.t(s, x, y, c, z > w ? max(11.5, k * w / z) : k, a); };
+Lienzo.prototype.fila = function (s, x, y, c, k, a, w) { this.g.font = LETRA(k); const z = this.g.measureText(s).width; this.t(s, x, y, c, z > w ? max(11.5, k * w / z) : k, a); };

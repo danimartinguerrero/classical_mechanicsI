@@ -1,0 +1,59 @@
+// El elenco: los veinticuatro posan en las gradas y el que se toca pasa al medallón.
+const DICEN = {
+  einstein: 'Se preguntó qué vería si persiguiera un rayo de luz, y el tiempo dejó de ser igual para todos.',
+  newton: 'La historia de la manzana la contó él mismo. Que le diera en la cabeza ya es cosa nuestra.',
+  curie: 'Dos Nobel en dos ciencias distintas. Sus cuadernos siguen siendo radiactivos.',
+  galileo: 'Apuntó un anteojo a Júpiter y encontró cuatro lunas que no giraban alrededor de la Tierra.',
+  noether: 'Demostró que detrás de cada simetría continua hay algo que se conserva.',
+  tesla: 'Patentó el motor de corriente alterna. En su laboratorio hacía saltar rayos de varios metros.',
+  maxwell: 'Juntó la electricidad, el magnetismo y la luz en unas pocas ecuaciones. La rueda de colores también es suya.',
+  faraday: 'Movió un imán dentro de una bobina y apareció corriente. De ahí sale casi toda la electricidad que usas.',
+  schrodinger: 'Imaginó un gato en una caja para señalar lo absurdo de llevar la teoría cuántica al pie de la letra.',
+  dirac: 'Sacó la antimateria de una ecuación antes de que nadie la viera. Hablaba tan poco que sus colegas medían el silencio en diracs.',
+  heisenberg: 'Cuanto mejor sabes dónde está una partícula, peor sabes adónde va. Y no es culpa del aparato.',
+  pauli: 'Dos electrones no caben en el mismo estado. Decían que, si él entraba en un laboratorio, algo se rompía.',
+  euler: 'Perdió la vista y siguió publicando como si nada. La rueda que gira es su fórmula más famosa.',
+  gauss: 'Le puso forma a los errores: la campana. Con sus cálculos se volvió a encontrar un asteroide perdido.',
+  lagrange: 'Escribió una Mecánica entera sin un solo dibujo, y presumía de ello en el prólogo.',
+  laplace: 'Cuentan que Napoleón le preguntó por Dios, y que contestó que no le había hecho falta esa hipótesis.',
+  bernoulli: 'Donde un fluido corre más, aprieta menos. Su padre no le perdonó que compartieran un premio.',
+  hamilton: 'Grabó la fórmula de los cuaternios en un puente de Dublín, de paseo con su mujer.',
+  hilbert: 'En su hotel, infinito y lleno, siempre queda sitio para uno más.',
+  lorentz: 'Sus ecuaciones ya encogían las reglas y retrasaban los relojes antes de que Einstein explicara por qué.',
+  kepler: 'Años peleándose con la órbita de Marte, hasta admitir que no era un círculo, sino una elipse.',
+  boltzmann: 'Defendió que el calor son átomos en desorden cuando muchos no creían en los átomos. Su fórmula está en su tumba.',
+  kovalevskaya: 'Encontró la tercera peonza que se puede resolver. Para salir de Rusia a estudiar tuvo que casarse.',
+  chatelet: 'Defendió que la energía va con el cuadrado de la velocidad, con bolas que se hundían en arcilla. Y tradujo a Newton.',
+};
+const Elenco = (() => {
+  const ORDEN = Object.keys(SABIOS); let hecho = false, t0 = 0;
+  // medallón de la Plaza Mayor, con el cielo dentro
+  function medallon(cv, W = 60, H = 50) {
+    cv.width = W; cv.height = H; const g = cv.getContext('2d'), r = dado(21), cx = W / 2, cy = H / 2 - .5, a = W / 2 - 1, b = H / 2 - 1; const F = (c, x, y, w = 1, h = 1) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const u = (x + .5 - cx) / a, v = (y + .5 - cy) / b, d = sqrt(u * u + v * v) + (r() - .5) * .018, luz = (-u * .55 - v * .83) / max(d, .01); if (d > 1) continue;
+      let c; if (d > .955) c = luz > .1 ? '#ffe3a8' : '#5a2a3c'; else if (d > .86) c = luz > .45 ? (r() < .7 ? '#ffc98a' : '#f0b070') : luz > -.1 ? (r() < .7 ? '#d98f4f' : '#c87a48') : (r() < .7 ? '#8f4a42' : '#7a3b40'); else if (d > .82) c = luz > .1 ? '#5a2a3c' : '#ffc98a'; else c = v > .55 ? '#2a2f7a' : v > .1 ? '#1c2463' : '#141a4c';
+      F(c, x, y);
+    }
+    for (let i = 0; i < 60; i++) { const y = 6 + floor(r() * (H - 14)), l = 3 + floor(r() * 9), x = 10 + floor(r() * (W - 20 - l)); if (((x - cx) / a) ** 2 + ((y - cy) / b) ** 2 < .58 && ((x + l - cx) / a) ** 2 + ((y - cy) / b) ** 2 < .58) F(['#1f2a70', '#18205a', '#26358a', '#1a2260'][floor(r() * 4)], x, y, l, 1); }
+    for (const [x, y] of [[14, 14], [44, 11], [48, 20], [11, 25], [30, 7], [37, 9], [20, 9]]) { F('#ffffff', x, y); if (r() < .5) { F('#8fa8f0', x - 1, y); F('#8fa8f0', x + 1, y); F('#8fa8f0', x, y - 1); F('#8fa8f0', x, y + 1); } }
+  }
+  function grada(e) {                                                             // una grada de piedra: sombra, canto con luz y frente con los nombres
+    const c = e.querySelector('.fondo'), z = Pincel.px(), w = ceil(e.offsetWidth / z), h = round(e.offsetHeight / z); if (!w || c._q === w + 'x' + h) return; c._q = w + 'x' + h; c.width = w; c.height = h; const g = c.getContext('2d'), r = dado(w + e.dataset.n * 7), y = 30;
+    g.fillStyle = '#1a1038'; g.fillRect(0, 0, w, h); Pincel.vetas(g, r, 0, 0, w, y, ['#1e1340', '#241645', '#160d31', '#2a1a4a'], w * y / 22, 5, 34); g.fillStyle = 'rgba(8,5,28,.5)'; for (let x = 0; x < w; x += 1 + floor(r() * 4)) g.fillRect(x, 0, 3, 2 + floor(r() * 4));
+    g.fillStyle = '#7a3f40'; g.fillRect(0, y - 3, w, h); Pincel.vetas(g, r, 0, y - 3, w, 4, ['#8f4f48', '#a35c4a', '#6e3740'], w / 5, 4, 20); Pincel.canto(g, r, 0, y - 3, w, false, '#c4735a', .7, 14);
+    Pincel.canto(g, r, 0, y + 1, w, false, '#ffd9a0', .95, 16); Pincel.canto(g, r, 0, y + 2, w, false, '#f0b070', .8, 12); g.fillStyle = '#5b2f40'; g.fillRect(0, y + 3, w, h - y - 3); Pincel.vetas(g, r, 0, y + 3, w, h - y - 3, ['#653547', '#53293c', '#6e3b4a', '#4d2539'], w * (h - y) / 16, 5, 26); for (let x = floor(r() * 30); x < w; x += 26 + floor(r() * 30)) { g.fillStyle = '#3f1e34'; g.fillRect(x, y + 3, 1, h - y - 4); } g.fillStyle = '#2a1230'; g.fillRect(0, h - 1, w, 1);
+  }
+  function columnas() { return innerWidth >= 1080 ? 8 : innerWidth >= 700 ? 6 : 4; }
+  function monta() {
+    const C = $('gradas'), n = columnas(); if (hecho === n) return; hecho = n; C.textContent = ''; C.style.setProperty('--n', n);
+    for (let i = 0; i < 24; i += n) { const f = crea('div', 'grada', '<canvas class="fondo" aria-hidden="true"></canvas>'); f.dataset.n = i; for (const id of ORDEN.slice(i, i + n)) { const s = SABIOS[id], b = crea('button', 'pose', `${Arte.ficha(id)}<span>${s.corto}</span>`); b.dataset.id = id; b.setAttribute('aria-label', s.n); b.onclick = () => elige(id, true); f.append(b); } C.append(f); }
+  }
+  function elige(id, celebra) {
+    const s = SABIOS[id]; if (celebra) { G.sab = id; graba(); miSabio(); }
+    document.querySelectorAll('#gradas .pose').forEach(b => { const on = b.dataset.id === id; b.setAttribute('aria-pressed', on); b.firstElementChild.dataset.modo = on ? 'celebra' : ''; });
+    const v = $('elegido'); v.dataset.sab = id; v.dataset.modo = 'numero'; $('eNombre').textContent = s.n; $('eFechas').textContent = s.f; $('eDice').textContent = DICEN[id]; if (celebra && !calma.matches) $('eTexto').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260 });
+  }
+  addEventListener('resize', () => { if (!$('elenco').hidden) { monta(); document.querySelectorAll('.grada').forEach(grada); elige(G.sab); } });
+  return { entra() { medallon($('medallon')); monta(); document.querySelectorAll('.grada').forEach(grada); elige(G.sab); }, sale() {}, medallon };
+})();

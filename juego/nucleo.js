@@ -55,7 +55,7 @@ lorentz|Hendrik Lorentz|1853–1928
 kepler|Johannes Kepler|1571–1630
 boltzmann|Ludwig Boltzmann|1844–1906
 kovalevskaya|Sofia Kovalévskaya|1850–1891
-chatelet|Émilie du Châtelet|1706–1749`.trim().split('\n').map((l, i) => { const [k, n, f] = l.split('|'); return [k, { i, n, f, corto: k === 'chatelet' ? 'Du Châtelet' : n.split(' ').pop() }]; }));
+chatelet|Émilie du Châtelet|1706–1749`.trim().split('\n').map((l, i) => { const [k, n, f] = l.split('|'); return [k, { i, n, f, corto: { chatelet: 'Du Châtelet', galileo: 'Galileo' }[k] || n.split(' ').pop() }]; }));
 
 // ---- dibujos
 const Arte = (() => {
@@ -84,6 +84,7 @@ const Icono = (() => {
   };
   return (n, k = 2) => { const F = D[n].split('/'), w = max(...F.map(f => f.length)), h = F.length; let d = ''; F.forEach((f, y) => { for (const m of f.matchAll(/#+/g)) d += `M${m.index} ${y}h${m[0].length}v1h-${m[0].length}z`; }); return `<svg class="ico" viewBox="0 0 ${w} ${h}" width="${w * k}" height="${h * k}" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="${d}"/></svg>`; };
 })();
+document.querySelectorAll('[data-i]').forEach(e => { if (e.tagName === 'SPAN') e.innerHTML = Icono(e.dataset.i); });
 const emblema = (id, cl = '') => `<i class="emb ${cl}" style="--c:${id === 'rana' ? 7 : BARAJAS.findIndex(b => b.id === id)};--f:0" aria-hidden="true"></i>`, astro = (k, cl = '') => `<i class="emb ${cl}" style="--c:${k};--f:1" aria-hidden="true"></i>`;
 
 // ---- el pincel: cada botón, letrero o panel se pinta a mano, a trazos, según su tamaño
@@ -125,13 +126,18 @@ const Pincel = (() => {
       F(g, '#6e4a3e'); g.fillRect(0, 2, w, h - 2); F(g, '#f6e8ca'); g.fillRect(0, 0, w, h - 2); vetas(g, r, 1, 1, w - 2, h - 4, ['#f9eed6', '#f2e1be', '#f7ebd0', '#efdcb6'], w * h / 26, 3, 20);
       canto(g, r, 0, h - 3, w, false, '#cfa878', .92); canto(g, r, w - 1, 0, h - 3, true, '#d8b88a', .92); canto(g, r, 0, 0, w, false, '#fffaea', .9); canto(g, r, 0, 0, h - 3, true, '#fffaea', .8); esquinas(g, w, h, r);
     },
+    frente(g, w, h, r, e) {                                                       // cara de la carta: cartulina, filete del color de la baraja y papel a trazos
+      const t = e || '#2c49ad', C = css(mixc(t, '#ffffff', .1)), cl = css(mixc(t, '#f6e8ca', .55)); F(g, '#1a1030'); g.fillRect(0, 0, w, h); F(g, '#fff1d0'); g.fillRect(1, 1, w - 2, h - 2); F(g, '#e0b890'); g.fillRect(1, h - 3, w - 2, 2); g.fillRect(w - 2, 1, 1, h - 2); F(g, C); g.fillRect(2, 2, w - 4, h - 4); F(g, '#f6e8ca'); g.fillRect(3, 3, w - 6, h - 6);
+      vetas(g, r, 3, 3, w - 6, h - 6, ['#f9eed6', '#f2e1be', '#f8ecd2', '#efdcb6'], w * h / 20, 3, 16); F(g, cl); for (const y of [5, h - 6]) for (let x = 9; x < w - 9; x += 1) if (r() < .92) g.fillRect(x, y, 1, 1); for (const x of [5, w - 6]) for (let y = 9; y < h - 9; y++) if (r() < .92) g.fillRect(x, y, 1, 1);
+      F(g, C); for (const x of [6, w - 7]) for (const y of [6, h - 7]) { g.fillRect(x - 1, y, 3, 1); g.fillRect(x, y - 1, 1, 3); } g.clearRect(0, 0, 1, 1); g.clearRect(w - 1, 0, 1, 1); g.clearRect(0, h - 1, 1, 1); g.clearRect(w - 1, h - 1, 1, 1);
+    },
     hueco(g, w, h, r) {                                                         // casilla hundida para escribir o para una barra
-      F(g, '#0a0e2e'); g.fillRect(0, 0, w, h); vetas(g, r, 1, 2, w - 2, h - 3, ['#0d1238', '#080b26', '#0f1540'], w * h / 24, 4, 26); canto(g, r, 0, 0, w, false, '#04061a', .96); canto(g, r, 0, 1, w, false, '#060920', .6); canto(g, r, 0, h - 1, w, false, '#5c6fc8', .94, 12); canto(g, r, w - 1, 1, h - 1, true, '#3f4f9e', .9); esquinas(g, w, h, r);
+      F(g, '#060822'); g.fillRect(0, 0, w, h); vetas(g, r, 1, 2, w - 2, h - 3, ['#090c2c', '#04061c', '#0b0f34'], w * h / 24, 4, 26); canto(g, r, 0, 0, w, false, '#010210', .96); canto(g, r, 0, 1, w, false, '#020417', .6); canto(g, r, 0, 1, h - 2, true, '#1c2766', .9); canto(g, r, 0, h - 1, w, false, '#5c6fc8', .94, 12); canto(g, r, w - 1, 1, h - 1, true, '#3f4f9e', .9); esquinas(g, w, h, r);
     },
   };
   const hechos = new Map();
   function dibuja(e) {
-    const c = e._p, [t, k = ''] = e.dataset.p.split(':'), r = e.getBoundingClientRect(); if (!e.offsetWidth) return; const z = +e.dataset.px || px(), w = max(6, round(e.offsetWidth / z)), h = max(6, round(e.offsetHeight / z)), s = e._s ??= floor(Math.random() * 1e6), q = [t, k, w, h].join(); if (e._q === q) return; e._q = q;
+    const c = e._p, [t, k = ''] = e.dataset.p.split(':'), r = e.getBoundingClientRect(); if (!e.offsetWidth) return; const z = t === 'frente' ? e.offsetWidth / 62 : +e.dataset.px || px(), w = max(6, round(e.offsetWidth / z)), h = max(6, round(e.offsetHeight / z)), s = e._s ??= floor(Math.random() * 1e6), q = [t, k, w, h].join(); if (e._q === q) return; e._q = q;
     c.width = w; c.height = h; T[t](c.getContext('2d'), w, h, dado(s + w), k);
   }
   const ob = new ResizeObserver(L => L.forEach(x => x.target._p && dibuja(x.target)));
@@ -141,3 +147,11 @@ const Pincel = (() => {
   function pano(base, n = 1, w = 200, h = 160) { const k = base + n; if (hechos.has(k)) return hechos.get(k); const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), r = dado(7), b = rgb(base), V = [mixc(b, [0, 0, 0], .10 * n), mixc(b, [0, 0, 0], .05 * n), mixc(b, [255, 255, 255], .035 * n), mixc(b, [255, 255, 255], .02 * n)].map(css); F(g, base); g.fillRect(0, 0, w, h); for (let i = 0; i < w * h / 15; i++) { const x = floor(r() * w), y = floor(r() * h), l = 4 + floor(r() * r() * 46); F(g, V[floor(r() * 4)]); g.fillRect(x, y, l, 1); if (x + l > w) g.fillRect(x - w, y, l, 1); } const u = `url(${c.toDataURL('image/png')})`; hechos.set(k, u); return u; }
   return { pinta, todo, pano, px, T, vetas, canto };
 })();
+
+// ---- pasar algo a un amigo: se copia, y si el navegador no deja, se enseña para copiarlo a mano
+const ENLACE = 'https://claude.ai/artifact/NXPjBLsoNaZyZdnhcnjEnd';
+async function copia(texto, boton, caja) {
+  let ok = false; try { await navigator.clipboard.writeText(texto); ok = true; } catch { const t = Object.assign(document.createElement('textarea'), { value: texto }); t.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; (boton.closest('dialog') || document.body).append(t); t.select(); try { ok = document.execCommand('copy'); } catch { /* nada */ } t.remove(); boton.focus(); }
+  const s = boton.querySelector('.tx') || boton, a = boton._a ??= s.textContent; s.textContent = ok ? 'Copiado' : 'Cópialo de aquí'; caja.hidden = ok; if (!ok) { caja.value = texto; caja.select(); } clearTimeout(boton._t); boton._t = setTimeout(() => { s.textContent = a; }, 2600);
+}
+const coma = (x, d = 1) => (round(x * 10 ** d) / 10 ** d).toFixed(d).replace(/\.0+$/, '').replace('.', ',');

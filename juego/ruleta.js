@@ -1,0 +1,122 @@
+// La ruleta: en la Plaza Mayor, por turnos. Unos contra otros, o todos contra la calavera.
+const Ruleta = (() => {
+  const RUEDA = ['mecanica', 'termodinamica', 'electronica', 'ecuaciones-diferenciales', 'laboratorio', 'electromagnetismo', 'ecuaciones', 'rana'], TINTA = Object.fromEntries(BARAJAS.map(b => [b.id, b.tono])); TINTA.rana = '#d99a3e';
+  const TODAS = BARAJAS.map(b => b.id), NIV = ['Mezcla', 'Para todos', 'De clase', 'De examen'], VIDAS = 5, SEG = TAU / 8, PUA = TAU / 24, ROCE = .088;
+  const nueva = () => ({ modo: 'contra', J: [{ sab: G.sab, nom: '' }, { sab: G.sab === 'newton' ? 'einstein' : 'newton', nom: '' }], meta: 4, niv: 0 });
+  let A = null, S = null, fase = ''; const W_ = { a: .2, w: 0, dir: 1, def: 0, pasa: false, gira: false, lamp: 0 };
+  const nom = j => j.nom.trim() || SABIOS[j.sab].corto, med = j => S.modo === 'equipo' ? S.med : j.med, turno = () => S.J[S.i];
+
+  // ---- el dibujo de la rueda, una vez por tamaño
+  const ruido = (a, b) => { let h = Math.imul(a + 374761393, 668265263) ^ Math.imul(b + 1274126177, 2246822519); h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
+  function disco(R) {
+    const D = R * 2 + 1, c = document.createElement('canvas'); c.width = c.height = D; const g = c.getContext('2d'), col = RUEDA.map(k => { const b = rgb(TINTA[k]); return [b, mixc(b, [255, 255, 255], .13), mixc(b, [0, 0, 0], .14), mixc(b, [255, 255, 255], .24), mixc(b, [8, 4, 40], .30)].map(css); });
+    for (let y = 0; y < D; y++) for (let x = 0; x < D; x++) {
+      const u = x - R, v = y - R, r = hypot(u, v); if (r > R + .3) continue; let th = atan2(v, u); if (th < 0) th += TAU; let k;
+      if (r > R - 1.2) k = '#2a1230'; else if (r > R - 9) { const q = ruido(floor(r), floor(th * r / 7)); k = r > R - 2.4 ? '#ffd9a0' : r < R - 7.6 ? '#4a2136' : q < .28 ? '#8f4a42' : q < .62 ? '#a85f48' : q < .9 ? '#7a3b40' : '#c4785a'; }
+      else { const i = floor(th / SEG), d = min(th - i * SEG, (i + 1) * SEG - th) * r, a = floor(r), L = 5 + floor(ruido(a, 7) * 9), q = ruido(a * 13 + i, floor((th * r + ruido(a, 3) * 30) / L)); k = d < .8 ? '#ffd98c' : d < 1.7 ? col[i][4] : col[i][q < .42 ? 0 : q < .62 ? 1 : q < .82 ? 2 : q < .90 ? 3 : 0]; if (r > R * .9 - 1 && d >= 1.7) k = q < .5 ? col[i][4] : col[i][2]; if (r < 24) k = r > 22.6 ? '#2a1230' : r > 20.6 ? '#ffd98c' : r > 19.4 ? '#a85f3c' : q < .5 ? '#141a4c' : '#1a2260'; }
+      g.fillStyle = k; g.fillRect(x, y, 1, 1);
+    }
+    return c;
+  }
+  // ---- la escena
+  const gema = (g, x, y, c) => { g.fillStyle = '#1a0f33'; g.fillRect(x + 1, y, 5, 7); g.fillRect(x, y + 1, 7, 5); if (!c) { g.fillStyle = '#3a2a58'; g.fillRect(x + 2, y + 2, 3, 3); return; } g.fillStyle = css(mixc(c, '#ffffff', .22)); g.fillRect(x + 1, y + 1, 5, 5); g.fillStyle = css(mixc(c, '#ffffff', .72)); g.fillRect(x + 1, y + 1, 3, 1); g.fillRect(x + 1, y + 2, 1, 2); g.fillStyle = css(mixc(c, '#08042a', .3)); g.fillRect(x + 2, y + 5, 4, 1); g.fillRect(x + 5, y + 3, 1, 2); };
+  let P = {}, fuegos = [];
+  Vistas.V.mesa = {
+    arte: ['cielo', 'espacio', 'lugares', 'rana', 'elenco', 'emblemas'], cada: 0,
+    mide(K) {
+      const { W, H } = K, ap = W > 300, R0 = W * .43, n_ = S ? S.J.length : 2, dos = !ap && n_ > 4, pie = ap ? 84 : dos ? 101 : 93, so = ap ? 0 : max(0, H - 74 - pie - R0 * 2), y = round(H - pie - so * .34), R = floor(ap ? min(98, (y - 8) / 2) : min(R0, (y - 44) / 2)); P = { ap, dos, y, R, cx: round(ap ? W * .29 : W / 2), cy: y - R + (ap ? 14 : 4), D: disco(R) };
+      const eq = S && S.modo === 'equipo', n = n_, a = ap ? W * .54 : eq ? 48 : 0, b = ap ? W * .97 : W, q = min((b - a) / n, ap ? 62 : 60), x0 = (a + b) / 2 - q * n / 2; P.x = rango(n, i => round(x0 + q * (i + .5))); P.pie = ap ? y + 30 : y + 46; P.q = q; P.eq = eq; nombres(K.z); const b_ = $('ruMando').style; b_.setProperty('--bajo', round(so * .34 * K.z * .7) + 'px');
+    },
+    f(K) {
+      const { g, W, H, t, st } = K, { cx, cy, R, y, pie } = P; anda(K);
+      K.fijo(() => { st.x0 = K.plaza(y, P.ap ? round(W * .72) : round(W / 2)); const k = K.g; const r = dado(4); const pata = (x0, y0, x1, y1) => { for (let q = 0; q <= y1 - y0; q++) { const x = round(mez(x0, x1, q / (y1 - y0))); k.fillStyle = ['#5f3032', '#6b3634', '#54283a'][floor(r() * 3)]; k.fillRect(x, y0 + q, 7, 1); k.fillStyle = '#c4735a'; if (r() < .85) k.fillRect(x, y0 + q, 1, 1); k.fillStyle = '#2a1426'; k.fillRect(x + 5, y0 + q, 2, 1); } }; k.fillStyle = 'rgba(20,8,40,.5)'; k.fillRect(cx - round(R * .8), y + 20, round(R * 1.6), 4); k.fillRect(cx - round(R * .6), y + 24, round(R * 1.2), 2); pata(cx - 3, cy, cx - round(R * .62), y + 23); pata(cx - 3, cy, cx + round(R * .62) - 6, y + 23); });
+      for (let x = st.x0, i = 0; x < W; x += 48, i++) { if (K.parp(i * 1.7, .7) > .8) { g.fillStyle = 'rgba(255,240,190,.20)'; g.fillRect(x + 28 - (i % 2) * 22, y - 117, 14, 22); } K.halo(x + 24, y - 45, K.parp(i)); }
+      K.titila(16, max(10, y - 190), 6); cohetes(K);
+      g.save(); g.translate(cx + .5, cy + .5); g.rotate(W_.a); g.drawImage(P.D, -R - .5, -R - .5); g.restore();
+      RUEDA.forEach((k, i) => { const a = W_.a + (i + .5) * SEG, x = cx + cos(a) * R * .635, y_ = cy + sin(a) * R * .635; Arte.tira(g, 'emblemas', (k === 'rana' ? 7 : TODAS.indexOf(k)) * 24, 0, 24, 24, x - 12, y_ - 12); });
+      for (let i = 0; i < 24; i++) { const a = W_.a + (i + .5) * PUA, x = round(cx + cos(a) * (R - 5)), y_ = round(cy + sin(a) * (R - 5)), on = W_.gira ? (i + floor(t * 11)) % 3 === 0 : W_.lamp > t ? floor(t * 7) % 2 === i % 2 : sin(t * 1.2 + i * 2.4) > -.2; g.fillStyle = on ? '#fff3c0' : '#8a5a3e'; g.fillRect(x - 1, y_ - 1, 3, 3); if (on) { g.fillStyle = 'rgba(255,214,130,.28)'; g.fillRect(x - 3, y_ - 1, 7, 3); g.fillRect(x - 1, y_ - 3, 3, 7); g.fillStyle = '#ffffff'; g.fillRect(x, y_ - 1, 1, 1); } }
+      for (let i = 0; i < 24; i++) { const a = W_.a + i * PUA, x = round(cx + cos(a) * (R - 2)), y_ = round(cy + sin(a) * (R - 2)); g.fillStyle = '#2a1230'; g.fillRect(x - 1, y_ - 1, 3, 3); g.fillStyle = '#ffe9b8'; g.fillRect(x - 1, y_ - 1, 2, 2); }
+      Arte.tira(g, 'emblemas', 7 * 24, 0, 24, 24, cx - 12, cy - 12);
+      { const b = W_.def * 7.5, x = cx + .5, y0 = cy - R - 9; for (let q = 0; q < 17; q++) { const a = 5.4 * (1 - q / 17), m = x + sin(b) * q, h = y0 + q; g.fillStyle = '#2a1230'; g.fillRect(round(m - a - 1), h, ceil(a * 2) + 2, 1); g.fillStyle = q < 3 ? '#ffd9c2' : '#e8574a'; g.fillRect(round(m - a), h, max(1, ceil(a * 2)), 1); g.fillStyle = '#a02c40'; g.fillRect(round(m + a * .4), h, max(1, floor(a * .6)), 1); } g.fillStyle = '#ffd98c'; g.fillRect(cx - 1, y0 + 2, 3, 3); g.fillStyle = '#2a1230'; g.fillRect(cx, y0 + 3, 1, 1); }
+      if (S) {
+        if (P.eq) { const x = P.ap ? round(W * .53) - 44 : 3, yy = pie - 62; Arte.pon(g, 'rana40' + (S.fin === false && floor(t * 3) % 2 ? 'd' : 'a'), x, yy); for (let i = 0; i < S.fallos; i++) { const [u, v] = [[22, 38], [10, 38], [24, 42], [9, 41], [16, 47]][i], m = sin(t * 3 + i * 1.3); g.fillStyle = m > 0 ? '#ff8f7e' : '#e8574a'; g.fillRect(x + u - 1, yy + v, 3, 1); g.fillRect(x + u, yy + v - 1, 1, 3); g.fillStyle = '#fff3c0'; g.fillRect(x + u, yy + v, 1, 1); } }
+        S.J.forEach((j, i) => { const on = i === S.i && !S.fin, x = P.x[i], q = S.fin && S.gana?.includes(i) ? 'celebra' : S.fin ? (S.modo === 'equipo' ? 'chasco' : '') : on ? P.gesto || '' : ''; if (on) { g.fillStyle = 'rgba(255,226,150,.16)'; for (let k = 0; k < 44; k++) { const a = 6 + k * .28; g.fillRect(round(x - a), pie - 44 + k, round(a * 2), 1); } g.fillStyle = 'rgba(255,226,150,.30)'; g.fillRect(x - 18, pie - 1, 36, 3); g.fillRect(x - 14, pie + 2, 28, 1); } else { g.fillStyle = 'rgba(16,6,34,.45)'; g.fillRect(x - 9, pie, 18, 2); } const salta = on && !P.gesto && !W_.gira && t % 1.6 < .22 ? 1 : 0; Arte.sabio(g, j.sab, Arte.cuadro(q, t, i * 2.3), x - 20, pie - 30 - salta); });
+        if (P.eq) S.med.concat(rango(max(0, S.meta - S.med.length), () => null)).forEach((m, i) => gema(g, round((P.ap ? W * .755 : W * .62) - S.meta * 4.5 + i * 9), pie - 45, m && TINTA[m])); else S.J.forEach((j, i) => { const n = S.meta, f = P.q < 40 ? 4 : 7; for (let k = 0; k < n; k++) { const e = min(f, n - floor(k / f) * f); gema(g, round(P.x[i] - e * 4 + (k % f) * 8), pie - 42 - (ceil(n / f) - 1 - floor(k / f)) * 8, j.med[k] && TINTA[j.med[k]]); } });
+      }
+    },
+  };
+  // ---- la física: rozamiento y una lengüeta que frena en cada púa y puede devolver la rueda
+  function anda(K) {
+    if (!W_.gira) { W_.def *= .7; return; } let dt = min(.05, K.t - (W_.t ?? K.t)); W_.t = K.t; const n = max(1, ceil(dt * 480)), h = dt / n;
+    for (let i = 0; i < n; i++) {
+      const u = W_.a * W_.dir, f = ((u % PUA) + PUA) % PUA, toca = f < ROCE && !W_.pasa; let v = W_.w * W_.dir, a = -sign(v) * (1.05 + .36 * abs(v)); if (toca) a -= 34 * f + (v < 0 ? 2.2 * v : 0); const v1 = v + a * h; if (v * v1 < 0 && !toca) v = 0; else v = v1;
+      const u1 = u + v * h, f1 = ((u1 % PUA) + PUA) % PUA; if (toca && f1 >= ROCE && v > 0) { W_.pasa = true; v = sqrt(max(0, v * v - .10)); } else if (!toca && v > 0 && f1 < f) W_.pasa = false; else if (!toca && v < 0 && f1 < ROCE && f >= ROCE) v = 0; W_.w = v * W_.dir; W_.a = u1 * W_.dir; W_.def = toca ? f1 / ROCE * .09 * W_.dir : W_.def * .93;
+      if (abs(v) < .012 && (!toca || f1 < .004)) { W_.quieta = (W_.quieta || 0) + h; if (W_.quieta > .18) { W_.gira = false; W_.w = 0; W_.a = lim(W_.a % TAU, -TAU, TAU); const al = (((-PI / 2 - W_.a + W_.dir * .012) % TAU) + TAU) % TAU; const k = RUEDA[floor(al / SEG) % 8]; setTimeout(() => cae(k), 420); W_.lamp = K.t + 1.6; return; } } else W_.quieta = 0;
+    }
+  }
+  function lanza(w) { if (W_.gira || fase !== 'mesa' || S.fin || $('ruPanel').open) return; const v = lim(abs(w), 8.5, 14) + azar(-1.4, 1.4); W_.dir = w < 0 ? -1 : 1; W_.w = v * W_.dir; W_.pasa = true; W_.quieta = 0; W_.t = undefined; P.gesto = 'numero'; $('ruGira').disabled = true; Pincel.pinta($('ruGira'), 'losa:apagada'); $('ruDice').textContent = 'Gira la ruleta…'; if (calma.matches) { const k = RUEDA[floor(Math.random() * 8)]; W_.a = -PI / 2 - (RUEDA.indexOf(k) + .5) * SEG; W_.w = 0; cae(k); } else W_.gira = true; }
+  // ---- fuegos artificiales para quien gana
+  function cohetes(K) {
+    const { g, W, t } = K, dt = 1 / 60; if (S?.fin && S.gana && !calma.matches && Math.random() < .035 && fuegos.length < 260) { const x = azar(W * .1, W * .9), y = azar(16, max(30, P.y * .38)), c = ['#ffd98c', '#ff8f7e', '#8fcbff', '#a6e283', '#e0b0ff'][floor(Math.random() * 5)], n = 34; for (let i = 0; i < n; i++) { const a = TAU * i / n, v = azar(26, 40) * (i % 2 ? 1 : .6); fuegos.push({ x, y, u: cos(a) * v, v: sin(a) * v, c, t: azar(.9, 1.5) }); } }
+    fuegos = fuegos.filter(f => f.t > 0); for (const f of fuegos) { f.t -= dt; f.u *= .975; f.v = f.v * .975 + 24 * dt; f.x += f.u * dt; f.y += f.v * dt; g.fillStyle = f.t > .9 ? '#ffffff' : f.c; g.globalAlpha = f.t > .4 ? 1 : .5; g.fillRect(round(f.x), round(f.y), 1, 1); if (f.t > .6) { g.globalAlpha = .45; g.fillRect(round(f.x - f.u * .03), round(f.y - f.v * .03), 1, 1); } } g.globalAlpha = 1;
+  }
+
+  // ---- jugadores y ajustes
+  function pintaJugadores() {
+    const C = $('ruJugadores'); C.textContent = ''; A.J.forEach((j, i) => {
+      const f = crea('div', 'jugador', `<button type="button" class="quien" aria-label="Cambiar de personaje: ${SABIOS[j.sab].n}">${Arte.ficha(j.sab)}</button><span class="campo" data-p="hueco"><input type="text" maxlength="12" value="${esc(j.nom).replace(/"/g, '&quot;')}" placeholder="${SABIOS[j.sab].corto}" aria-label="Nombre del jugador ${i + 1}" autocomplete="off" enterkeyhint="done"></span>${A.J.length > 2 || A.modo === 'equipo' && A.J.length > 1 ? `<button type="button" class="losa cuadra" data-p="losa:noche" aria-label="Quitar a ${esc(j.nom || SABIOS[j.sab].corto)}">${Icono('no')}</button>` : ''}`);
+      f.querySelector('input').oninput = e => { j.nom = e.target.value; guarda_(); }; f.querySelector('.quien').onclick = () => escoge(i); const q = f.querySelector('.losa'); if (q) q.onclick = () => { A.J.splice(i, 1); pintaAjustes(); }; C.append(f);
+    }); Pincel.todo(C); $('ruMas').hidden = A.J.length >= 6; Vistas.E.quien = A.J.map(j => j.sab);
+  }
+  const guarda_ = () => { G.ruAjustes = A; graba(); };
+  function pintaAjustes() { for (const [id, k] of [['ruModo', 'modo'], ['ruMeta', 'meta'], ['ruNiv', 'niv']]) [...$(id).children].forEach(b => { const on = b.dataset.v === String(A[k]); b.setAttribute('aria-pressed', on); Pincel.pinta(b, on ? 'losa:elegida' : 'losa:noche'); }); $('ruRegla').textContent = A.modo === 'contra' ? 'Quien acierta se lleva el medallón de esa asignatura y vuelve a girar, hasta tres veces. Gana quien reúna antes los que hagan falta.' : `Los medallones son de todos y el turno va pasando. Cada fallo enciende una estrella de la calavera, y con ${VIDAS} gana ella.`; pintaJugadores(); guarda_(); }
+  function monta() {
+    if ($('ruModo').children.length) return; const pon = (id, k, L) => L.forEach(([v, n]) => { const b = crea('button', 'losa', n); b.dataset.v = v; b.onclick = () => { A[k] = typeof A[k] === 'number' ? +v : v; pintaAjustes(); }; $(id).append(b); });
+    pon('ruModo', 'modo', [['contra', 'Unos contra otros'], ['equipo', 'Todos contra la calavera']]); pon('ruMeta', 'meta', [[4, 'Cuatro'], [7, 'Los siete']]); pon('ruNiv', 'niv', NIV.map((n, i) => [i, n])); TODAS; $('ruMas').onclick = () => { const l = Object.keys(SABIOS).filter(k => !A.J.some(j => j.sab === k)); A.J.push({ sab: l[floor(Math.random() * l.length)], nom: '' }); pintaAjustes(); };
+    $('ruEmpieza').onclick = () => { if (A.modo === 'contra' && A.J.length < 2) A.J.push({ sab: A.J[0].sab === 'newton' ? 'einstein' : 'newton', nom: '' }); S = { modo: A.modo, meta: A.meta, niv: A.niv, J: A.J.map(j => ({ ...j, med: [] })), i: 0, racha: 0, med: [], fallos: 0, cola: {}, fin: undefined }; mesa(); }; $('ruSigue').onclick = () => { S = G.ruleta; mesa(); };
+    const C = $('ruElenco'); Object.keys(SABIOS).forEach(id => { const b = crea('button', '', `${Arte.ficha(id, 'quieto')}<span>${SABIOS[id].corto}</span>`); b.setAttribute('aria-label', SABIOS[id].n); b.onclick = () => { A.J[$('ruEscoge')._i].sab = id; $('ruEscoge').close(); pintaAjustes(); }; C.append(b); });
+  }
+  const escoge = i => { const d = $('ruEscoge'); d._i = i; [...$('ruElenco').children].forEach((b, k) => b.setAttribute('aria-pressed', Object.keys(SABIOS)[k] === A.J[i].sab)); d.showModal(); Pincel.todo(d); };
+  const pasa = f => { fase = f; $('ruAjustes').hidden = f !== 'ajustes'; $('ruMesa').hidden = f !== 'mesa'; $('ruVidas').hidden = true; scrollTo(0, 0); };
+  function ajustes() { S = null; pasa('ajustes'); A = G.ruAjustes?.J?.every(j => SABIOS[j.sab]) ? G.ruAjustes : nueva(); monta(); $('ruSigue').hidden = !(G.ruleta && G.ruleta.fin === undefined); pintaAjustes(); Pincel.todo($('ruAjustes')); Vistas.pon($('vRuleta'), 'plaza', { quien: A.J.map(j => j.sab) }); }
+
+  // ---- la partida
+  function nombres(z) { const C = $('ruNombres'); if (!S || P.x?.length !== S.J.length) return; C.innerHTML = S.J.map((j, i) => `<span style="left:${P.x[i] * z}px;top:${(P.pie + 3 + (P.dos && i % 2 ? 9 : 0)) * z}px;width:${P.q * z * (P.dos ? 1.9 : 1) - 4}px" class="${i === S.i && !S.fin ? 'toca' : ''}">${esc(nom(j))}</span>`).join(''); }
+  function mesa() { pasa('mesa'); W_.gira = false; W_.lamp = 0; fuegos = []; P.gesto = ''; Vistas.pon($('plaza'), 'mesa'); Pincel.todo($('ruMesa')); dice(); }
+  function dice(t) {
+    G.ruleta = S; graba(); const j = turno(), b = $('ruGira'); nombres(Vistas.z || Pincel.px()); { const v = $('ruVidas'); v.hidden = S.modo !== 'equipo'; v.innerHTML = rango(VIDAS, i => `<i class="${i < S.fallos ? 'arde' : ''}">${Icono('estrella', 2)}</i>`).join(''); v.setAttribute('aria-label', `Estrellas encendidas de la calavera: ${S.fallos} de ${VIDAS}`); } if (S.fin !== undefined) return final();
+    $('ruDice').textContent = t || (S.racha ? `¡Bien! ${nom(j)} vuelve a girar` : `Le toca a ${nom(j)}`); b.hidden = false; b.disabled = false; b.innerHTML = 'Girar'; Pincel.pinta(b, 'losa:elegida'); $('ruOtra').hidden = true; P.gesto = '';
+  }
+  function saca(id) { const L = PREGUNTAS[id].map((p, i) => i).filter(i => !S.niv || PREGUNTAS[id][i].n === S.niv); let c = S.cola[id]; if (!c || !c.length) c = S.cola[id] = baraja(L); return PREGUNTAS[id][c.pop()]; }
+  function abre(h, cl = '') { const d = $('ruPanel'), c = $('ruDentro'); c.className = cl; c.innerHTML = h; $('ruPie').hidden = true; if (!d.open) { d.showModal(); if (!calma.matches) d.animate([{ opacity: 0, transform: 'translateY(24px)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.2,.8,.3,1)' }); } d.scrollTop = 0; Pincel.pinta($('ruFondo'), 'noche'); Pincel.todo(d); }
+  const cabecera = t => { const j = turno(); return `<header class="quienes">${Arte.ficha(j.sab)}<div><b>${esc(nom(j))}</b><span>${t}</span></div></header>`; };
+  function cae(id) {
+    if (fase !== 'mesa' || !S) return; const j = turno(); if (id === 'rana') return elige(true); if (med(j).includes(id)) return elige(false, id); pregunta(id);
+  }
+  function elige(rana, ya) {
+    const j = turno(), L = TODAS.filter(k => !med(j).includes(k)), due = k => rana && S.modo === 'contra' ? S.J.filter(x => x !== j && x.med.includes(k)).sort((a, b) => b.med.length - a.med.length)[0] : null;
+    abre(cabecera(rana ? 'Ha salido la rana' : `Ya ${S.modo === 'contra' ? 'tienes' : 'tenéis'} ${de(ya).corto}`) + `<h2>${rana ? 'Elige la asignatura que quieras' : 'Elige una de las que faltan'}</h2>${rana ? `<p class="nota">${S.modo === 'contra' ? 'Si aciertas, te llevas el medallón. Si lo tiene un rival, se lo quitas.' : 'Si aciertas, además se apaga una estrella de la calavera.'}</p>` : ''}<div class="lista-as">${L.map(k => { const r = due(k); return `<button type="button" class="losa" data-p="losa:noche" data-k="${k}">${emblema(k)}<span>${de(k).corto}${r ? `<small>La tiene ${esc(nom(r))}</small>` : ''}</span></button>`; }).join('')}</div>`, 'elige');
+    $('ruDentro').querySelectorAll('[data-k]').forEach(b => { b.onclick = () => { const r = due(b.dataset.k); pregunta(b.dataset.k, rana, r); }; });
+  }
+  function pregunta(id, rana, robo) {
+    const j = turno(), p = saca(id); abre(cabecera(robo ? `Le quiere quitar el medallón a ${esc(nom(robo))}` : `Por el medallón de ${de(id).corto}`) + '<div id="ruPreg"></div>', 'responde');
+    Pregunta.pon($('ruPreg'), { id, p, n: 4, pie: $('ruPie'), sigue: 'Volver a la plaza', fin(bien) { const c = $('ruDentro').querySelector('.quienes .sab'); c.dataset.modo = bien ? 'celebra' : 'chasco'; P.gesto = bien ? 'celebra' : 'chasco'; if (bien) { med(j).push(id); if (robo) robo.med = robo.med.filter(k => k !== id); if (rana && S.modo === 'equipo') S.fallos = max(0, S.fallos - 1); } else if (S.modo === 'equipo') S.fallos++; S.ult = bien; }, avanza() { cierra(); } });
+  }
+  function cierra() {
+    const d = $('ruPanel'); d.close(); const j = turno(); let t;
+    if (med(j).length >= S.meta) { S.fin = true; S.gana = S.modo === 'equipo' ? S.J.map((_, i) => i) : [S.i]; } else if (S.modo === 'equipo') { if (S.fallos >= VIDAS) { S.fin = false; S.gana = null; } else { S.i = (S.i + 1) % S.J.length; t = `${S.ult ? 'Medallón para el equipo' : 'Fallo'}. Le toca a ${nom(turno())}`; } }
+    else if (S.ult && ++S.racha < 3) t = null; else { const v = S.racha >= 3; S.racha = 0; S.i = (S.i + 1) % S.J.length; t = v ? `Tres seguidas. Ahora le toca a ${nom(turno())}` : null; }
+    dice(t);
+  }
+  function final() { const g = S.gana && S.modo === 'contra' ? nom(S.J[S.gana[0]]) : ''; $('ruDice').textContent = S.modo === 'equipo' ? S.fin ? '¡Le habéis ganado a la calavera!' : 'La calavera se queda con la plaza' : `¡Gana ${g}!`; $('ruGira').hidden = true; $('ruOtra').hidden = false; Pincel.todo($('ruOtra')); G.ruleta = null; graba(); W_.lamp = 1e9; }
+  $('ruGira').onclick = () => lanza(azar(9, 13) * (Math.random() < .5 ? 1 : 1)); $('ruPanel').addEventListener('cancel', e => e.preventDefault()); $('ruEscoge').addEventListener('click', e => { if (e.target === $('ruEscoge')) $('ruEscoge').close(); }); $('ruCierra').onclick = () => $('ruEscoge').close();
+  $('ruRevancha').onclick = () => { const p = S.J.map((j, i) => ({ sab: j.sab, nom: j.nom, med: [] })); p.push(p.shift()); S = { ...S, J: p, i: 0, racha: 0, med: [], fallos: 0, fin: undefined, gana: null }; mesa(); }; $('ruCambia').onclick = ajustes;
+  $('ruAtras').onclick = () => { if (fase === 'ajustes') return ve('#'); ajustes(); };
+  { // la rueda también se lanza con el dedo
+    const cv = $('plaza'); let q = null; const ang = e => { const [x, y] = Vistas.lugar(e, cv); return [atan2(y - P.cy, x - P.cx), hypot(x - P.cx, y - P.cy)]; };
+    cv.addEventListener('pointerdown', e => { if (fase !== 'mesa' || W_.gira || !S || S.fin !== undefined) return; const [a, r] = ang(e); if (r > P.R + 4) return; q = { a, t: e.timeStamp, w: 0, m: 0 }; try { cv.setPointerCapture(e.pointerId); } catch { /* ya suelto */ } });
+    cv.addEventListener('pointermove', e => { if (!q) { if (e.pointerType === 'mouse' && fase === 'mesa') cv.style.cursor = !W_.gira && ang(e)[1] < P.R + 4 ? 'grab' : ''; return; } const [a] = ang(e); let d = a - q.a; if (d > PI) d -= TAU; if (d < -PI) d += TAU; const dt = max(1, e.timeStamp - q.t) / 1000; W_.a += d; q.m += abs(d); q.w = q.w * .6 + d / dt * .4; q.a = a; q.t = e.timeStamp; });
+    const suelta = e => { if (!q) return; const w = e.timeStamp - q.t > 90 ? 0 : q.w; const toque = q.m < .03; q = null; if (toque) lanza(azar(9, 13)); else if (abs(w) > 2.2) lanza(w * 1.15); }; cv.addEventListener('pointerup', suelta); cv.addEventListener('pointercancel', () => { q = null; });
+  }
+  return { entra() { ajustes(); }, sale() { Pregunta.suelta(); if ($('ruPanel').open) $('ruPanel').close(); if ($('ruEscoge').open) $('ruEscoge').close(); Vistas.para(); fase = ''; S = null; }, _: { W: W_, get S() { return S; }, cae, lanza } };
+})();
