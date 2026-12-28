@@ -71,3 +71,5 @@ Las referencias son cinco paisajes de pixel art: árboles oscuros que enmarcan, 
 ## Rehacer el arte
 
 Los dibujos salen de los programas de `fuente-arte/`. `arma.py` los junta en `arte/` y escribe sus coordenadas en `arte.js`.
+
+Las letras van dentro de `fuentes.css`, para que la página y la tarjeta del enlace salgan siempre con la suya. Lo prepara `fuentes.py`, solo con el alfabeto latino; las griegas las sigue sirviendo Google.
