@@ -1,0 +1,31 @@
+// Lo que se mete en la página antes de grabar: un reloj propio, un azar fijo, un dedo y un cuaderno donde se apunta cada sonido que lanza el juego.
+module.exports = () => {
+  let s = 20261 >>> 0, fijos = []; window.__azar = (L = [], k) => { fijos = [...L]; if (k !== undefined) s = k >>> 0; };
+  Math.random = () => { if (fijos.length) return fijos.shift(); s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  window.AudioContext = window.webkitAudioContext = undefined;                     // no suena nada: el sonido se monta después, con lo apuntado
+  const raf = window.requestAnimationFrame.bind(window), DR = Date; let T = 0, id = 1, R = [], Q = [], D0 = new DR(2026, 11, 29, 20, 0, 0).getTime(); const A = new Map(), hechas = new Set();
+  window.__fecha = (a, m, d) => { D0 = new DR(a, m, d, 20, 0, 0).getTime() - T; }; window.__T = () => T;
+  window.Date = class extends DR { constructor(...a) { if (a.length) super(...a); else super(D0 + T); } static now() { return D0 + T; } }; performance.now = () => T;
+  window.requestAnimationFrame = f => { R.push([++id, f]); return id; }; window.cancelAnimationFrame = i => { R = R.filter(r => r[0] !== i); };
+  window.setTimeout = (f, d, ...a) => { Q.push([++id, T + (+d || 0), () => f(...a), 0]); return id; }; window.setInterval = (f, d, ...a) => { Q.push([++id, T + (+d || 1), () => f(...a), +d || 1]); return id; }; window.clearTimeout = window.clearInterval = i => { Q = Q.filter(q => q[0] !== i); };
+  const an = Element.prototype.animate; Element.prototype.animate = function (...a) { const x = an.apply(this, a); x.pause(); x.currentTime = 0; A.set(x, 0); hechas.add(x); return x; };
+  let des = null; const st = window.scrollTo.bind(window), suave = y => { const z = Math.max(0, Math.min(document.documentElement.scrollHeight - innerHeight, y)); if (Math.abs(z - scrollY) > 1) des = { a: scrollY, b: z, t: 0, T: 420 + Math.abs(z - scrollY) * .28 }; };
+  window.scrollTo = (a, b) => { if (typeof a === 'object') { if (a.behavior === 'smooth') return suave(a.top ?? scrollY); des = null; return st({ ...a, behavior: 'instant' }); } des = null; st(a, b); };
+  window.scrollBy = (a, b) => typeof a === 'object' ? window.scrollTo({ top: scrollY + (a.top || 0), behavior: a.behavior }) : st(scrollX + a, scrollY + b);
+  const iv = Element.prototype.scrollIntoView; Element.prototype.scrollIntoView = function (o) { if (o && o.behavior === 'smooth') suave(scrollY + this.getBoundingClientRect().top - (parseFloat(getComputedStyle(this).scrollMarginTop) || 0)); else iv.call(this, o); };
+  // el cursor de escribir también parpadea por su cuenta: se pinta uno
+  const med = document.createElement('canvas').getContext('2d'); let ult = -9e9, ante = '';
+  const cursor = () => { let c = document.getElementById('__cursor'); const e = document.activeElement; if (!e || !e.matches('input[type="text"]') || !e.offsetParent) { if (c) c.style.opacity = 0; return; } if (!c) { c = document.createElement('div'); c.id = '__cursor'; c.style.cssText = 'position:fixed;width:3px;background:#ffd678;pointer-events:none;z-index:99'; document.body.append(c); } if (e.value !== ante) { ante = e.value; ult = T; } const q = getComputedStyle(e), r = e.getBoundingClientRect(), k = parseFloat(q.fontSize); med.font = `${q.fontStyle} ${q.fontWeight} ${q.fontSize} ${q.fontFamily}`; med.letterSpacing = q.letterSpacing === 'normal' ? '0px' : q.letterSpacing; c.style.left = r.left + parseFloat(q.paddingLeft) + med.measureText(e.value).width + 2 + 'px'; c.style.top = r.top + (parseFloat(q.paddingTop) + r.height - parseFloat(q.paddingBottom)) / 2 - k * .46 + 'px'; c.style.height = k * .92 + 'px'; c.style.opacity = document.querySelector('.efecto:not(.ligero)') ? 0 : (T - ult) % 1060 < 560 ? 1 : 0; };
+  window.__pinta = () => new Promise(r => raf(() => raf(r)));
+  const vivas = () => { const V = new Set(document.getAnimations()); for (const a of hechas) if (a.playState === 'idle') hechas.delete(a); else V.add(a); return [...V].filter(a => a.playState !== 'finished' && a.playState !== 'idle'); };
+  window.__paso = async dt => {
+    T += dt; for (const q of Q.filter(q => q[1] <= T)) { if (!Q.includes(q)) continue; if (q[3]) q[1] += q[3]; else Q = Q.filter(x => x !== q); q[2](); } const L = R; R = []; L.forEach(r => r[1](T));
+    if (des) { des.t += dt; const u = Math.min(1, des.t / des.T), e = u < .5 ? 4 * u ** 3 : 1 - (2 - 2 * u) ** 3 / 2; st(0, des.a + (des.b - des.a) * e); if (u === 1) des = null; }
+    for (const a of vivas()) { if (!A.has(a)) { a.pause(); A.set(a, 0); } const t = A.get(a) + dt, fin = a.effect.getComputedTiming().endTime; A.set(a, t); if (t >= fin) a.finish(); else a.currentTime = t; }
+    cursor(); await window.__pinta(); for (let i = 0; i < 3; i++) { const N = vivas().filter(a => !A.has(a)); if (!N.length) break; N.forEach(a => { a.pause(); a.currentTime = 0; A.set(a, 0); }); await window.__pinta(); }   // las que nacen al pintar empiezan en cero
+    return scrollY;
+  };
+  // cada sonido que pide el juego queda apuntado: [segundo, nombre, cómo]
+  window.__sones = []; window.__espia = () => { let k = 0; Sonido.toca = (n, o = {}) => { const e = [T / 1000 + (o.en || 0), n, { ...o }]; window.__sones.push(e); return { para(q = .2) { e[2].hasta = T / 1000 + q; } }; }; Sonido.baja = si => { window.__sones.push([T / 1000, si ? '(baja' : 'sube)', {}]); }; Sonido.lugar = () => {}; Sonido.prepara = () => {}; Object.defineProperty(Sonido, 'suena', { get: () => true }); };
+  window.__dedo = (x, y, o, k) => { let d = document.getElementById('__dedo'); if (!d) { d = document.createElement('div'); d.id = '__dedo'; d.popover = 'manual'; d.style.cssText = 'position:fixed;inset:auto;margin:0;padding:0;width:46px;height:46px;box-sizing:border-box;border-radius:50%;border:2px solid rgb(255 255 255/.95);background:rgb(120 126 150/.42);box-shadow:0 1px 7px rgb(0 0 0/.42);pointer-events:none;transition:none;animation:none'; document.body.append(d); } if (o <= 0) { if (d.matches(':popover-open')) d.hidePopover(); return; } if (!d.matches(':popover-open')) d.showPopover(); d.style.left = x - 23 + 'px'; d.style.top = y - 23 + 'px'; d.style.opacity = o; d.style.transform = `scale(${k})`; };
+};
