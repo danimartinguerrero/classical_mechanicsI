@@ -55,7 +55,31 @@ lorentz|Hendrik Lorentz|1853–1928
 kepler|Johannes Kepler|1571–1630
 boltzmann|Ludwig Boltzmann|1844–1906
 kovalevskaya|Sofia Kovalévskaya|1850–1891
-chatelet|Émilie du Châtelet|1706–1749`.trim().split('\n').map((l, i) => { const [k, n, f] = l.split('|'); return [k, { i, n, f, corto: { chatelet: 'Du Châtelet', galileo: 'Galileo' }[k] || n.split(' ').pop() }]; }));
+chatelet|Émilie du Châtelet|1706–1749
+carnot|Sadi Carnot|1796–1832
+joule|James Prescott Joule|1818–1889
+clairaut|Alexis Clairaut|1713–1765
+pascal|Blaise Pascal|1623–1662
+meitner|Lise Meitner|1878–1968
+fermi|Enrico Fermi|1901–1954
+oppenheimer|Robert Oppenheimer|1904–1967
+feynman|Richard Feynman|1918–1988
+rubin|Vera Rubin|1928–2016
+rutherford|Ernest Rutherford|1871–1937
+planck|Max Planck|1858–1947
+arquimedes|Arquímedes|h. 287–212 a. C.
+born|Max Born|1882–1970
+bohr|Niels Bohr|1885–1962
+higgs|Peter Higgs|1929–2024
+copernico|Nicolás Copérnico|1473–1543
+hawking|Stephen Hawking|1942–2018
+clausius|Rudolf Clausius|1822–1888
+kelvin|Lord Kelvin|1824–1907
+gibbs|Josiah Willard Gibbs|1839–1903
+coulomb|Charles-Augustin de Coulomb|1736–1806
+poincare|Henri Poincaré|1854–1912
+wu|Chien-Shiung Wu|1912–1997
+payne|Cecilia Payne-Gaposchkin|1900–1979`.trim().split('\n').map((l, i) => { const [k, n, f] = l.split('|'); return [k, { i, n, f, corto: { chatelet: 'Du Châtelet', galileo: 'Galileo', payne: 'Payne' }[k] || n.split(' ').pop() }]; }));
 
 // ---- dibujos
 const Arte = (() => {

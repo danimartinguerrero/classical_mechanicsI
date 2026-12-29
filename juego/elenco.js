@@ -1,4 +1,4 @@
-// El elenco: los veinticuatro posan en las gradas y el que se toca pasa al medallón.
+// El elenco: los cuarenta y ocho posan en las gradas y el que se toca pasa al medallón.
 const DICEN = {
   einstein: 'Se preguntó qué vería si persiguiera un rayo de luz, y el tiempo dejó de ser igual para todos.',
   newton: 'La historia de la manzana la contó él mismo. Que le diera en la cabeza ya es cosa nuestra.',
@@ -23,7 +23,30 @@ const DICEN = {
   kepler: 'Años peleándose con la órbita de Marte, hasta admitir que no era un círculo, sino una elipse.',
   boltzmann: 'Defendió que el calor son átomos en desorden cuando muchos no creían en los átomos. Su fórmula está en su tumba.',
   kovalevskaya: 'Encontró la tercera peonza que se puede resolver. Para salir de Rusia a estudiar tuvo que casarse.',
-  chatelet: 'Defendió que la energía va con el cuadrado de la velocidad, con bolas que se hundían en arcilla. Y tradujo a Newton.',
+  chatelet: 'Defendió que la energía va con el cuadrado de la velocidad, con bolas que se hundían en arcilla. Y tradujo a Newton.',  carnot: 'Con veintiocho años calculó lo máximo que puede dar una máquina de vapor. En vida no lo leyó casi nadie.',
+  joule: 'Cervecero y físico. Dicen que en su luna de miel llevaba un termómetro para medir el agua de una cascada.',
+  clairaut: 'A los trece años ya leía en la Academia de Ciencias. De mayor calculó cuándo volvería el cometa Halley y falló por un mes.',
+  pascal: 'Con diecinueve años empezó a construir una calculadora para ahorrarle sumas a su padre, que cobraba impuestos.',
+  meitner: 'Entendió la fisión del uranio paseando por la nieve con su sobrino, en las Navidades de 1938. El Nobel se lo dieron a otro.',
+  fermi: 'Encendió el primer reactor nuclear debajo de las gradas de un estadio de Chicago. De los extraterrestres preguntó: «¿Dónde está todo el mundo?».',
+  oppenheimer: 'En 1939 calculó cómo una estrella se hunde sobre sí misma. Aún no existía el nombre «agujero negro».',
+  feynman: 'Tocaba los bongós, abría cajas fuertes en Los Álamos por entretenerse y lo explicaba todo con dibujos.',
+  rubin: 'Midió galaxias que giran tan deprisa que deberían deshacerse. Algo que no se ve las sujeta: la materia oscura.',
+  rutherford: 'Disparó partículas a una lámina de oro y alguna rebotó. «Como si un obús rebotara en un papel de seda».',
+  planck: 'De joven le aconsejaron no estudiar Física, porque ya estaba casi todo descubierto. Luego repartió la energía en paquetes.',
+  arquimedes: '«Dadme un punto de apoyo y moveré el mundo». Lo de salir de la bañera gritando «¡eureka!» también se cuenta de él.',
+  born: 'La regla que le dio el Nobel está en una nota a pie de página. Su nieta era la Sandy de «Grease».',
+  bohr: 'Los electrones suben y bajan por peldaños, sin pasar por en medio. De joven jugaba al fútbol de portero.',
+  higgs: 'Esperó 48 años a que encontraran su partícula. De que le habían dado el Nobel se enteró por una antigua vecina.',
+  copernico: 'Puso el Sol en el centro y a la Tierra a dar vueltas. Su libro salió el mismo año en que murió.',
+  hawking: 'Dio una fiesta para viajeros del tiempo y mandó las invitaciones cuando ya había terminado. No fue nadie.',
+  clausius: 'Se inventó la palabra «entropía», y la buscó parecida a «energía» a propósito.',
+  kelvin: 'Catedrático a los veintidós años. Su escala empieza donde ya no se puede enfriar más.',
+  gibbs: 'Trabajó nueve años en Yale sin cobrar. Maxwell le hizo en escayola una de sus superficies y se la mandó de regalo.',
+  coulomb: 'Ingeniero militar. Midió la fuerza entre dos cargas con un hilo que se retuerce.',
+  poincare: 'Ganó un premio con un trabajo que tenía un error. Al arreglarlo encontró el caos, y reimprimirlo le costó más que el premio.',
+  wu: 'Demostró que la naturaleza distingue la izquierda de la derecha. El Nobel fue para los dos que lo habían propuesto.',
+  payne: 'Descubrió de qué están hechas las estrellas: de hidrógeno, casi todo. Le hicieron escribir que seguramente no era verdad.',
 };
 const Elenco = (() => {
   const ORDEN = Object.keys(SABIOS); let hecho = false, t0 = 0;

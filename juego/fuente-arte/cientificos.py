@@ -1,4 +1,4 @@
-# Veinticuatro científicos de cuerpo entero, casilla a casilla: pelazo, cara pequeña, cuerpo delgado, colores lisos y contorno.
+# Cuarenta y ocho científicos de cuerpo entero, casilla a casilla: pelazo, cara pequeña, cuerpo delgado, colores lisos y contorno.
 # Cada figura ocupa 41 × 32 casillas (centro en x = 20). Doce cuadros:
 # 0-1 respira, 2 parpadea, 3-8 su número, 9-10 celebra, 11 le explota el experimento.
 import math, sys
@@ -39,6 +39,7 @@ def rostro(p, d, e, dy):
         O = oj if isinstance(oj, tuple) else (oj, oj)
         for X, k, l in ((I, O[0], -1), (D, O[1], 1)):
             if k == 'punto': p.p([(X, o), (X, o + 1)], OJ)
+            elif k == 'iris': p.p([(X, o)], OJ); p.p([(X, o + 1)], d['iris'])
             elif k == 'gordo': x0 = min(X, X + l); p.r(x0, o, x0 + 1, o + 1, OJ); p.p([(x0, o)], '#ffffff')
             elif k == 'pestana': p.p([(X, o), (X, o + 1), (X + l, o - 1 + 0)], OJ)
             elif k == 'lado': p.p([(X, o), (X, o + 1), (X + 1, o), (X + 1, o + 1)], '#ffffff'); p.p([(X + 1, o), (X + 1, o + 1)], OJ)
@@ -77,11 +78,11 @@ def cabeza(d, e, dy=0):
             if piel[y - 1, x] and not s[y, x]: p.a[y, x] = 0
     return p
 def cuerpo(d, salto=0, abre=False):
-    p = F(); y = B + 1; bata = d.get('bata', BL); n = d.get('ropa'); c = d.get('co', RJ); k = d.get('cuello', 'corbata'); pt = d.get('pant', '#34415f')
+    p = F(); y = B + 1; bata = d.get('bata', BL); n = d.get('ropa'); c = d.get('co', RJ); k = d.get('cuello', 'corbata'); pt = d.get('pant', '#34415f'); za = d.get('zapato', '#262f49')
     if d.get('falda'): p.r(CX - 3, y + 8, CX + 3, y + 8, pt); p.r(CX - 3, y + 9, CX + 3, y + 9, pt); [p.r(x, y + 10, x + 1, y + 10, '#3b2a2a') for x in ((CX - 3, CX + 2) if abre else (CX - 2, CX + 1))]
-    elif abre: p.r(CX - 3, y + 8, CX + 3, y + 8, pt); p.r(CX - 4, y + 9, CX - 2, y + 9, pt); p.r(CX + 2, y + 9, CX + 4, y + 9, pt); p.r(CX - 5, y + 10, CX - 3, y + 10, '#262f49'); p.r(CX + 3, y + 10, CX + 5, y + 10, '#262f49')
+    elif abre: p.r(CX - 3, y + 8, CX + 3, y + 8, pt); p.r(CX - 4, y + 9, CX - 2, y + 9, pt); p.r(CX + 2, y + 9, CX + 4, y + 9, pt); p.r(CX - 5, y + 10, CX - 3, y + 10, za); p.r(CX + 3, y + 10, CX + 5, y + 10, za)
     else:
-        for x in (CX - 2, CX + 1): p.r(x, y + 7, x + 1, y + 9, pt); p.r(x, y + 10, x + 1, y + 10, '#262f49'); d.get('medias') and p.r(x, y + 8, x + 1, y + 9, '#e9ecf7')
+        for x in (CX - 2, CX + 1): p.r(x, y + 7, x + 1, y + 9, pt); p.r(x, y + 10, x + 1, y + 10, za); d.get('medias') and p.r(x, y + 8, x + 1, y + 9, '#e9ecf7')
         p.r(CX, y + 7, CX, y + 10, K)
     p.r(CX - 2, y, CX + 2, y + 6, bata); p.r(CX - 3, y + 1, CX + 3, y + 1, bata); p.r(CX - 3, y + 5, CX + 3, y + 6, bata)
     if n: p.r(CX - 1, y, CX + 1, y + 4, n)
@@ -91,8 +92,25 @@ def cuerpo(d, salto=0, abre=False):
     elif k == 'gorguera': p.r(CX - 3, y, CX + 3, y, '#ffffff'); p.p([(CX - 3, y), (CX - 1, y), (CX + 1, y), (CX + 3, y)], '#c9d1ec')
     elif k == 'broche': p.r(CX - 1, y, CX + 1, y, c); p.p([(CX, y + 1)], ORO)
     elif k == 'cuello': p.p([(CX - 1, y), (CX + 1, y)], '#ffffff'); p.p([(CX, y)], c)
+    elif k == 'valona': p.r(CX - 2, y, CX + 2, y, '#ffffff'); p.p([(CX - 2, y + 1), (CX - 1, y + 1), (CX + 1, y + 1), (CX + 2, y + 1)], '#ffffff'); p.p([(CX, y)], '#c9d1ec')
+    elif k == 'alto': p.r(CX - 1, y, CX + 1, y, c)
+    elif k == 'bufanda': p.r(CX - 3, y, CX + 3, y + 1, c); p.r(CX + 1, y + 2, CX + 2, y + 6, c); p.p([(CX - 2, y + 1), (CX + 1, y + 3), (CX + 2, y + 3), (CX + 1, y + 5), (CX + 2, y + 5)], '#cfe8ff')
+    if d.get('solapas'): p.p([(CX - 2, y + 1), (CX - 2, y + 2), (CX - 1, y + 3), (CX + 2, y + 1), (CX + 2, y + 2), (CX + 1, y + 3)], d['solapas'])
+    if d.get('botones'): p.p([(CX - 1, y + 2), (CX + 1, y + 2), (CX - 1, y + 4), (CX + 1, y + 4)], d['botones'])
+    if d.get('medalla'): p.p([(CX - 2, y + 1), (CX - 2, y + 2)], RJ); p.p([(CX - 2, y + 3)], ORO)
     if d.get('banda'): p.p([(CX - 2, y + 1), (CX - 1, y + 2), (CX, y + 3), (CX + 1, y + 4), (CX + 2, y + 5)], c); p.p([(CX - 2, y + 2), (CX - 1, y + 3), (CX, y + 4), (CX + 1, y + 5)], c)
     p.borde(K); p.r(CX - 3, y + 7, CX + 3, y + 7, K) if not d.get('falda') else p.r(CX - 3, y + 7, CX + 3, y + 7, K); return p
+def sentado(d, k=0):
+    """Hawking en su silla: respaldo, ruedas, reposabrazos con mando y la pantalla con la que hablaba"""
+    p = F(); y = B + 1; G1, G2, G3 = '#4a5578', '#2f3856', '#8b97bd'; pt = d['pant']
+    p.r(CX - 5, y - 1, CX + 5, y + 5, G1); p.r(CX - 5, y - 1, CX + 5, y - 1, G3)
+    p.r(CX - 2, y, CX + 2, y + 5, d['bata']); p.r(CX - 3, y + 1, CX + 3, y + 1, d['bata']); p.r(CX - 1, y, CX + 1, y + 3, d['ropa']); p.p([(CX, y)], PI[d['piel']])
+    p.p([(CX - 2, y + 1), (CX - 2, y + 2), (CX - 1, y + 3), (CX + 2, y + 1), (CX + 2, y + 2), (CX + 1, y + 3)], d['solapas'])
+    p.r(CX - 4, y + 6, CX + 4, y + 7, G2); [p.r(x, y + 5, x + 2, y + 8, pt) for x in (CX - 3, CX + 1)]; p.r(CX, y + 5, CX, y + 9, G2); [p.r(x, y + 9, x + 2, y + 9, '#262f49') for x in (CX - 3, CX + 1)]; p.r(CX - 4, y + 10, CX + 4, y + 10, G3)
+    for s in (-1, 1): p.r(min(CX + s * 5, CX + s * 7), y + 5, max(CX + s * 5, CX + s * 7), y + 10, G2); p.r(CX + s * 6, y + 6, CX + s * 6, y + 9, G3); p.r(min(CX + s * 5, CX + s * 7), y + 4, max(CX + s * 5, CX + s * 7), y + 4, G1)
+    p.p([(CX + 7, y + 3)], RJ); p.r(CX + 8, y + 2, CX + 9, y + 2, G3); p.r(CX + 9, y - 3, CX + 15, y + 1, '#dfe5f3'); p.r(CX + 10, y - 2, CX + 14, y, '#12224d')
+    [p.r(CX + 10, y - 2 + j, CX + 10 + ((k * 2 + j * 3) % 5), y - 2 + j, AZ if j % 2 else VE) for j in range(3)]
+    p.borde(K); return p
 def brazo(d, s, q):
     a = F(); y = B + 1; X = lambda v: CX + s * v; bata, S = d.get('bata', BL), PI[d['piel']]; C, Hh = {
         'abajo': ([(4, y + 2), (4, y + 3)], [(4, y + 4), (5, y + 4)]), 'cadera': ([(4, y + 2), (5, y + 3)], [(4, y + 4)]), 'lado': ([(4, y + 1), (5, y + 2)], [(6, y + 2), (7, y + 2)]), 'sujeta': ([(4, y + 2), (5, y + 3)], [(6, y + 3), (7, y + 3), (8, y + 3)]),
@@ -102,6 +120,106 @@ def brazo(d, s, q):
 y0 = B + 1
 def sinc(k, n=6): return math.sin(2 * math.pi * k / n)
 def chisp(p, x, y, c, g=1): SB.p([(x, y)] + ([(x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)] if g else []), c)
+def disco(p, x, y, R, c, ry=None): p.p([(x + i, y + j) for i in range(-9, 10) for j in range(-9, 10) if (i / (R + .35)) ** 2 + (j / ((ry or R) + .35)) ** 2 <= 1], c)
+def linea(p, x0, y0_, x1, y1, c, q=1):
+    n = max(abs(x1 - x0), abs(y1 - y0_), 1); p.p([(round(x0 + (x1 - x0) * i / n), round(y0_ + (y1 - y0_) * i / n)) for i in range(int(n) + 1) if i % q == 0], c)
+SU = ('abajo', 'sujeta')
+def n_carnot(k, p, s):
+    h = (0, 1, 3, 4, 3, 1)[k]; a = 2 * math.pi * k / 6; X, Y = CX + 15, y0 + 2; disco(p, X, Y, 4, '#dfe5f3'); disco(p, X, Y, 3, '#5d6a92'); [linea(p, X, Y, X + 3 * math.cos(a + t), Y + 3 * math.sin(a + t), '#dfe5f3') for t in (0, 1.57, 3.14, 4.71)]; p.p([(X, Y)], ORO)
+    p.r(CX + 7, y0, CX + 10, y0 + 6, '#c9743a'); p.r(CX + 7, y0, CX + 7, y0 + 6, '#efa76a'); p.r(CX + 8, y0 - 1 - h, CX + 9, y0, '#dfe5f3'); p.r(CX + 7, y0 - 2 - h, CX + 10, y0 - 2 - h, ORO); p.r(CX + 6, y0 + 7, CX + 19, y0 + 8, '#8a4b2a')
+    s([[(CX + 8, y0 - 8), (CX + 9, y0 - 8)], [(CX + 8, y0 - 9), (CX + 10, y0 - 10)], [(CX + 7, y0 - 11), (CX + 8, y0 - 11), (CX + 10, y0 - 10)], [(CX + 9, y0 - 12), (CX + 11, y0 - 12)], [(CX + 10, y0 - 11)], [(CX + 8, y0 - 7)]][k], '#eef3ff'); return SU, dict(boca='sonrisa', cejas='altas') if k in (2, 3, 4) else {}
+def n_joule(k, p, s):
+    X = CX + 14; p.r(X - 4, y0 + 1, X + 4, y0 + 8, '#dfe5f3'); p.r(X - 3, y0 + 1, X + 3, y0 + 7, ['#4f8cff', '#6a84ea', '#8b7bd2', '#b071b0', '#d4668a', '#f05a5a'][k]); w = (3, 2, 0, 3, 2, 0)[k]; p.r(X, y0 - 4, X, y0 + 6, '#5e3b1c'); [p.r(X - w, y0 + j, X + w, y0 + j, '#5e3b1c') for j in (3, 5)]
+    p.r(CX + 7, y0 - 5, X, y0 - 5, '#8a4b2a'); h = 2 * k; p.r(CX + 8, y0 - 4, CX + 8, y0 - 3 + h, '#8f98b8'); p.r(CX + 7, y0 - 3 + h, CX + 9, y0 - 1 + h, ORO)
+    k > 3 and s([(X - 2, y0 - 2 - k % 2), (X + 2, y0 - 3 + k % 2), (X + 4, y0 - 5)], '#ffd7c9'); return ('abajo', 'cadera'), dict(ojos='lado', boca='o' if k < 4 else 'risa', cejas='altas')
+def n_clairaut(k, p, s):
+    X, Y = CX + 10, y0 - 4; disco(p, X, Y, 2, ORO); p.p([(X - 1, Y - 1)], '#fff1b5')          # el Halley rodea el Sol, con la cola siempre hacia fuera
+    a, r = ((-78, 8), (-48, 7), (-18, 6), (16, 6), (46, 7), (76, 8))[k]; a = math.radians(a); u, v = math.cos(a), math.sin(a); x, y = X + r * u, Y + r * v
+    for i in range(1, 7): s([(round(x + i * u), round(y + i * v))], '#ffffff' if i < 3 else AZ); i < 5 and s([(round(x + i * u - v), round(y + i * v + u))], AZ if i < 3 else LI)
+    p.r(round(x) - 1, round(y) - 1, round(x), round(y), '#ffffff'); return SU, dict(boca='sonrisa', cejas='altas') if k > 3 else dict(ojos='lado')
+def n_pascal(k, p, s):
+    f = [[1]]
+    for r in range(5): f.append([1] + [f[-1][i] + f[-1][i + 1] for i in range(r)] + [1])
+    for r in range(min(k + 1, 5)):
+        for i, v in enumerate(f[r]): x = CX + 12 - round(1.5 * r) + 3 * i; p.r(x, y0 - 11 + 3 * r, x + 1, y0 - 10 + 3 * r, (ORO if i in (0, r) else '#ff8fb8') if v % 2 else AZ)
+    return SU, dict(boca='sonrisita', cejas='altas') if k > 3 else dict(ojos='lado')
+def n_meitner(k, p, s):
+    X, Y = CX + 13, y0 - 4; C = lambda i, j: RJ if (i * 3 + j) % 4 in (0, 1) else '#7fa0ff'
+    R = {0: [(0, 3.4, 3.4)], 1: [(0, 4.2, 3)], 2: [(-2.4, 2.8, 2.6), (2.4, 2.8, 2.6)], 3: [(-3.4, 2.4, 2.4), (3.4, 2.4, 2.4)], 4: [(-4.6, 2.3, 2.3), (4.6, 2.3, 2.3)], 5: [(-5.2, 2.2, 2.2), (5.2, 2.2, 2.2)]}[k]
+    for cx, a, b in R: [p.p([(X + i, Y + j)], C(i, j)) for i in range(-8, 9) for j in range(-5, 6) if ((i - cx) / (a + .2)) ** 2 + (j / (b + .2)) ** 2 <= 1]
+    k > 2 and s([(X, Y - 1 - 2 * (k - 2)), (X - 1, Y + 2 * (k - 2)), (X + 1, Y - 2 * (k - 3))], '#ffffff'); return SU, dict(boca='o', cejas='altas') if k in (2, 3) else {}
+def n_fermi(k, p, s):
+    P = [[(8, -4)], [(11, -7), (11, -1)], [(14, -10), (14, -6), (14, -3), (14, 1)], [(18, -12), (18, -10), (18, -7), (18, -5), (18, -2), (18, 0), (18, 3), (18, 5)]]
+    for g in range(min(k, 3)):
+        for i, (x, y) in enumerate(P[g + 1]): x0, y1 = P[g][i // 2]; linea(p, CX + x0, y0 + y1, CX + x, y0 + y, '#ff9a4d')
+    for g in range(min(k, 3) + 1): [p.r(CX + x, y0 + y, CX + x + (g < 3), y0 + y + (g < 3), '#ffffff' if g == min(k, 3) and k % 2 else ORO) for x, y in P[g]]
+    return SU, dict(boca='risa', cejas='altas') if k > 2 else dict(ojos='lado')
+def n_oppenheimer(k, p, s):
+    X, Y = CX + 13, y0 - 4
+    if k < 4: disco(p, X, Y, 5 - k, ['#ff7a45', '#ff9a4d', ORO, '#fff1b5'][k]); disco(p, X, Y, max(1, 3 - k), ORO if k < 2 else '#ffffff'); s([(X - 7 + k, Y - 5 + k), (X + 7 - k, Y + 5 - k), (X + 7 - k, Y - 5 + k), (X - 7 + k, Y + 5 - k)], '#ff9a4d')
+    else: disco(p, X, Y, 6, ORO, 1); disco(p, X, Y, 3, '#fff1b5'); disco(p, X, Y, 2, '#0b0f24'); p.r(X - 6 + k % 2, Y + 1, X + 6 - k % 2, Y + 1, ORO)
+    return SU, dict(boca='o', cejas='altas') if k > 3 else dict(ojos='ladod') if False else {}
+def n_feynman(k, p, s):
+    y = y0 + 4
+    for x, c, d in ((CX - 6, '#d2473f', '#8f2a34'), (CX + 1, '#3f74d9', '#284b9b')): p.r(x, y, x + 5, y, '#fff3d6'); p.r(x, y + 1, x + 5, y + 5, c); p.r(x + 4, y + 1, x + 5, y + 5, d); p.r(x, y + 3, x + 5, y + 3, ORO)
+    i = k % 2; X = CX + (3 if i else -4); s([(X + (6 if i else -6), y - 5), (X + (8 if i else -8), y - 8), (CX + (12 if i else -12), y - 12 - k % 3)], ORO); s([(X + (9 if i else -9), y - 3)], AZ); return (('lado', 'abajo') if i else ('abajo', 'lado')), dict(ojos='feliz' if k in (2, 3) else 'gordo', boca='risa', cejas='altas')
+def n_rubin(k, p, s):
+    X, Y = CX + 13, y0 - 4; G = {}
+    for m in (0, 1):
+        for t in range(0, 34):
+            u = t / 34; R = 1.6 + 5.6 * u; A = 3.3 * u + m * math.pi + k * math.pi / 6; q = (round(X + R * math.cos(A)), round(Y + R * math.sin(A) * .66)); G[q] = '#ffffff' if u < .25 else AZ if u < .62 else LI
+            if u < .72: G[(q[0], q[1] + 1)] = G.get((q[0], q[1] + 1), '#5f7bd6')
+    [p.p([q], c) for q, c in G.items()]; p.r(X - 1, Y - 1, X + 1, Y + 1, ORO); p.p([(X, Y)], '#ffffff'); return SU, dict(brillo=k + 1, boca='sonrisa' if k in (3, 4) else 'sonrisita')
+def n_rutherford(k, p, s):
+    X = CX + 15; [p.p([(X, y0 - 11 + j), (X + 1, y0 - 11 + j)], ORO if j % 3 else '#c98a2b') for j in range(16)]; P = [(8, -4), (11, -4), (13, -4), (11, -7), (9, -9), (8, -11)][k]; p.r(CX + P[0], y0 + P[1], CX + P[0] + 1, y0 + P[1] + 1, RJ); a = [(8, 2), (12, 2), (17, 2), (19, 2), (8, 2), (12, 2)][k]; p.r(CX + a[0], y0 + a[1], CX + a[0] + 1, y0 + a[1] + 1, AZ)
+    k == 2 and s([(X - 1, y0 - 7), (X - 3, y0 - 6), (X - 3, y0 - 1), (X - 1, y0)], '#ffffff'); return SU, dict(ojos='susto', cejas='altas') if k in (2, 3, 4) else dict(ojos='lado')
+def n_planck(k, p, s):
+    X, Y = CX + 12, y0 - 3; disco(p, X, Y, 3, ['#7a2436', '#d8432f', '#ff8a3d', '#ffd84d', '#ffffff', '#bfe6ff'][k]); p.p([(X - 1, Y - 1)], '#ffffff' if k > 2 else '#ff9d8f'); c = [RJ, RJ, NA, ORO, '#ffffff', AZ][k]
+    k and s([(X + 5 + (k % 2), Y - 1), (X + 6 + (k % 2), Y), (X - 1, Y - 6 - k % 2), (X, Y - 5 - k % 2)] + ([(X + 5, Y + 4), (X + 6, Y + 5), (X + 5, Y - 5), (X - 5, Y - 5)] if k > 2 else []), c); return SU, dict(brillo=k + 1, cejas='altas' if k > 2 else None)
+def n_arquimedes(k, p, s):
+    t = (2, 1, 0, -1, -2, -1)[k]; X, Y = CX + 12, y0 + 4; linea(p, X - 6, Y - t, X + 6, Y + t, '#8a4b2a'); linea(p, X - 6, Y - t + 1, X + 6, Y + t + 1, '#c9743a'); [p.r(X - j, Y + 2 + j, X + j, Y + 2 + j, '#dfe5f3') for j in range(4)]; x, y = X + 5, Y + t - 4; disco(p, x, y, 3, '#3f8cff'); p.p([(x - 1, y - 2), (x, y - 1), (x - 2, y), (x - 1, y), (x + 1, y + 1), (x + 2, y + 1), (x + 1, y + 2)], VE); return ('abajo', 'sujeta'), dict(boca='risa', cejas='altas') if k in (3, 4) else dict(cejas='enfado')
+_g = np.random.default_rng(7); _pt = [(round(v * (3.6 + 1.2 * _g.normal() * .7)), round(1.5 * _g.normal())) for v in [-1, 1] * 24]
+def n_born(k, p, s):
+    X, Y = CX + 13, y0 - 4; [s([(X + y, Y + x)], (AZ if i % 3 else '#ffffff') if x < 0 else (LI if i % 3 else '#ffffff')) for i, (x, y) in enumerate(_pt[:8 * (k + 1)])]; return SU, dict(boca='sonrisa', cejas='altas') if k > 3 else {}
+def n_bohr(k, p, s):
+    X, Y = CX + 13, y0 - 4; [s([(round(X + R * math.cos(t * math.pi / n)), round(Y + R * math.sin(t * math.pi / n)))], LI if (R > 3) == (k < 3) else '#6d7fd0') for R, n in ((3, 6), (6, 10)) for t in range(2 * n)]; p.r(X - 1, Y - 1, X, Y, RJ); a, R = [(-2.6, 6), (-1.9, 6), (-1.2, 6), (-.9, 3), (.2, 3), (1.4, 3)][k]; x, y = round(X + R * math.cos(a)), round(Y + R * math.sin(a)); p.r(x - (R > 3), y, x, y + (R > 3), AZ)
+    if k > 2: q = 3 * (k - 3); s([(X + 5 + i + q // 2, Y - 6 - q // 2 - i + (i % 2) * 2) for i in range(4)], ORO)
+    return SU, dict(boca='o', cejas='altas') if k in (3, 4) else {}
+def n_higgs(k, p, s):
+    X, Y = CX + 13, y0 + 1; f = lambda x: 5 * ((x / 3.6) ** 2 - 1) ** 2; P = [(X + x / 4, Y - f(x / 4)) for x in range(-22, 23) if f(x / 4) < 11]; s([(round(a), round(b)) for a, b in P], LI); s([(round(a), round(b) + 1) for a, b in P], '#7a6bd0')
+    x = (0, .5, 1.6, 2.8, 4, 3.6)[k]; a, b = round(X + x), round(Y - f(x)) - 1; p.r(a - 1, b - 1, a, b, ORO); p.p([(a - 1, b - 1)], '#fff1b5'); return SU, dict(brillo=k + 1, boca='sonrisa') if k > 2 else dict(brillo=k + 1)
+def n_copernico(k, p, s):
+    X, Y = CX + 13, y0 - 4; [s([(round(X + R * math.cos(t * math.pi / n)), round(Y + R * math.sin(t * math.pi / n)))], '#8f9ef0') for R, n in ((4, 7), (7, 12)) for t in range(2 * n)]; disco(p, X, Y, 2, ORO); p.p([(X - 1, Y - 1)], '#fff1b5'); a = 2 * math.pi * k / 6; x, y = round(X + 4 * math.cos(-a)), round(Y + 4 * math.sin(-a)); p.p([(x, y)], NA); x, y = round(X + 7 * math.cos(-a / 2 - 1)), round(Y + 7 * math.sin(-a / 2 - 1)); p.r(x - 1, y - 1, x, y, AZ); p.p([(x, y)], VE); return SU, dict(ojos='arriba', boca='sonrisa' if k in (3, 4) else 'linea')
+def n_hawking(k, p, s):
+    X, Y = CX + 12, y0 - 12; disco(p, X, Y, 6, ORO, 1); disco(p, X, Y, 3, '#fff1b5'); disco(p, X, Y, 2, '#0b0f24'); p.r(X - 5 - k % 2, Y + 1, X + 5 + k % 2, Y + 1, ORO); d = 4 + k; q = (k + 1) % 6; s([(X + round(d * .8), Y - round(d * .55)), (X - round((4 + q) * .85), Y - round((4 + q) * .4))], AZ); s([(X + round(d * .5) + 1, Y + d - 1)], VE); return ('abajo', 'abajo'), dict(brillo=k + 1, boca='sonrisa' if k > 2 else 'media', cejas='altas' if k > 2 else None)
+def n_clausius(k, p, s):
+    X, Y = CX + 6, y0 - 5; A, Z = ['#ff4b45', '#ee4d5c', '#d84f78', '#c05296', '#ab57ab', '#ab57ab'][k], ['#3f8cff', '#4d80f0', '#6673dc', '#8367c8', '#a05cb4', '#ab57ab'][k]; p.r(X, Y, X + 4, Y + 7, A); p.r(X + 8, Y, X + 12, Y + 7, Z); p.r(X, Y, X + 4, Y, '#ffffff'); p.r(X + 8, Y, X + 12, Y, '#ffffff'); p.r(X + 5, Y + 3, X + 7, Y + 4, '#8f98b8')
+    k < 5 and p.p([(X + 5 + k % 3, Y + 3), (X + 5 + (k + 1) % 3, Y + 4)], '#ffe27a'); s([[(X + 1, Y - 3), (X + 3, Y - 5)], [(X + 2, Y - 4), (X + 4, Y - 2)], [(X + 1, Y - 5), (X + 3, Y - 3)], [(X + 2, Y - 2)], [], []][k], '#ff9d8f'); return SU, dict(boca='linea', cejas='una') if k > 3 else {}
+def n_kelvin(k, p, s):
+    X, Y = CX + 11, y0 - 11; h = (0, 3, 6, 8, 10, 10)[k]; p.r(X, Y, X + 2, Y + 12, '#eef3ff'); disco(p, X + 1, Y + 14, 2, '#eef3ff'); disco(p, X + 1, Y + 14, 1, RJ if k < 4 else AZ); k < 5 and p.r(X + 1, Y + 1 + h, X + 1, Y + 13, RJ if k < 4 else AZ); [p.p([(X + 3, Y + 2 + 3 * j)], '#8f98b8') for j in range(4)]
+    f = [[], [], [(7, 3)], [(7, 3), (-3, 8)], [(7, 3), (-3, 8), (8, 10)], [(7, 3), (-3, 8), (8, 10), (-3, 1)]][k]; [s([(X + x, Y + y), (X + x - 1, Y + y), (X + x + 1, Y + y), (X + x, Y + y - 1), (X + x, Y + y + 1)], AZ) or s([(X + x, Y + y)], '#ffffff') for x, y in f]; return SU, dict(boca='onda', cejas='pena') if k > 3 else {}
+def n_gibbs(k, p, s):
+    X, Y = CX + 12, y0 - 3
+    if k < 2: p.r(X - 3, Y - 3, X + 3, Y + 3, '#a9e4ff'); p.r(X - 3, Y - 3, X + 3, Y - 3, '#ffffff'); p.p([(X - 2, Y - 1), (X - 1, Y - 2), (X + 1, Y + 1), (X + 2, Y), (X, Y + 2)], '#ffffff'); k and p.p([(X - 2, Y + 4), (X + 2, Y + 4), (X + 2, Y + 5)], '#4f9dff')
+    elif k < 4: disco(p, X, Y + 1, 3, '#4f9dff'); p.p([(X, Y - 3), (X, Y - 4), (X - 1, Y - 3), (X + 1, Y - 3)], '#4f9dff'); p.p([(X - 2, Y), (X - 2, Y + 1), (X - 1, Y + 2)], '#d8f2ff')
+    else: [disco(p, X + x, Y + y - (k - 4), R, '#f3f7ff') for x, y, R in ((-3, 0, 2), (0, -2, 3), (4, 0, 2), (1, 1, 2))]; p.r(X - 4, Y + 2 - (k - 4), X + 5, Y + 2 - (k - 4), '#c3cdf0'); s([(X - 2, Y + 5 - k % 2), (X + 2, Y + 6 - k % 2)], '#f3f7ff')
+    return SU, dict(boca='sonrisa') if k > 3 else dict(ojos='lado') if k > 1 else {}
+def n_coulomb(k, p, s):
+    d = (0, 1, 3, 4, 4, 3)[k]; X, Y = CX + 13, y0 - 11; p.r(X - 5, Y, X + 5, Y, '#b86f35'); [linea(p, X + t, Y + 1, X + t * 2 + t * d, Y + 11 - d // 2, '#dfe5f3') for t in (-1, 1)]
+    for t in (-1, 1): x, y = X + t * 2 + t * d, Y + 12 - d // 2; disco(p, x, y, 1, ORO); p.p([(x, y)], '#ffffff'); 
+    k in (2, 3, 4) and s([(X, Y + 9), (X - 1, Y + 11), (X + 1, Y + 12), (X, Y + 14)], AZ); return ('abajo', 'alto'), dict(ojos='lado', boca='sonrisita' if k > 1 else 'linea')
+def n_poincare(k, p, s):
+    X, Y = CX + 13, y0 - 4; L = lambda t: (round(X + 6.4 * math.sin(t)), round(Y + 4.6 * math.sin(t) * math.cos(t) * 1.5)); s([L(2 * math.pi * i / 44) for i in range(44)], '#8f9ef0')
+    for j, c in enumerate((RJ, AZ, ORO)): x, y = L(2 * math.pi * (j / 3 + k / 18)); p.r(x, y, x + 1, y + 1, c)
+    return SU, dict(brillo=k + 1, cejas='altas' if k % 2 else None, ojos='lado')
+def n_wu(k, p, s):
+    X, Y = CX + 13, y0 - 4; p.r(X, Y - 7, X, Y + 7, '#dfe5f3'); p.p([(X, Y - 7 + (k * 3) % 14), (X, Y - 6 + (k * 3) % 14)], '#ffffff'); d = 1 + k % 3 * 2
+    for t, v in ((-4, 1), (4, -1)): disco(p, X + t, Y, 1, RJ if t < 0 else LI); p.p([(X + t, Y)], '#ffffff'); s([(X + t, Y + v * (2 + d)), (X + t - 1, Y + v * (1 + (d + 2) % 6)), (X + t + 1, Y + v * (3 + (d + 4) % 5))], AZ)
+    k > 3 and s([(X + 7, Y - 6), (X + 9, Y - 8), (X + 9, Y - 6), (X + 7, Y - 8), (X + 8, Y - 7)], RJ); return SU, dict(cejas='altas', boca='o') if k > 3 else dict(ojos='lado')
+def n_payne(k, p, s):
+    X, Y = CX + 13, y0 - 7; r = 1 + (k % 2); p.p([(X + i, Y + j) for i in range(-4, 5) for j in range(-4, 5) if abs(i) + abs(j) < 3 or (i * j == 0 and abs(i + j) < 4 + r - 1)], ORO); p.p([(X, Y), (X - 1, Y)], '#fff8d8'); C = ['#8a5bd6', '#5b6cf0', '#3f9cff', '#35c9d6', '#5fd77c', '#b8e05a', '#ffd84d', '#ffab45', '#ff7a45', '#f04f52', '#c23a5a']
+    [p.r(X - 5 + i, Y + 6, X - 5 + i, Y + 9, c) for i, c in enumerate(C)]; [p.r(X - 5 + i, Y + 6, X - 5 + i, Y + 9, '#141a3c') for i in (1, 3, 8)[:max(0, k - 1)]]; return SU, dict(boca='sonrisa', cejas='altas') if k > 3 else dict(ojos='pestana')
+NUM = {f[2:]: g for f, g in list(globals().items()) if f.startswith('n_')}
 def num(n, k):
     global SB
     p = F(); SB = F(); s_ = SB.p; q, r = p.p, p.r; b = ('abajo', 'sujeta'); e = {}
@@ -172,6 +290,7 @@ def num(n, k):
         t = (-1, 0, 1, 1, 0, -1)[k]; X, Y = CX + 9, y0 - 6; r(X + t, Y, X + t, Y + 2, '#dfe5f3'); r(X - 3, Y + 3 + (t < 0) * 0, X + 3, Y + 4, '#28b9cf'); r(X - 2, Y + 5, X + 2, Y + 5, '#28b9cf'); r(X - 1, Y + 6, X + 1, Y + 6, '#1b8fa8'); q([(X, Y + 7)], '#dfe5f3'); q([(X - 3 + k, Y + 3), (X - 2 + k, Y + 3)], ORO); q([(X - 3 + k, Y + 4)], ORO); b = ('cadera', 'sujeta'); e = dict(boca='sonrisa' if k in (2, 3) else 'sonrisita', cejas='altas' if k in (2, 3) else None)
     elif n == 'chatelet':
         y = (y0 - 7, y0 - 4, y0 + 1, y0 + 6, y0 + 6, y0 + 6)[k]; X = CX + 11; q([(X + i, y + j) for i in range(-2, 3) for j in range(-2, 3) if abs(i) + abs(j) < 4], '#a565e0'); q([(X - 1, y - 1)], '#e6c9ff'); r(X - 5, y0 + 8, X + 5, y0 + 10, '#d79a5b'); r(X - 5, y0 + 8, X + 5, y0 + 8, '#f0bd80'); k == 3 and s_([(X - 4, y0 + 5), (X + 4, y0 + 5), (X - 5, y0 + 3), (X + 5, y0 + 3)], '#f0bd80'); b = ('cadera', 'alto' if k < 2 else 'lado'); e = dict(ojos='pestana' if k < 3 else ('pestana', 'cierra'), boca=('labios', 'labios', 'o', 'sonrisa', 'sonrisa', 'labios')[k])
+    elif n in NUM: b, e = NUM[n](k, p, s_)
     return p, b, {x: v for x, v in e.items() if v}, SB
 C = dict
 D = {
@@ -199,11 +318,35 @@ D = {
  'boltzmann': C(n='Ludwig Boltzmann', H='#7a4c33', h='#5a3522', B='#7a4c33', b='#5a3522', piel='rosado', gafas=('#f2fbff', '#a9b4d6'), cejas='pena', ceja='#5a3522', boca='punto', co='#2f3552'),
  'kovalevskaya': C(n='Sofia Kovalévskaya', H='#6f4636', h='#4e2f24', piel='claro', ojos='pestana', boca='sonrisita', labios='#cf3f55', cuello='broche', co='#8a4fc0', ropa='#8a4fc0', pant='#5e3390', falda=1),
  'chatelet': C(n='Émilie du Châtelet', H='#f1eff7', h='#c3c0d8', piel='palido', ojos='pestana', col=1, lunar=1, boca='labios', labios='#cf3f55', R='#f0668f', cuello='broche', co='#e0669b', ropa='#e0669b', pant='#c04f85', falda=1),
+ 'carnot': C(n='Sadi Carnot', H='#4a332c', h='#6b4a3f', piel='rosado', ojos='gordo', cejas=None, boca='sonrisita', bata='#34509f', cuello='alto', co=RJ, botones=ORO, pant='#e6e9f4', zapato='#2a2533'),
+ 'joule': C(n='James Prescott Joule', H='#a07850', h='#7f5c3a', B='#c29a6c', b='#9c764c', piel='rosado', ojos='punto', cejas='gordas', ceja='#7f5c3a', col=1, boca='sonrisa', cuello='pajarita', co='#7a2436', pant='#5b4a3e'),
+ 'clairaut': C(n='Alexis Clairaut', H='#f0e4d2', h='#c9b498', T='#2f2a4a', piel='rosado', ojos='arriba', cejas='altas', ceja='#b99c78', pecas=1, boca='media', cuello='chorrera', ropa='#5a63c8', pant='#3d4596', medias=1),
+ 'pascal': C(n='Blaise Pascal', H='#3d2b2a', h='#5e4540', piel='palido', ojos='medio', cejas='pena', nariz='gancho', bigote='fino', boca='punto', cuello='valona', ropa='#2f3352', pant='#2f3352', medias=1),
+ 'meitner': C(n='Lise Meitner', H='#38303c', h='#5c5062', piel='palido', ojos='pestana', cejas='pena', boca='labios', labios='#b8475c', cuello='valona', ropa='#3c5a7a', pant='#2e4560', falda=1),
+ 'fermi': C(n='Enrico Fermi', H='#2f2a33', piel='medio', ojos='punto', cejas='planas', boca='dientes', cuello='corbata', co='#c9743a', pant='#4b4f63'),
+ 'oppenheimer': C(n='Robert Oppenheimer', H='#3a302e', T='#9a7650', t='#4c382a', piel='palido', ojos='iris', iris='#4fa3ff', cejas='planas', boca='linea', bata='#8c93a8', solapas='#6d7489', ropa='#f8f7f5', co='#38456e', pant='#6d7489'),
+ 'feynman': C(n='Richard Feynman', H='#4b3a38', h='#6e5751', piel='claro', ojos='gordo', cejas='una', boca='dientes', cuello='cuello', co=PI['claro'], pant='#7a6a55'),
+ 'rubin': C(n='Vera Rubin', H='#eceaf0', h='#c3bfce', piel='claro', gafas=('#dff6ff', '#c2455f'), boca='sonrisa', cuello='broche', co='#2a8a8a', ropa='#2a8a8a', pant='#1f6466', falda=1),
+ 'rutherford': C(n='Ernest Rutherford', H='#b08a5a', h='#8a6840', piel='rosado', ojos='punto', cejas='enfado', ceja='#8a6840', col=1, bigote='poblado', Bi='#8a6840', boca=None, cuello='pajarita', co='#34415f', pant='#4b4f63'),
+ 'planck': C(n='Max Planck', H='#8d8a99', piel='claro', gafas=('#f2fbff', '#59607e'), bigote='poblado', Bi='#77748a', boca=None, cuello='pajarita', co='#2f3352', pant='#34415f'),
+ 'arquimedes': C(n='Arquímedes', H='#d6cfc2', h='#aaa08f', B='#e6e0d4', b='#b9af9d', R='#5fa85a', piel='medio', ojos='punto', cejas='altas', ceja='#aaa08f', boca='abierta', bata='#f6efdf', cuello='no', banda=1, co='#3f7fc9', pant=PI['medio'], zapato='#8a5528'),
+ 'born': C(n='Max Born', H='#98908c', h='#7a726f', piel='rosado', ojos='feliz', cejas='pena', ceja='#7a726f', boca='sonrisita', cuello='pajarita', co='#3f74d9', pant='#5a5f7a'),
+ 'bohr': C(n='Niels Bohr', H='#574a4c', h='#786767', piel='claro', ojos='medio', cejas='gordas', ceja='#453a3c', boca='labios', labios='#b8565c', cuello='corbata', co='#7a2436', pant='#4b4f63'),
+ 'higgs': C(n='Peter Higgs', H='#eef0f5', h='#c0c6d8', piel='rosado', gafas=('#dff3ff', '#3a3f55'), boca='sonrisita', bata='#93805e', solapas='#75643f', ropa='#dfe8fb', cuello='no', pant='#4b4f63'),
+ 'copernico': C(n='Nicolás Copérnico', H='#2d2734', h='#4d4457', piel='medio', ojos='lado', cejas='planas', nariz='larga', boca='linea', bata='#b8323f', solapas='#e9e2d2', ropa='#2a2533', cuello='no', pant='#2a2533'),
+ 'hawking': C(n='Stephen Hawking', H='#a5784f', h='#7f5a38', piel='rosado', gafas=('#e8f7ff', '#4a3a35'), boca='media', bata='#3f4a78', solapas='#2f3860', ropa='#dfe8fb', pant='#5a5f7a', silla=1),
+ 'clausius': C(n='Rudolf Clausius', H='#aeabb6', h='#8a8796', B='#d5d3dc', piel='rosado', ojos='punto', cejas='enfado', ceja='#8a8796', boca='triste', cuello='pajarita', co='#7a2436', pant='#34415f'),
+ 'kelvin': C(n='Lord Kelvin', H='#dbe6f2', h='#a9bcd4', B='#edf4fb', b='#b9cbe0', piel='palido', ojos='punto', cejas='planas', ceja='#a9bcd4', col=1, boca='punto', cuello='bufanda', co='#3f8fd9', pant='#34415f'),
+ 'gibbs': C(n='Josiah Willard Gibbs', H='#6f5a4a', h='#927a66', B='#8a725e', piel='claro', ojos='iris', iris='#3f8a8a', cejas='planas', bigote='puntas', boca='punto', cuello='corbata', co='#2a8a68', pant='#5b4a3e'),
+ 'coulomb': C(n='Charles-Augustin de Coulomb', H='#e4e0ee', h='#b3adc9', piel='rosado', ojos='ladoi', cejas='una', ceja='#a39cbd', nariz='punta', boca='sonrisita', cuello='chorrera', medalla=1, pant='#8a5a3a', medias=1),
+ 'poincare': C(n='Henri Poincaré', H='#6a5142', h='#8c705c', B='#7d6250', piel='claro', gafas=('#fff8dc', '#d9a23a'), cejas='pena', boca='punto', cuello='pajarita', co='#8a4fc0', pant='#4b4f63'),
+ 'wu': C(n='Chien-Shiung Wu', H='#25212e', h='#464056', piel='claro', ojos='pestana', cejas=None, boca='labios', labios='#d0384f', cuello='broche', co='#c8324a', ropa='#c8324a', pant='#93203a', falda=1),
+ 'payne': C(n='Cecilia Payne-Gaposchkin', H='#a57d4e', h='#7d5a34', piel='palido', ojos='arriba', pecas=1, boca='sonrisa', cuello='broche', co='#4a4fb0', ropa='#4a4fb0', pant='#34388a', falda=1),
 }
 def cuadros(i, d):
     d = {**d, 'id': i}
-    def una(b=('abajo', 'abajo'), e={}, ob=None, dc=0, sube=0, abre=False, detras=None):
-        cu = cuerpo(d, abre=abre); ca = cabeza(d, e, dc); br = [brazo(d, -1, b[0]), brazo(d, 1, b[1])]; o = F()
+    def una(b=('abajo', 'abajo'), e={}, ob=None, dc=0, sube=0, abre=False, detras=None, q=0):
+        cu = sentado(d, q) if d.get('silla') else cuerpo(d, abre=abre); ca = cabeza(d, e, dc); br = [brazo(d, -1, b[0]), brazo(d, 1, b[1])]; o = F()
         if ob is not None: ob.borde(K)
         larga = len(M[i][1]) - 1 > M[i][0]; altos = [x in ('alza', 'alto', 'arriba') for x in b]
         L = [cu] + [z for z, a in zip(br, altos) if not a] + [ca] + [z for z, a in zip(br, altos) if a] if larga else [cu, *br, ca] if not any(altos) else [cu, ca, *br]
@@ -211,9 +354,11 @@ def cuadros(i, d):
         for z in ([detras] if detras is not None else []) + L: o.pega(z, 0, 0)
         return o.mueve(0, -sube) if sube else o
     o = [una(), una(dc=1), una(e=dict(ojos='cierra', brillo=2))]
-    for k in range(6): p, b, e, sb = num(i, k); o.append(una(b, e, p, detras=sb, dc=1 if k in (2, 3) and i not in ('newton', 'galileo', 'chatelet') else 0))
+    for k in range(6): p, b, e, sb = num(i, k); o.append(una(b, e, p, detras=sb, q=k + 1, dc=1 if k in (2, 3) and i not in ('newton', 'galileo', 'chatelet') else 0))
     fe = dict(ojos='feliz', boca='risa', cejas='altas' if d.get('cejas') else None)
-    o += [una(('alza', 'alza'), fe, dc=0, abre=False), una(('arriba', 'arriba'), fe, sube=2, abre=True)]
+    if d.get('silla'):                                         # Hawking celebra flotando, como en su vuelo sin gravedad de 2007
+        E = [F(), F()]; [E[j].p([(x, y + j) for x, y in ((8, 12), (33, 9), (6, 22), (31, 14))], ORO if j else '#ffffff') for j in (0, 1)]; o += [una(('abajo', 'abajo'), fe, sube=2, detras=E[0], q=2), una(('abajo', 'abajo'), fe, sube=4, detras=E[1], q=4)]
+    else: o += [una(('alza', 'alza'), fe, dc=0, abre=False), una(('arriba', 'arriba'), fe, sube=2, abre=True)]
     h = F(); h.p([(CX - 4, 3), (CX - 5, 2), (CX + 3, 2), (CX + 4, 1), (CX, 1)], '#8d93ad'); q = una(('lado', 'lado'), dict(ojos='mareo', boca='onda', cejas='altas' if d.get('cejas') else None, quem=1, torcidas=1))
     for x, y in ((CX - 2, y0 + 3), (CX + 2, y0 + 1), (CX + 1, y0 + 4), (CX - 3, y0 + 6), (CX - 2, y0 + 6), (CX + 3, y0 + 5)):
         if tuple(q.a[y, x][:3]) == rgb(d.get('bata', BL)): q.a[y, x] = (*rgb('#7d7a86'), 255)
@@ -222,11 +367,13 @@ if __name__ == '__main__':
     L = {n: cuadros(n, d) for n, d in D.items()}; N = 12; X = Image.new('RGBA', (W * N, HH * len(L)))
     for j, v in enumerate(L.values()):
         for i, f in enumerate(v): X.paste(f.img(), (i * W, j * HH))
-    X.quantize(200, method=Image.Quantize.FASTOCTREE).save(sys.argv[1], optimize=True)
+    q = np.asarray(X).reshape(-1, 4).copy(); q[q[:, 3] == 0] = 0; U, I, N = np.unique(q, axis=0, return_inverse=True, return_counts=True); I = I.ravel(); U = U.astype(int); peor = 0
+    while (N > 0).sum() > 256:                                  # junta los colores casi iguales hasta que quepan en una paleta
+        V = np.flatnonzero(N); d = np.abs(U[V][:, None] - U[V][None]).max(-1) + 999 * np.eye(len(V), dtype=int); a, b = np.unravel_index(d.argmin(), d.shape); a, b = (V[a], V[b]) if N[V[a]] < N[V[b]] else (V[b], V[a]); peor = max(peor, d.min()); I[I == a] = b; N[b] += N[a]; N[a] = 0
+    V = np.flatnonzero(N); T = np.zeros(len(U), int); T[V] = range(len(V)); U, I = U[V], T[I]; print(len(L), 'personajes,', len(U), 'colores; el que más cambia,', peor, 'de 255')
+    P = Image.fromarray(I.reshape(X.height, X.width).astype(np.uint8), 'P'); P.putpalette(U[:, :3].astype(np.uint8).tobytes()); P.save(sys.argv[1], optimize=True, transparency=bytes(U[:, 3].tolist()))
     if len(sys.argv) > 2:
-        rec = lambda f, a=9, b=32: f.img().crop((a, 0, b, HH)); z = sys.argv[2]
-        muestra([rec(L[n][0]) for n in L], z.replace('.png', '1.png'), 9, '#f4f2ee', col=8)
-        muestra([L[n][k] for n in L for k in (5,)], z.replace('.png', '2.png'), 6, '#3a4a9a', col=6)
-        muestra([f.img() for n in list(L)[:8] for f in L[n]], z.replace('.png', '3.png'), 4, '#3a4a9a', col=12)
-        muestra([f.img() for n in list(L)[8:16] for f in L[n]], z.replace('.png', '4.png'), 4, '#3a4a9a', col=12)
-        muestra([f.img() for n in list(L)[16:] for f in L[n]], z.replace('.png', '5.png'), 4, '#3a4a9a', col=12)
+        n0 = list(L); z = sys.argv[2]; g = n0[int(sys.argv[3]):] if len(sys.argv) > 3 else n0
+        muestra([L[n][0].img().crop((9, 0, 32, HH)) for n in g], z.replace('.png', '1.png'), 9, '#f4f2ee', col=8)
+        muestra([L[n][5] for n in g], z.replace('.png', '2.png'), 6, '#3a4a9a', col=6)
+        for t in range(0, len(g), 8): muestra([f.img() for n in g[t:t + 8] for f in L[n]], z.replace('.png', f'{3 + t // 8}.png'), 4, '#3a4a9a', col=12)
