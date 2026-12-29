@@ -61,6 +61,7 @@
       <p class="rot" id="saDia"></p>
       <p class="entrada" id="saDice"></p>
       <div class="saBotones"><button type="button" class="losa grandota" data-p="losa:elegida" id="saEmpieza">Saltar</button><button type="button" class="losa grandota" data-p="losa:noche" id="saLibre">Vuelo libre</button></div>
+      <a href="#elenco" class="conquien" data-q="s"></a>
       <p class="nota" id="saRacha" role="status" hidden></p><p class="nota" id="saProximo" hidden>El próximo salto, en <b class="saFalta"></b>.</p>
     </div></div>
     <div id="saReglas" data-p="noche">
@@ -95,11 +96,11 @@
 </main>
 <main class="pag" id="elenco" hidden>
   <header class="alto pegado" data-p="noche"><a href="#" class="losa cuadra" data-p="losa:noche" id="eAtras" aria-label="Volver"><span data-i="atras"></span></a><h1 tabindex="-1">Elige personaje</h1></header>
-  <div class="cuerpoPag ficha">
-    <div class="retrato"><canvas id="medallon" aria-hidden="true"></canvas><canvas class="sab" id="elegido" width="41" height="32" data-sab="einstein" data-modo="numero" aria-hidden="true"></canvas></div>
-    <div id="eTexto" aria-live="polite"><h2 id="eNombre"></h2><p id="eFechas"></p><p id="eDice"></p></div>
+  <div class="estadio">
+    <p class="entrada">Cada personaje tiene un poder, y no hay dos iguales. Empiezas con él cargado, se gasta de una vez y se recarga acertando.</p>
+    <div class="gradas" id="gradas"></div>
+    <aside class="carnet" id="carnet" data-p="noche:viva" aria-label="Tu personaje"></aside>
   </div>
-  <div id="gradas"></div>
   <p class="creditos">La música está compuesta para el juego, salvo la melodía del examen, el <i lang="la">Gaudeamus igitur</i>, que es tradicional. El piano es el <a href="https://archive.org/details/SalamanderGrandPianoV3" target="_blank" rel="noopener">Salamander Grand Piano</a>, de Alexander Holm, adaptado con licencia <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>.</p>
 </main>
 
@@ -119,6 +120,7 @@
           <div class="fila"><h2 id="hOp">Opciones en cada una</h2><div id="exOp" role="group" aria-labelledby="hOp"></div></div>
           <h2 id="hNiv">Dificultad</h2><div id="exNiv" role="group" aria-labelledby="hNiv"></div>
           <button type="button" class="interruptor" role="switch" aria-checked="false" id="exResta" aria-describedby="exRestaDice"><span><b>Los fallos restan</b><small id="exRestaDice"></small></span><i aria-hidden="true"></i></button>
+          <a href="#elenco" class="conquien" data-p="noche" data-q="p"></a>
           <button type="button" class="losa grandota" data-p="losa:elegida" id="exEmpieza">Empezar el examen</button>
         </div>
       </div>
@@ -159,7 +161,7 @@
 </main>
 
 <dialog id="ruPanel" aria-label="Pregunta de la ruleta"><div class="hoja" id="ruFondo"><div id="ruDentro"></div><div class="pie dentro" id="ruPie" hidden></div></div></dialog>
-<dialog id="ruEscoge" aria-label="Elige personaje"><div class="hoja" data-p="noche"><header class="quienes"><h2>Elige personaje</h2><button type="button" class="losa cuadra" data-p="losa:noche" id="ruCierra" aria-label="Cerrar"><span data-i="no"></span></button></header><div id="ruElenco"></div></div></dialog>
+<dialog id="ruEscoge" aria-labelledby="ruPara"><div class="hoja" id="ruSala" data-p="noche"><header class="quienes"><h2 id="ruPara" tabindex="-1" autofocus></h2><button type="button" class="losa cuadra" data-p="losa:noche" id="ruCierra" aria-label="Cerrar"><span data-i="no"></span></button></header><div class="estadio"><div class="gradas" id="ruElenco"></div><div class="carnet" id="ruCarnet" data-p="noche:viva"></div></div></div></dialog>
 
 <dialog id="carta" aria-labelledby="termino">
   <div class="escena" id="escena">
@@ -188,6 +190,12 @@
     </div>
   </article>
 </dialog>
+<dialog id="ensayo" aria-labelledby="enNombre"><div class="hoja" id="enFondo" data-p="noche">
+  <header class="quienes"><canvas class="sab" id="enCara" width="41" height="32" data-sab="einstein" data-modo="numero" aria-hidden="true"></canvas><div><b id="enNombre" tabindex="-1" autofocus></b><span id="enDe"></span></div><button type="button" class="losa cuadra" data-p="losa:noche" id="enCierra" aria-label="Cerrar"><span data-i="no"></span></button></header>
+  <div id="enPreg"></div>
+  <div id="enCuenta"></div>
+  <div class="pie dentro" id="enPie" hidden></div>
+</div></dialog>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script src="sims/base.js"></script>
@@ -225,6 +233,7 @@
 <script src="efectos-cua.js"></script>
 <script src="pregunta.js"></script>
 <script src="poderes-pregunta.js"></script>
+<script src="ensayo.js"></script>
 <script src="examen.js"></script>
 <script src="ruleta.js"></script>
 <script src="busca.js"></script>

@@ -23,25 +23,25 @@ const Vistas = (() => {
     fachada: { arte: ['lugares', 'rana', 'elenco'], f() {
       const y = H - 39, x0 = -round((37 - W % 37) / 2) - 37 * (W % 37 ? 0 : 0); st.x0 = x0; st.y = y;
       fijo(() => { nocheClara(0, H); for (let n = 0, x = x0; x < W; n++, x += 37) modulo(x, y, n, true); zocalo(y + 30, 9); });
-      titila(14, max(6, y - 24)); Arte.sabio(g, G.sab, Arte.cuadro('', t), round(W * (W > 260 ? .30 : .24)) - 20, y + 5);
+      titila(14, max(6, y - 24)); Arte.sabio(g, quien(), Arte.cuadro('', t), round(W * (W > 260 ? .30 : .24)) - 20, y + 5);
       if (st.croa && t - st.croa < 1.4) brillo(st.cx + 9, y + 1, 28, 28);
     }, toca(x, y) { const n = floor((x - st.x0) / 37); if (n === E.rana && y > st.y - 4) { st.croa = t; st.cx = st.x0 + n * 37; return true; } return false; } },
     friso: { arte: ['lugares', 'rana', 'elenco'], f() {
       const y = 10; st.a ??= E.paso; const q = E.paso - st.a, v = calma.matches ? q : lim(q * .16, -.12, .12); st.a = abs(q) < .012 ? E.paso : st.a + v; const anda = st.a !== E.paso, a = st.a * 37;
       st.x0 = -round(((a % 37) + 37) % 37) - 37; st.n0 = floor(a / 37) - 1; st.y = y; for (let n = st.n0, x = st.x0; x < W; n++, x += 37) modulo(x, y, n);
       st.z ??= (() => { const k = document.createElement('canvas'); k.width = W; k.height = H; const u = g; g = k.getContext('2d'); zocalo(y + 30, H - y - 30); g = u; return k; })(); g.drawImage(st.z, 0, 0);
-      const c = anda ? floor(t * 8) % 2 : Arte.cuadro(E.modo || '', t); Arte.sabio(g, G.sab, c, round(W * .2) - 20, H - 35 - (anda ? floor(t * 8) % 2 : 0)); if (st.croa && t - st.croa < 1.6) { const k = E.rana - st.n0; brillo(st.x0 + k * 37 + 9, y + 1, 28, 28); }
+      const c = anda ? floor(t * 8) % 2 : Arte.cuadro(E.modo || '', t); Arte.sabio(g, quien(), c, round(W * .2) - 20, H - 35 - (anda ? floor(t * 8) % 2 : 0)); if (st.croa && t - st.croa < 1.6) { const k = E.rana - st.n0; brillo(st.x0 + k * 37 + 9, y + 1, 28, 28); }
     }, toca(x, y) { const n = st.n0 + floor((x - st.x0) / 37); if (n === E.rana && (x - st.x0) % 37 > 5 && y < 44) { st.croa = t; return true; } return false; } },
     muro: { arte: ['rana', 'elenco', 'vitor'], f() {
       const y = H - 10; fijo(() => { muro(0, y); suelo(y); g.fillStyle = 'rgba(40,16,52,.20)'; for (let i = 0; i < 26; i++) g.fillRect(0, i * 2 < 26 ? 0 : 0, W, 1); });
       if (E.vitor) { const x = round(W * (W > 260 ? .5 : .5)) - 32, i = Arte.L.vitor, a = calma.matches ? 1 : lim((t - 1.2) / 1.1, 0, 1); if (i) g.drawImage(i, 0, 0, 64, round(64 * a), x, y - 76, 64, round(64 * a)); }
-      Arte.sabio(g, G.sab, Arte.cuadro(E.modo, t), round(W * (W > 260 ? .30 : .20)) - 20, y - 28); rana(round(W * (W > 260 ? .68 : .80)) - 14, y - 39, 2);
+      Arte.sabio(g, quien(), Arte.cuadro(E.modo, t), round(W * (W > 260 ? .30 : .20)) - 20, y - 28); rana(round(W * (W > 260 ? .68 : .80)) - 14, y - 39, 2);
     } },
     conchas: { arte: ['conchas', 'lugares', 'rana', 'elenco'], f() {
       const y = H - 9, px = W - 66, vx = W > 260 ? round(W * .24) : 14;
       fijo(() => { const i = st.im ??= Arte.L.conchas; for (let a = -20; a < W; a += 160) for (let b = y - 96 * 2; b < H; b += 96) g.drawImage(i, a, b); g.fillStyle = 'rgba(20,10,48,.30)'; g.fillRect(0, 0, W, max(0, y - 74)); Arte.pon(g, 'ventana', vx, y - 64); if (W > 330) Arte.pon(g, 'ventana', vx + 96, y - 64); Arte.pon(g, 'portal', px, y - 66); Arte.pon(g, 'farol', px - 20, y - 56); suelo(y); });
       halo(px - 14, y - 50, parp(1)); for (const k of W > 330 ? [0, 96] : [0]) if (parp(k + 2, .8) > .72) { g.fillStyle = 'rgba(255,248,214,.28)'; g.fillRect(vx + k + 5, y - 44, 13, 27); g.fillRect(vx + k + 21, y - 44, 13, 27); }
-      rana(vx + 46, y - 39); Arte.sabio(g, G.sab, Arte.cuadro('', t), px - 34, y - 28);
+      rana(vx + 46, y - 39); Arte.sabio(g, quien(), Arte.cuadro('', t), px - 34, y - 28);
     } },
     orilla: { arte: ['cielo', 'ciudad', 'sierra', 'reflejo', 'suelo', 'cosmos'], f() {
       const ag = H - 22, x0 = lim(372 - round(W * .6), 0, max(0, 640 - W)), an = (n, y) => { Arte.pon(g, n, -x0, y); if (W + x0 > 640) { g.save(); g.translate(1280 - x0, 0); g.scale(-1, 1); Arte.pon(g, n, 0, y); g.restore(); } };
@@ -74,7 +74,7 @@ const Vistas = (() => {
   V.plaza = { arte: ['cielo', 'espacio', 'lugares', 'rana', 'elenco'], f() {
     const y = H - 12; fijo(() => { st.x0 = plaza(y, round(W * (W > 260 ? .5 : .62))); }); const x0 = st.x0; titila(10, max(8, y - 150), 8);
     for (let x = x0, i = 0; x < W; x += 48, i++) { if (parp(i * 1.7, .7) > .8) { g.fillStyle = 'rgba(255,240,190,.20)'; g.fillRect(x + 28 - (i % 2) * 22, y - 117, 14, 22); } halo(x + 24, y - 45, parp(i)); }
-    const L = E.quien || [G.sab]; const n = ceil(W / 48), a = max(1, floor((n - L.length) / 2)); L.forEach((id, i) => { const x = x0 + (a + i) * 48 + 4; Arte.sabio(g, id, Arte.cuadro(E.modos?.[i] || '', t, i * 2.3), x, y - 29); });
+    const L = E.quien || [quien()]; const n = ceil(W / 48), a = max(1, floor((n - L.length) / 2)); L.forEach((id, i) => { const x = x0 + (a + i) * 48 + 4; Arte.sabio(g, id, Arte.cuadro(E.modos?.[i] || '', t, i * 2.3), x, y - 29); });
     if (L.length < n - 1) rana(x0 + (a + L.length) * 48 + 10, y - 38, 1);
   } };
   return { pon, para, E, V, toca, lugar, get W() { return W; }, get H() { return H; }, get z() { return z; } };

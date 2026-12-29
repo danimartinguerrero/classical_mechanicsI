@@ -1,4 +1,4 @@
-// El elenco: los cuarenta y ocho posan en las gradas y el que se toca pasa al medallón.
+// El elenco: los cuarenta y ocho posan en las gradas, por gremios, y el que se toca pasa al carnet.
 const DICEN = {
   einstein: 'Se preguntó qué vería si persiguiera un rayo de luz, y el tiempo dejó de ser igual para todos.',
   newton: 'La historia de la manzana la contó él mismo. Que le diera en la cabeza ya es cosa nuestra.',
@@ -23,7 +23,8 @@ const DICEN = {
   kepler: 'Años peleándose con la órbita de Marte, hasta admitir que no era un círculo, sino una elipse.',
   boltzmann: 'Defendió que el calor son átomos en desorden cuando muchos no creían en los átomos. Su fórmula está en su tumba.',
   kovalevskaya: 'Encontró la tercera peonza que se puede resolver. Para salir de Rusia a estudiar tuvo que casarse.',
-  chatelet: 'Defendió que la energía va con el cuadrado de la velocidad, con bolas que se hundían en arcilla. Y tradujo a Newton.',  carnot: 'Con veintiocho años calculó lo máximo que puede dar una máquina de vapor. En vida no lo leyó casi nadie.',
+  chatelet: 'Defendió que la energía va con el cuadrado de la velocidad, con bolas que se hundían en arcilla. Y tradujo a Newton.',
+  carnot: 'Con veintiocho años calculó lo máximo que puede dar una máquina de vapor. En vida no lo leyó casi nadie.',
   joule: 'Cervecero y físico. Dicen que en su luna de miel llevaba un termómetro para medir el agua de una cascada.',
   clairaut: 'A los trece años ya leía en la Academia de Ciencias. De mayor calculó cuándo volvería el cometa Halley y falló por un mes.',
   pascal: 'Con diecinueve años empezó a construir una calculadora para ahorrarle sumas a su padre, que cobraba impuestos.',
@@ -48,8 +49,17 @@ const DICEN = {
   wu: 'Demostró que la naturaleza distingue la izquierda de la derecha. El Nobel fue para los dos que lo habían propuesto.',
   payne: 'Descubrió de qué están hechas las estrellas: de hidrógeno, casi todo. Le hicieron escribir que seguramente no era verdad.',
 };
+const GREMIOS = [
+  ['Mecánica', 'arquimedes galileo newton chatelet bernoulli lagrange hamilton kovalevskaya'],
+  ['Cielo y relatividad', 'copernico kepler poincare lorentz einstein payne rubin hawking'],
+  ['Calor y energía', 'pascal carnot joule clausius kelvin boltzmann gibbs planck'],
+  ['Electricidad y magnetismo', 'coulomb faraday maxwell tesla'],
+  ['Matemáticas', 'euler clairaut gauss laplace hilbert noether'],
+  ['Cuántica', 'bohr born schrodinger heisenberg dirac pauli feynman higgs'],
+  ['Núcleo y partículas', 'curie rutherford meitner fermi oppenheimer wu'],
+].map(([n, l]) => [n, l.split(' ')]);
 const Elenco = (() => {
-  const ORDEN = Object.keys(SABIOS); let hecho = false, t0 = 0;
+  const paso = () => parseInt(getComputedStyle(document.documentElement).getPropertyValue('--px')) || 2, claro = c => { let b = rgb(c); while ((.2126 * b[0] + .7152 * b[1] + .0722 * b[2]) / 255 < .58) b = mixc(b, [255, 255, 255], .06); return css(b); };
   // medallón de la Plaza Mayor, con el cielo dentro
   function medallon(cv, W = 60, H = 50) {
     cv.width = W; cv.height = H; const g = cv.getContext('2d'), r = dado(21), cx = W / 2, cy = H / 2 - .5, a = W / 2 - 1, b = H / 2 - 1; const F = (c, x, y, w = 1, h = 1) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
@@ -62,21 +72,33 @@ const Elenco = (() => {
     for (const [x, y] of [[14, 14], [44, 11], [48, 20], [11, 25], [30, 7], [37, 9], [20, 9]]) { F('#ffffff', x, y); if (r() < .5) { F('#8fa8f0', x - 1, y); F('#8fa8f0', x + 1, y); F('#8fa8f0', x, y - 1); F('#8fa8f0', x, y + 1); } }
   }
   function grada(e) {                                                             // una grada de piedra: sombra, canto con luz y frente con los nombres
-    const c = e.querySelector('.fondo'), z = Pincel.px(), w = ceil(e.offsetWidth / z), h = round(e.offsetHeight / z); if (!w || c._q === w + 'x' + h) return; c._q = w + 'x' + h; c.width = w; c.height = h; const g = c.getContext('2d'), r = dado(w + e.dataset.n * 7), y = 30;
+    const c = e.querySelector('.fondo'), z = paso(), w = ceil(e.offsetWidth / z), h = round(e.offsetHeight / z); if (!w || c._q === w + 'x' + h) return; c._q = w + 'x' + h; c.width = w; c.height = h; const g = c.getContext('2d'), r = dado(w + e.dataset.n * 7), y = 30;
     g.fillStyle = '#1a1038'; g.fillRect(0, 0, w, h); Pincel.vetas(g, r, 0, 0, w, y, ['#1e1340', '#241645', '#160d31', '#2a1a4a'], w * y / 22, 5, 34); g.fillStyle = 'rgba(8,5,28,.5)'; for (let x = 0; x < w; x += 1 + floor(r() * 4)) g.fillRect(x, 0, 3, 2 + floor(r() * 4));
     g.fillStyle = '#7a3f40'; g.fillRect(0, y - 3, w, h); Pincel.vetas(g, r, 0, y - 3, w, 4, ['#8f4f48', '#a35c4a', '#6e3740'], w / 5, 4, 20); Pincel.canto(g, r, 0, y - 3, w, false, '#c4735a', .7, 14);
     Pincel.canto(g, r, 0, y + 1, w, false, '#ffd9a0', .95, 16); Pincel.canto(g, r, 0, y + 2, w, false, '#f0b070', .8, 12); g.fillStyle = '#5b2f40'; g.fillRect(0, y + 3, w, h - y - 3); Pincel.vetas(g, r, 0, y + 3, w, h - y - 3, ['#653547', '#53293c', '#6e3b4a', '#4d2539'], w * (h - y) / 16, 5, 26); for (let x = floor(r() * 30); x < w; x += 26 + floor(r() * 30)) { g.fillStyle = '#3f1e34'; g.fillRect(x, y + 3, 1, h - y - 4); } g.fillStyle = '#2a1230'; g.fillRect(0, h - 1, w, 1);
   }
-  function columnas() { return innerWidth >= 1080 ? 8 : innerWidth >= 700 ? 6 : 4; }
-  function monta() {
-    const C = $('gradas'), n = columnas(); if (hecho === n) return; hecho = n; C.textContent = ''; C.style.setProperty('--n', n);
-    for (let i = 0; i < 24; i += n) { const f = crea('div', 'grada', '<canvas class="fondo" aria-hidden="true"></canvas>'); f.dataset.n = i; for (const id of ORDEN.slice(i, i + n)) { const s = SABIOS[id], b = crea('button', 'pose', `${Arte.ficha(id)}<span>${s.corto}</span>`); b.dataset.id = id; b.setAttribute('aria-label', s.n); b.onclick = () => elige(id, true); f.append(b); } C.append(f); }
+  // las gradas: cada gremio en su tramo, con las filas repartidas por igual. Se vuelven a montar si cambia lo que cabe en una
+  function gradas(C, toca) {
+    const q = crea('i', 'sonda'); C.append(q); const n = lim(floor(q.offsetWidth / (paso() === 2 ? 80 : 104)), 4, 8); q.remove();
+    if (C._n !== n) {
+      C._n = n; C.textContent = ''; let k = 0; for (const [t, L] of GREMIOS) {
+        const z = crea('section', 'gremio', `<h2>${t}</h2>`), m = ceil(L.length / ceil(L.length / n)); z.style.setProperty('--n', min(n, max(m, 4)));
+        for (let i = 0; i < L.length; i += m) { const f = crea('div', 'grada', '<canvas class="fondo" aria-hidden="true"></canvas>'); f.dataset.n = ++k; for (const id of L.slice(i, i + m)) { const b = crea('button', 'pose', `${Arte.ficha(id)}<span>${SABIOS[id].corto}</span>`); b.dataset.id = id; b.setAttribute('aria-label', `${SABIOS[id].n}. ${PODERES[id].n}`); b.onclick = () => toca(id); f.append(b); } z.append(f); } C.append(z);
+      }
+    }
+    C.querySelectorAll('.grada').forEach(grada);
   }
-  function elige(id, celebra) {
-    const s = SABIOS[id]; if (celebra) { Sonido.toca(id); G.sab = id; graba(); miSabio(); }
-    document.querySelectorAll('#gradas .pose').forEach(b => { const on = b.dataset.id === id; b.setAttribute('aria-pressed', on); b.firstElementChild.dataset.modo = on ? 'celebra' : ''; });
-    const v = $('elegido'); v.dataset.sab = id; v.dataset.modo = 'numero'; $('eNombre').textContent = s.n; $('eFechas').textContent = s.f; $('eDice').textContent = DICEN[id]; if (celebra && !calma.matches) $('eTexto').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260 });
+  // el carnet: quién es, cómo se llama su poder y qué hace. pie: los botones que lleva debajo
+  function carnet(F, id, { anima, botones = [] } = {}) {
+    const s = SABIOS[id], q = PODERES[id]; if (!F.firstElementChild?.nextElementSibling) { F.insertAdjacentHTML('beforeend', '<div class="retrato"><canvas class="med" aria-hidden="true"></canvas><canvas class="sab" width="41" height="32" data-modo="numero" aria-hidden="true"></canvas></div><div class="quienEs" aria-live="polite"><h2></h2><p class="fechas"></p><p class="don"></p></div><p class="frase"></p><div class="formu" aria-hidden="true"></div><p class="hace"></p><p class="hace salto"></p><div class="botones"></div>'); medallon(F.querySelector('.med')); const B = F.querySelector('.botones'); botones.forEach(([t, k, f]) => { const b = crea('button', 'losa', t); b.dataset.p = k; b.onclick = f; B.append(b); }); }
+    const e = c => F.querySelector(c); e('.retrato .sab').dataset.sab = id; F.style.setProperty('--c', claro(q.c)); e('h2').textContent = s.n.replace('-', '-\u2060'); e('.fechas').textContent = s.f; e('.don').textContent = q.n; e('.frase').textContent = DICEN[id]; e('.formu').innerHTML = tex(q.f, true); e('.hace').textContent = q.p; e('.salto').innerHTML = `<b>En El gran salto</b> ${esc(q.s)}`; Pincel.todo(F); Pincel.pinta(F); cabe(e('.formu'));
+    if (anima && !calma.matches) for (const x of F.children) if (!x.matches('.fp, .retrato, .botones')) x.animate([{ opacity: 0, transform: 'translateX(8px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'ease-out' });
   }
-  addEventListener('resize', () => { if (!$('elenco').hidden) { monta(); document.querySelectorAll('.grada').forEach(grada); elige(G.sab); } });
-  return { entra() { medallon($('medallon')); monta(); document.querySelectorAll('.grada').forEach(grada); elige(G.sab); }, sale() {}, medallon };
+  const cabe = e => { e.style.fontSize = ''; if (!e.offsetWidth) return; let k = parseFloat(getComputedStyle(e).fontSize); while (k > 11 && e.scrollWidth > e.clientWidth + 1) e.style.fontSize = --k + 'px'; };
+  const marca = (C, id) => C.querySelectorAll('.pose').forEach(b => { const on = b.dataset.id === id; b.setAttribute('aria-pressed', on); b.firstElementChild.dataset.modo = on ? 'celebra' : ''; });
+  // ---- la página
+  const pinta = anima => { marca($('gradas'), G.sab); carnet($('carnet'), G.sab, { anima, botones: [['Ver su poder', 'losa:elegida', () => Ensayo.abre(G.sab)]] }); };
+  const elige = id => { Sonido.toca(id); if (id === G.sab) return; G.sab = id; graba(); miSabio(); pinta(true); };
+  addEventListener('resize', () => { if (!$('elenco').hidden) { gradas($('gradas'), elige); pinta(); } });
+  return { entra() { gradas($('gradas'), elige); pinta(); }, sale() { Ensayo.cierra(); }, medallon, gradas, carnet, marca, claro, cabe };
 })();

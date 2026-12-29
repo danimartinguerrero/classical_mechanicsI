@@ -29,11 +29,11 @@ const Salto = (() => {
 
   // ---- la entrada
   function entrada() {
-    para(); X = null; pasa('entrada'); const s = S_(), n = hoy(), hecho = s.fin && s.fin.n === n, medio = !hecho && s.en && s.en.n === n && (s.en.r.length < 7 || s.en.cola?.length), d = new Date(); Subida.E.modo = ''; Subida.ve(hecho ? total(s.fin.r) : medio ? total(s.en.r) : 0);
+    para(); X = null; juega(); pasa('entrada'); const s = S_(), n = hoy(), hecho = s.fin && s.fin.n === n, medio = !hecho && s.en && s.en.n === n && (s.en.r.length < 7 || s.en.cola?.length), d = new Date(); Subida.E.modo = ''; Subida.ve(hecho ? total(s.fin.r) : medio ? total(s.en.r) : 0);
     $('saDia').textContent = `Salto ${n}, ${d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }).replace(',', '')}`;
     const racha = s.ult >= n - 1 ? s.racha : 0; $('saRacha').textContent = [racha > 1 ? `Llevas ${racha} días seguidos.` : '', s.mejor ? `Tu mejor salto: ${s.mejor} puntos, hasta ${Subida.tras(s.mejor)?.a || 'la torre'}.` : ''].filter(Boolean).join(' '); $('saRacha').hidden = !$('saRacha').textContent;
     $('saDice').textContent = hecho ? `Hoy ya has saltado: ${total(s.fin.r)} puntos, hasta ${Subida.tras(total(s.fin.r))?.a || 'la torre de la catedral'}. Mañana hay otro.` : 'Siete preguntas al día. Cuanto más rara sea tu respuesta, más alto salta la rana.';
-    $('saEmpieza').textContent = hecho ? 'Ver mi salto' : medio ? s.en.r.length < 7 ? `Seguir por la ${s.en.r.length + 1}` : 'Seguir' : 'Saltar'; $('saEmpieza').onclick = () => hecho ? conDatos(() => fin({ ...s.fin, dia: true })) : conDatos(() => empieza('dia', n, medio ? s.en : null));
+    $('saEmpieza').textContent = hecho ? 'Ver mi salto' : medio ? `Seguir${s.en.r.length < 7 ? ` por la ${s.en.r.length + 1}` : ''}${s.en.sab && s.en.sab !== G.sab && SABIOS[s.en.sab] ? ` con ${SABIOS[s.en.sab].corto}` : ''}` : 'Saltar'; $('saEmpieza').onclick = () => hecho ? conDatos(() => fin({ ...s.fin, dia: true })) : conDatos(() => empieza('dia', n, medio ? s.en : null));
     $('saReposo').setAttribute('aria-checked', !!s.calma); $('saProximo').hidden = !hecho; reloja();
     Pincel.todo($('saEntrada'));
   }
@@ -44,7 +44,7 @@ const Salto = (() => {
   const fundidas = {}, cat = id => SALTO[id] || (fundidas[id] ??= (() => { const [a, b] = id.split('+').map(k => SALTO[k]), une = c => c.r.map((x, i) => ({ ...x, _c: c.id, _i: i })); return { id, dos: [a, b], g: a.g, t: `${a.t}. O también: ${b.t[0].toLowerCase()}${b.t.slice(1)}`, d: 'Valen las respuestas de las dos.', q: [...new Set([...a.q, ...b.q])], r: [...une(a), ...une(b)], no: [...a.no, ...b.no].filter(x => ![a, b].some(c => c.r.some(y => y.a.some(z => [].concat(x.a).includes(z))))) }; })());
   const bien_ = (c, x) => lindo(x._c ? SALTO[x._c] : c, x.n), pts = x => x.p ?? PTS[x.k];
   function empieza(modo, n, en) {
-    clearInterval(cuenta); const sab = en?.sab && SABIOS[en.sab] ? en.sab : G.sab; X = { modo, n, L: en?.L || (modo === 'dia' ? delDia(n) : baraja(Object.keys(SALTO)).slice(0, 7)), r: en ? [...en.r] : [], cola: en?.cola || [], par: en?.par, reloj: modo === 'dia' || !S_().calma, sab, pod: en?.pod || Poder.nuevo(sab, 'salto'), y: {} }; if (modo === 'libre') Subida.ve(0); pasa('juego');
+    clearInterval(cuenta); const sab = en?.sab && SABIOS[en.sab] ? en.sab : G.sab; X = { modo, n, L: en?.L || (modo === 'dia' ? delDia(n) : baraja(Object.keys(SALTO)).slice(0, 7)), r: en ? [...en.r] : [], cola: en?.cola || [], par: en?.par, reloj: modo === 'dia' || !S_().calma, sab, pod: en?.pod || Poder.nuevo(sab, 'salto'), y: {} }; juega(sab); if (modo === 'libre') Subida.ve(0); pasa('juego');
     let queda = TOPE; if (en && en.t0) { queda = min(60, TOPE - (Date.now() - en.t0) / 1000); if (queda < 2) { queda = TOPE; if (en.rep !== undefined) X.cola.shift(); else X.r.push({ id: X.L[X.r.length].split('+')[0], i: null, k: 5 }); guarda(0); } } sigue(queda);
   }
   const guarda = t0 => { if (X.modo !== 'dia') return; S_().en = { n: X.n, r: X.r, t0, L: X.L, cola: X.cola, par: X.par, sab: X.sab, pod: X.pod, rep: X.rep }; graba(); };
@@ -70,7 +70,7 @@ const Salto = (() => {
     const z = $('saDon'); z.innerHTML = t ? /^</.test(t) ? t : `<p>${esc(t)}</p>` : ''; if (botones.length) { const g = crea('div', 'elige-uno'); botones.forEach(b => { const q = crea('button', 'losa', `<span>${esc(b.t)}${b.d ? `<small>${esc(b.d)}</small>` : ''}</span>`); q.dataset.p = b.p || 'losa:elegida'; q.onpointerdown = e => e.preventDefault(); q.onclick = () => b.f(); g.append(q); }); z.append(g); } z.hidden = !z.children.length; Pincel.todo(z); encuadra(); return z;
   }
   function fuerza() {
-    const b = $('saPoder'), ok = Poder.listo(X.sab, 'salto', X.pod); Poder.boton(b, X.sab, 'salto', X.pod, { no: !!X.y.usado });
+    const b = $('saPoder'), ok = Poder.listo(X.sab, 'salto', X.pod); $('saFuerza').classList.toggle('usado', !!X.y.usado); Poder.boton(b, X.sab, 'salto', X.pod, { no: !!X.y.usado });
     b.onclick = async () => {
       if (X.hecha || X.quieto || X.y.usado) return; if (!ok) { Sonido.toca('nada', { dura: .5, vol: .4 }); return pista(Poder.falta(X.sab, 'salto', X.pod)); }
       const V = X, y = X.y, pod = X.pod; let s = X.sab; if (s === 'poincare') s = Poder.otro('salto'); pod.c = 0; pod.usos = (pod.usos || 0) + 1; y.usado = s; fuerza(); pista(); const M = mano(V); X.quieto = true; if (X.sab === 'poincare') await M.fx({ otro: s }, 'poincare');
@@ -123,7 +123,7 @@ const Salto = (() => {
 
   // ---- hasta dónde has llegado
   function fin(d) {
-    if (X) Sonido.toca(total(d.r) ? 'cumbre' : 'nada'); para(); X = null; const t = total(d.r), h = Subida.tras(t), q = Subida.sigue(t), s = S_(), donde = h ? h.a : 'la torre de la catedral'; if (Subida.p !== t) Subida.ve(t); pasa('fin'); Subida.E.modo = t >= 187 ? 'celebra' : ''; setTimeout(() => { if (fase === 'fin') Subida.E.modo = ''; }, 3200);
+    if (X) Sonido.toca(total(d.r) ? 'cumbre' : 'nada'); para(); X = null; juega(SABIOS[d.sab] ? d.sab : null); const t = total(d.r), h = Subida.tras(t), q = Subida.sigue(t), s = S_(), donde = h ? h.a : 'la torre de la catedral'; if (Subida.p !== t) Subida.ve(t); pasa('fin'); Subida.E.modo = t >= 187 ? 'celebra' : ''; setTimeout(() => { if (fase === 'fin') Subida.E.modo = ''; }, 3200);
     $('saPuntos').innerHTML = `<b>${t}</b> ${t === 1 ? 'punto' : 'puntos'}`; $('saDonde').textContent = h ? `Has llegado hasta ${donde}` : 'La rana no se ha movido de la torre'; $('saFrase').textContent = h ? h.t : 'Hay días así. Otro vuelo y se arregla.'; $('saAlto').textContent = q ? `Estás a ${Subida.altura(t)} de casa. A ${num_(q.p - t, 'punto', 'puntos')} más tenías ${q.a.replace(/^donde .*/, 'el punto azul')}.` : `Estás a ${Subida.altura(t)} de casa. Más arriba no hay nada que ver.`;
     $('saLista').innerHTML = d.r.map(x => { const c = SALTO[x.id], a = x.i === null ? null : c.r[x.i]; return `<li>${astro(x.k)}<div><span>${esc(c.t)}</span><b>${x.n ? esc(x.n) : a ? esc(lindo(c, a.n)) : 'Sin respuesta'}</b>${x.s ? `<small>${esc(PODERES[x.s].n)}</small>` : ''}</div><em>${x.p ?? PTS[x.k]}</em></li>`; }).join('');
     const tx = `El gran salto${d.dia ? ` ${d.n}` : ', en vuelo libre'} · Eppur si croa\n${d.r.map(x => BOLA[x.k]).join('')} ${t} puntos${d.sab ? ` con ${SABIOS[d.sab].corto}` : ''}\nHe llegado hasta ${donde}. ¿Y tú?\n${ENLACE}`; $('saComparte').onclick = () => copia(tx, $('saComparte'), $('saCopia')); $('saCopia').hidden = true;

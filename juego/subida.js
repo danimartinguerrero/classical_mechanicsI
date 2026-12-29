@@ -84,7 +84,7 @@ const Subida = (() => {
     const ox = 57 - 23 * vuela, qx = x + ox + sx, qy = y + (1 - vuela) * 9 - vuela * 7 + sy + vuela * 1.8 * sin(t * .8 + 2); if (vuela > .3) { g.fillStyle = '#8b97c8'; for (let i = 0; i <= 14; i++) { const w = i / 14, X = x + 15 + (qx - 4 - x - 15) * w, Y = y - 14 + (qy - 13 - y + 14) * w + 7 * sin(w * PI) + sin(t * 1.1 + w * 5) * .8; if (i % 3 !== 2) g.fillRect(round(X), round(Y), 1, 1); } }
     const w = 42 + round(q * 4), h = 64 - round(q * 7), z = PZ['rana40' + k], i = Arte.L.rana; if (i) g.drawImage(i, z[1], z[2], 42, 64, round(x - w / 2), round(y - h), w, h);
     if (vuela > .5 || c > 0) for (const [j, [a, d]] of [[18, 37], [21, 36], [22, 40], [19, 41], [8, 36], [10, 39]].entries()) { const m = sin(t * (1.1 + j * .23) + j * 2); if (m > .5) { g.fillStyle = m > .88 ? '#ffffff' : ['#ffd98c', '#c9b6ff', '#cfe0ff'][j % 3]; g.fillRect(round(x - 21 + a), round(y - 64 + d), 1, 1); } }
-    const cas = lim((p - 62) / 10, 0, 1); Arte.sabio(g, G.sab, Arte.cuadro(e.modo, t), qx - 20, qy - 31); if (cas > 0) { burbuja(x - 1, y - 49, 18, cas); burbuja(qx + .5, qy - 21, 11, cas); }
+    const cas = lim((p - 62) / 10, 0, 1); Arte.sabio(g, quien(), Arte.cuadro(e.modo, t), qx - 20, qy - 31); if (cas > 0) { burbuja(x - 1, y - 49, 18, cas); burbuja(qx + .5, qy - 21, 11, cas); }
   }
   const PC = ['#ffd98c', '#fff3c8', '#c9b6ff', '#8fa8f0', '#ff9d8a'];
   function estela(dt) {

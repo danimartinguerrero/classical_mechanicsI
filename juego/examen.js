@@ -28,7 +28,7 @@ const Examen = (() => {
   // ---- en marcha
   function empieza(k, s, m) {
     const r = dado(s * 31 + 7), g = banco(k.tema, k.niv).map(l => baraja(l, r)), L = []; for (let i = 0; L.length < k.n; i++) for (const x of baraja(g, r)) if (x[i] && L.length < k.n) L.push(x[i]);
-    L.sort((a, b) => a.p.n - b.p.n); const sab = m?.sab || G.sab; X = { k, s, L: m?.L ? m.L.map(([id, i, e]) => ({ id, i, p: PREGUNTAS[id][i], ...e })) : L, i: m ? m.R.length : 0, R: m ? [...m.R] : [], comodin: !!m?.com, sab, pod: m?.pod || Poder.nuevo(sab, 'examen') }; if (X.i >= X.L.length) return nota(); pasa('curso'); Vistas.pon($('vFriso'), 'friso', { sem: s % 997 + 1, rana: 4 + floor(r() * (k.n + 1)), paso: X.i }); pregunta();
+    L.sort((a, b) => a.p.n - b.p.n); const sab = m?.sab || G.sab; X = { k, s, L: m?.L ? m.L.map(([id, i, e]) => ({ id, i, p: PREGUNTAS[id][i], ...e })) : L, i: m ? m.R.length : 0, R: m ? [...m.R] : [], comodin: !!m?.com, sab, pod: m?.pod || Poder.nuevo(sab, 'examen') }; juega(sab); if (X.i >= X.L.length) return nota(); pasa('curso'); Vistas.pon($('vFriso'), 'friso', { sem: s % 997 + 1, rana: 4 + floor(r() * (k.n + 1)), paso: X.i }); pregunta();
   }
   // un examen a medias se guarda en cada respuesta: su código, lo contestado, si la rana ya ha ayudado, el personaje con su energía y las preguntas, que un poder puede haber cambiado
   const total_ = k => banco(k.tema, k.niv).flat().length, extra = ({ v, quita, regalo }) => v === undefined && !quita && !regalo ? 0 : { v, quita, regalo };
@@ -68,7 +68,7 @@ const Examen = (() => {
     const m = L.map((q, i) => ({ q, r: R[i], i })).filter(x => !x.r.bien && !x.r.nada), Z = $('exRepaso'); Z.innerHTML = m.length ? `<h2>${m.length === 1 ? 'La que se escapó' : 'Las que se escaparon'}</h2>` + m.map(({ q, r }) => `<article><p class="de">${emblema(q.id)}<span>${de(q.id).corto}</span></p><h3>${prosa(q.p.q)}</h3>${r.e === null ? '' : `<p class="fue mal">${Icono('no', 1.6)}<span>${prosa(q.p.o[r.e])}</span></p>`}<p class="fue bien">${Icono('si', 1.6)}<span>${prosa(q.p.o[0])}</span></p><p>${prosa(q.p.x)}</p></article>`).join('') : '';
     Pincel.todo($('exNota')); Vistas.pon($('vNota'), 'muro', { modo: red >= 5 ? 'celebra' : 'chasco', vitor: red >= 9 });
   }
-  function entraAjustes() { Pregunta.suelta(); X = null; pasa('ajustes'); pintaAjustes(); const d = medio(); $('exSigue').hidden = !d; if (d) { $('exSigue').textContent = `Seguir el examen que dejaste (${d.m.R.length} de ${d.k.n})`; $('exSigue').onclick = () => empieza(d.k, d.s, d.m); } Pincel.todo($('exAjustes')); Vistas.pon($('vExamen'), 'fachada', { sem: 5, rana: floor(Math.random() * 5) }); }
+  function entraAjustes() { Pregunta.suelta(); X = null; juega(); pasa('ajustes'); pintaAjustes(); const d = medio(); $('exSigue').hidden = !d; if (d) { $('exSigue').textContent = `Seguir el examen que dejaste${d.m.sab && d.m.sab !== G.sab ? ` con ${SABIOS[d.m.sab].corto}` : ''} (${d.m.R.length} de ${d.k.n})`; $('exSigue').onclick = () => empieza(d.k, d.s, d.m); } Pincel.todo($('exAjustes')); Vistas.pon($('vExamen'), 'fachada', { sem: 5, rana: floor(Math.random() * 5) }); }
   $('exAtras').onclick = () => { if (fase === 'ajustes') ve('#'); else entraAjustes(); };
   $('exPasar').onclick = () => Pregunta.responde(null);
   $('vFriso').onclick = e => { if (Vistas.toca(e, $('vFriso'))) rana(); }; $('exRana').onclick = rana; $('vExamen').onclick = e => { if (Vistas.toca(e, $('vExamen'))) $('exPista').textContent = 'Esa es. Durante el examen estará en otro sitio.'; };

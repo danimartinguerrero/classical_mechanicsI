@@ -29,6 +29,10 @@ function recupera(d) {
   for (const b of BARAJAS) { G.cartas[b.id] = {}; for (const i in c[b.id] || {}) if (MAZOS[b.id][i] && [0, 1, 2].includes(c[b.id][i])) G.cartas[b.id][i] = c[b.id][i]; }
   if (!SABIOS[G.sab]) G.sab = 'einstein';
 }
+// con quién se juega: el personaje de la partida que está en marcha, que no se cambia hasta que acaba, o el elegido si no hay ninguna
+let enPartida = null; const quien = () => enPartida || G.sab;
+const juega = (id = null) => { enPartida = id; const n = SABIOS[quien()].n; document.querySelectorAll('.yo').forEach(a => { a.innerHTML = Arte.ficha(quien()); if (id) a.removeAttribute('href'); else a.setAttribute('href', '#elenco'); a.setAttribute('aria-label', `Juegas con ${n}.${id ? '' : ' Cambiar de personaje'}`); }); };
+const arriba = () => [...document.querySelectorAll('dialog[open]')].pop();                 // el cuadro que está por encima de todo
 
 // ---- científicos: orden en la hoja, nombre, fechas y a qué se dedican mientras esperan
 const SABIOS = Object.fromEntries(String.raw`
