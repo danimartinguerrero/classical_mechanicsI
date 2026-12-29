@@ -51,3 +51,7 @@ Cercana y con humor seco, sin perder el rigor. Primero lo entiende cualquiera; d
 - **Personajes:** nombre, fechas y nombre corto en `SABIOS` (`nucleo.js`); su frase en `DICEN` y su gremio en `GREMIOS` (`elenco.js`); el dibujo en `fuente-arte/cabezas.txt` y `cientificos.py`; el sonido en `fuente-sonido/poderes.py`.
 - **Poderes:** el nombre, el color, la fórmula y los textos en `poderes.js`; lo que hace en una pregunta, en `poderes-pregunta.js`; lo que hace en el salto, en `poderes-salto.js`; y la animación, en `efectos-mec.js`, `efectos-cal.js` o `efectos-cua.js`.
 - **Música y efectos** (`sonido/`): salen de `fuente-sonido/`; su `LEEME.md` explica cómo cambiarlos y a quién hay que citar.
+
+## Fuera de Claude
+
+`app/monta.py` prepara la misma versión para subirla a una dirección propia, instalable como app y jugable sin conexión. Los cambios se hacen aquí y luego se vuelve a montar: lo cuenta `app/LEEME.md`.

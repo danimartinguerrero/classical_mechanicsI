@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Aquí no hay ninguna rana · Eppur si croa</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1033">
+<meta name="robots" content="noindex">
+<style>
+html { background: #0b1033; color: #eef0ff; } body { min-height: 100dvh; margin: 0; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 24px; text-align: center; font: 20px/1.45 "Gill Sans", "Trebuchet MS", system-ui, sans-serif; }
+img { width: 192px; height: 192px; image-rendering: pixelated; border-radius: 34px; } h1 { font-size: 30px; text-wrap: balance; line-height: 1.1; margin: 0; color: #ffd98c; } p { margin: 0; max-width: 24em; } a { color: #0b1033; background: #ffd678; padding: 12px 22px; text-decoration: none; font-weight: 700; margin-top: 8px; }
+</style>
+</head>
+<body>
+<img id="rana" alt="La rana sobre la calavera" width="192" height="192">
+<h1>Aquí no hay ninguna rana</h1>
+<p>Has mirado en un rincón de la fachada que no existe. La de verdad está un poco más allá.</p>
+<a id="casa" href="./">Volver al juego</a>
+<script>
+// en una dirección del tipo usuario.github.io/juego/lo-que-sea, el juego está en la primera carpeta
+const c = location.pathname.split('/')[1], casa = /\.github\.io$|^localhost$/.test(location.hostname) && c && !/\./.test(c) ? `/${c}/` : '/', r = document.getElementById('rana');
+document.getElementById('casa').href = casa; r.onerror = () => r.remove(); r.src = casa + 'icono/192.png';
+</script>
+</body>
+</html>

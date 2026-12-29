@@ -15,6 +15,7 @@ const Portada = (() => {
     // el rótulo del personaje no se mete bajo el cartel ni se sale, y el gramófono queda entre la calavera y el rótulo más largo
     const borde = apa ? P.xS - 5 / E : W - 6 / E, medio = P.sab[0] + 20.5, largo = 136 / E, izq = min(medio - largo / 2, borde - largo); P.gra = [round(apa ? lim(P.sab[0] - 46, P.rana[0] + 64, max(P.rana[0] + 64, izq - 35)) : (P.rana[0] + 58 + P.sab[0]) / 2 - 17), P.sab[1] - 3];
     { const a = max(44, round(42 * E)); $('gramola').style.cssText = `left:${round((P.gra[0] + 17) * E - a / 2)}px;top:${round((P.gra[1] - 8) * E)}px;width:${a}px;height:${max(44, round(44 * E))}px`; }
+    P.maq = typeof Instala === 'undefined' ? null : Instala.pon(P, E);                     // la maquinita solo sale donde el juego se puede instalar
     M.style.cssText = `left:${round((P.sab[0] - 4) * E)}px;top:${round((P.sab[1] - 2) * E)}px;width:${round(49 * E)}px;height:${round(34 * E)}px;--tope:${floor((borde - medio) * E)}px`;
     capa.cielo = hoja(W, H, k => { k.fillStyle = '#0a1030'; k.fillRect(0, ag, W, H); for (let y = ag - 400; y > 0; y -= 320) for (let x = 0; x < W; x += 640) Arte.pon(k, 'espacio', x, y - 320); ancho(k, 'cielo', ag - 400); Arte.pon(k, 'galaxia', ...P.gal); });
     capa.ciudad = hoja(W, H, k => { ancho(k, 'sierra', ag - 126); ancho(k, 'ciudad', ag - 190); });
@@ -58,7 +59,7 @@ const Portada = (() => {
     g.drawImage(capa.orilla, 0, 0);
     const a = gesto(t, croa, 1.3); Arte.pon(g, 'rana62' + a, ...P.rana);
     for (const [i, [u, v]] of [[28, 57], [33, 56], [35, 62], [30, 64], [13, 56], [16, 60], [14, 62]].entries()) { const m = sin(t * (1.1 + i * .23) + i * 2); if (m > .55) { const x = P.rana[0] + u, y = P.rana[1] + v; g.fillStyle = m > .9 ? '#ffffff' : ['#ffd98c', '#c9b6ff', '#cfe0ff'][i % 3]; g.fillRect(x, y, 1, 1); if (m > .93) { g.globalAlpha = .55; g.fillRect(x - 1, y, 3, 1); g.fillRect(x, y - 1, 1, 3); g.globalAlpha = 1; } } }
-    gramola(t); Arte.sabio(g, G.sab, Arte.cuadro(P.sobre ? 'numero' : '', t), ...P.sab);
+    gramola(t); if (P.maq) Instala.pinta(g, P.maq, t); Arte.sabio(g, G.sab, Arte.cuadro(P.sobre ? 'numero' : '', t), ...P.sab);
     Arte.pon(g, 'encina', apa ? -6 : -62, apa ? min(-52, H - 400) : -52);
     for (const o of luc) { o.a += (azar() - .5) * .5; o.x += cos(o.a) * .22; o.y += sin(o.a) * .12; if (o.x < -4) o.x = W + 3; if (o.x > W + 4) o.x = -3; o.y = lim(o.y, gr - 34, min(H - 3, gr + 34)); if (o.y === gr - 34 || o.y === min(H - 3, gr + 34)) o.a = -o.a; const m = sin(t * o.v * 1.6 + o.f); if (m < .1) continue; const x = round(o.x), y = round(o.y); g.fillStyle = `rgba(214,255,140,${m > .7 ? .22 : .1})`; g.fillRect(x - 2, y - 1, 6, 4); g.fillRect(x - 1, y - 2, 4, 6); g.fillStyle = m > .5 ? '#f4ffb8' : '#a8d86a'; g.fillRect(x, y, 2, 2); }
     Arte.pon(g, 'rotulo', ...P.rot); const b = gesto(t, eco, 0); if (b !== 'a') Arte.pon(g, 'rana26' + b, P.rot[0] + 199, P.rot[1] + 4);
@@ -73,5 +74,5 @@ const Portada = (() => {
   const sale = () => { viva = false; cancelAnimationFrame(reloj); };
   const toca = e => { const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / E, y = (e.clientY - r.top) / E, [a, b] = P.rana; if (x > a && x < a + 64 && y > b && y < b + 98 || x > P.rot[0] + 195 && x < P.rot[0] + 230 && y > P.rot[1] && y < P.rot[1] + 50) { pide = true; if (calma.matches) { Sonido.toca('croa'); pinta(4); } } };
   addEventListener('resize', () => { if (viva && mide() && calma.matches) pinta(4); }); Sonido.alCambiar = () => { if (viva && calma.matches && capa.cielo) pinta(4); };
-  return { entra, sale, toca, sobre: v => { P.sobre = v; } };
+  return { entra, sale, toca, sobre: v => { P.sobre = v; }, recoloca() { if (viva && capa.cielo && mide() && calma.matches) pinta(4); } };
 })();
