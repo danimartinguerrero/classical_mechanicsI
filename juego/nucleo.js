@@ -123,13 +123,15 @@ const Pincel = (() => {
     apagada: { b: '#a08a94', v: ['#96808c', '#aa959e', '#8f7a86', '#b09ca4'], l: '#cbbcc2', m: '#b8a6ae', s: '#6c5868', o: '#30223c' },
     noche: { b: '#26357e', v: ['#2b3c8a', '#212e70', '#30429a', '#243278'], l: '#7f92e6', m: '#4b5db4', s: '#18225a', o: '#080c28' },
   };
+  // la misma losa, en el color de cada personaje: siempre lo bastante clara para que se lea encima
+  const gama = c => LOSA[c] ??= (() => { let b = rgb(c); const luz = q => (.2126 * q[0] + .7152 * q[1] + .0722 * q[2]) / 255; while (luz(b) < .56) b = mixc(b, [255, 255, 255], .06); const t = (k, x) => css(mixc(b, x > 0 ? [255, 250, 232] : [24, 8, 44], k)); return { b: css(b), v: [t(.09, -1), t(.16, 1), t(.13, -1), t(.09, 1)], l: t(.72, 1), m: t(.4, 1), s: t(.4, -1), o: t(.8, -1) }; })();
   const F = (g, c) => { g.fillStyle = c; };
   const esquinas = (g, w, h, r) => { const n = [[0, 0], [1, 0], [0, 1]]; if (r() < .6) n.push([2, 0]); if (r() < .6) n.push([0, 2]); for (const [a, b] of n) { g.clearRect(a, b, 1, 1); g.clearRect(w - 1 - a, b, 1, 1); g.clearRect(a, h - 1 - b, 1, 1); g.clearRect(w - 1 - a, h - 1 - b, 1, 1); } };
   const vetas = (g, r, x, y, w, h, C, n, l0 = 2, l1 = 14) => { for (let i = 0; i < n; i++) { const l = min(w, l0 + floor(r() * r() * l1 + r() * 3)); F(g, C[floor(r() * C.length)]); g.fillRect(x + floor(r() * (w - l + 1)), y + floor(r() * h), l, 1); } };
   const canto = (g, r, x, y, l, v, c, k = .86, m = 8) => { F(g, c); let i = 0; while (i < l) { const q = 1 + floor(r() * m); if (r() < k) g.fillRect(x + (v ? 0 : i), y + (v ? i : 0), v ? 1 : min(q, l - i), v ? min(q, l - i) : 1); i += q; } };
   const T = {
     losa(g, w, h, r, e) {
-      const c = LOSA[e] || LOSA['']; F(g, c.o); g.fillRect(0, 2, w, h - 2); F(g, c.b); g.fillRect(0, 0, w, h - 2); vetas(g, r, 1, 1, w - 2, h - 4, c.v, w * h / 15);
+      const c = e[0] === '#' ? gama(e) : LOSA[e] || LOSA['']; F(g, c.o); g.fillRect(0, 2, w, h - 2); F(g, c.b); g.fillRect(0, 0, w, h - 2); vetas(g, r, 1, 1, w - 2, h - 4, c.v, w * h / 15);
       for (let i = 0; i < w * h / 700; i++) { const x = floor(r() * w * .85), y = 1 + floor(r() * (h - 7)), k = c.v[floor(r() * 4)]; for (let j = 0; j < 3; j++) { F(g, k); g.fillRect(x + floor(r() * 4), y + j, min(w - x - 5, 4 + floor(r() * 10)), 1); } }
       canto(g, r, 0, h - 3, w, false, c.s, .95); canto(g, r, w - 1, 1, h - 3, true, c.s, .9, 5); canto(g, r, w - 2, 2, h - 5, true, c.s, .3, 4); canto(g, r, 0, 1, w, false, c.m, .7); canto(g, r, 0, 0, w, false, c.l, .93, 12); canto(g, r, 0, 1, h - 4, true, c.l, .8, 6); canto(g, r, 1, 1, h - 5, true, c.m, .4, 4);
       for (let i = 0, n = 1 + floor(r() * 2 + w / 90); i < n; i++) { const x = 5 + floor(r() * (w - 14)), l = 2 + floor(r() * 3), ab = r() < .5; if (ab) { F(g, c.s); g.fillRect(x, 0, l, 1); F(g, c.m); g.fillRect(x, 1, l, 1); } else { F(g, c.o); g.fillRect(x, h - 3, l, 1); F(g, c.s); g.fillRect(x, h - 4, l, 1); } }

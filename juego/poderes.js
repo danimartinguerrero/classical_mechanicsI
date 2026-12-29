@@ -177,7 +177,7 @@ const Poder = (() => {
   function boton(b, sab, modo, d, o = {}) {
     const ok = listo(sab, modo, d), n = tope(sab, modo), q = PODERES[sab]; if (b.dataset.sab !== sab) { b.dataset.sab = sab; b.innerHTML = `<i class="asoma">${Arte.ficha(sab, 'quieto')}</i><span class="tx"><b>${q.n}</b><i class="pila" aria-hidden="true"></i></span>`; }
     b.classList.toggle('lista', ok && !o.no); b.querySelector('.pila').innerHTML = rango(n, i => `<i class="${i < d.c ? 'si' : ''}"></i>`).join(''); b.style.setProperty('--c', q.c); b.querySelector('.sab').dataset.modo = ok && !o.no ? 'numero' : 'quieto';
-    b.setAttribute('aria-label', `${q.n}, el poder de ${SABIOS[sab].corto}. ${ok ? 'Está listo.' : `Le faltan ${num_(n - d.c, 'acierto', 'aciertos')}.`}`); Pincel.pinta(b, ok && !o.no ? 'losa:poder' : 'losa:noche'); return ok;
+    b.setAttribute('aria-label', `${q.n}, el poder de ${SABIOS[sab].corto}. ${ok ? 'Está listo.' : `Le faltan ${num_(n - d.c, 'acierto', 'aciertos')}.`}`); Pincel.pinta(b, 'losa:' + (ok && !o.no ? q.c : 'noche')); return ok;
   }
   const falta = (sab, modo, d) => { const n = tope(sab, modo) - d.c; return `Se recarga con los aciertos. ${n === 1 ? 'Te falta uno.' : `Te faltan ${n}.`}`; };
   return { P, S, tope, nuevo, listo, carga, boton, falta, otro, DE_RELOJ };
