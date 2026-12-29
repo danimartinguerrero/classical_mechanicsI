@@ -4,7 +4,7 @@
 const Efecto = (() => {
   const D = {}, vivos = new Set(); let ahora = () => performance.now() / 1000;
   // ---- útiles de dibujo: todo en casillas enteras
-  let g, W, H, z, dt = 0; const U = {
+  let g, W, H, z, dt = 0; const cruza = []; const U = {
     get g() { return g; }, get W() { return W; }, get H() { return H; }, get z() { return z; }, get dt() { return dt; },
     F(c, x, y, w = 1, h = 1) { g.fillStyle = c; g.fillRect(round(x), round(y), round(w), round(h)); },
     // línea sin suavizar, por tramos
@@ -31,16 +31,25 @@ const Efecto = (() => {
     hash: (a, b = 0) => { let h = Math.imul(floor(a) + 374761393, 668265263) ^ Math.imul(floor(b) + 1274126177, 2246822519); h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; },
     nube(x, y) { const i = floor(x), j = floor(y), a = suave(x - i), b = suave(y - j), h = U.hash; return mez(mez(h(i, j), h(i + 1, j), a), mez(h(i, j + 1), h(i + 1, j + 1), a), b); },
     ease: u => 1 - (1 - lim(u, 0, 1)) ** 3, brota: u => { u = lim(u, 0, 1); return 1 + 2.2 * (u - 1) ** 3 + 1.2 * (u - 1) ** 2; },
-    // un campo pintado a pinceladas: f(x, y) da de 0 a 1 y C son los colores, de menos a más ('' es transparente). Las pinceladas son siempre las mismas
+    // un campo pintado a pinceladas: f(x, y) da de 0 a 1 y C son los colores, de menos a más ('' es transparente). Las pinceladas son siempre las mismas. Con f = null repite lo último que pintó
     campo(k, f, C, x0 = 0, y0 = 0, w = W, h = H) {
       w = ceil(w); h = ceil(h); let q = lienzos.get(k); if (!q || q.w !== w || q.h !== h) { const e = document.createElement('canvas'); e.width = w; e.height = h; const G_ = e.getContext('2d'), i = G_.createImageData(w, h), r = dado(w * 7 + h), R = []; for (let y = 0; y < h; y++) for (let x = 0; x < w;) { const l = min(w - x, 2 + floor(r() * r() * 9)); R.push(x, y, l); x += l; } q = { w, h, e, G: G_, i, b: new Uint32Array(i.data.buffer), R: new Int16Array(R) }; lienzos.set(k, q); }
-      const P = C._p ??= new Uint32Array(C.map(c => { if (!c) return 0; const m = c.match(/[\d.]+/g), h_ = c[0] === '#' ? [...rgb(c), 1] : m.map(Number); return (round((h_[3] ?? 1) * 255) << 24 | h_[2] << 16 | h_[1] << 8 | h_[0]) >>> 0; })), n = P.length, { R, b } = q; for (let i = 0; i < R.length; i += 3) { const x = R[i], y = R[i + 1], l = R[i + 2], v = f(x0 + x + l / 2, y0 + y), c = P[v <= 0 ? 0 : v >= 1 ? n - 1 : v * n | 0], a = y * w + x; for (let j = 0; j < l; j++) b[a + j] = c; } q.G.putImageData(q.i, 0, 0); g.drawImage(q.e, round(x0), round(y0));
+      const P = C._p ??= new Uint32Array(C.map(c => { if (!c) return 0; const m = c.match(/[\d.]+/g), h_ = c[0] === '#' ? [...rgb(c), 1] : m.map(Number); return (round((h_[3] ?? 1) * 255) << 24 | h_[2] << 16 | h_[1] << 8 | h_[0]) >>> 0; })), n = P.length, { R, b } = q; if (f) { for (let i = 0; i < R.length; i += 3) { const x = R[i], y = R[i + 1], l = R[i + 2], v = f(x0 + x + l / 2, y0 + y), c = P[v <= 0 ? 0 : v >= 1 ? n - 1 : v * n | 0], a = y * w + x; for (let j = 0; j < l; j++) b[a + j] = c; } q.G.putImageData(q.i, 0, 0); } g.drawImage(q.e, round(x0), round(y0));
     },
     // lienzo aparte que se va apagando, para estelas
     estela(k, a = .1) { let e = lienzos.get(k); if (!e || e.width !== W || e.height !== H) { e = document.createElement('canvas'); e.width = W; e.height = H; lienzos.set(k, e); } const q = e.getContext('2d'); q.globalCompositeOperation = 'destination-out'; q.fillStyle = `rgba(0,0,0,${a})`; q.fillRect(0, 0, W, H); q.globalCompositeOperation = 'source-over'; return q; },
     ve(k) { g.drawImage(lienzos.get(k), 0, 0); },
     // polígono relleno, sin suavizar
-    poli(c, Q) { let a = 1e9, b = -1e9; for (const q of Q) { a = min(a, q[1]); b = max(b, q[1]); } a = max(0, ceil(a - .5)); b = min(H - 1, floor(b - .5)); g.fillStyle = c; for (let y = a; y <= b; y++) { const X = [], v = y + .5; for (let i = 0, j = Q.length - 1; i < Q.length; j = i++) { const [x0, y0] = Q[j], [x1, y1] = Q[i]; if (y0 <= v !== y1 <= v) X.push(x0 + (v - y0) / (y1 - y0) * (x1 - x0)); } X.sort((p, q) => p - q); for (let i = 0; i + 1 < X.length; i += 2) { const p = round(X[i]), q = round(X[i + 1]); if (q > p) g.fillRect(p, y, q - p, 1); } } },
+    poli(c, Q) {
+      const n = Q.length; let a = 1e9, b = -1e9, p0 = 0, q0 = 0, y0 = 0; for (const q of Q) { a = min(a, q[1]); b = max(b, q[1]); } a = max(0, ceil(a - .5)); b = min(H - 1, floor(b - .5)); g.fillStyle = c;
+      const echa = y => { if (q0 > p0) g.fillRect(p0, y0, q0 - p0, y - y0); };   // las filas iguales se pintan de una vez
+      for (let y = a; y <= b; y++) {
+        const v = y + .5; let k = 0; for (let i = 0, j = n - 1; i < n; j = i++) { const A = Q[j], B = Q[i]; if (A[1] <= v !== B[1] <= v) { const x = A[0] + (v - A[1]) / (B[1] - A[1]) * (B[0] - A[0]); let m = k++; while (m && cruza[m - 1] > x) { cruza[m] = cruza[m - 1]; m--; } cruza[m] = x; } }
+        const p = k === 2 ? round(cruza[0]) : 0, q = k === 2 ? round(cruza[1]) : 0; if (p !== p0 || q !== q0) { echa(y); p0 = p; q0 = q; y0 = y; }
+        if (k > 2) for (let i = 0; i + 1 < k; i += 2) { const x0 = round(cruza[i]), x1 = round(cruza[i + 1]); if (x1 > x0) g.fillRect(x0, y, x1 - x0, 1); }
+      }
+      echa(b + 1);
+    },
     // chispas que salen de un golpe dado hace t segundos, y la onda que deja
     chispas(x, y, t, n, C, v = 70, cae = 110, s = 1) { if (t < 0 || t > .95) return; for (let i = 0; i < n; i++) { const d = .3 + U.hash(i, s) * .6; if (t > d) continue; const a = U.hash(i, s + 7) * TAU, q = v * (.25 + U.hash(i, s + 3)), l = t < d * .45 ? 2 : 1; U.F(C[min(C.length - 1, floor(t / d * C.length))], x + cos(a) * q * t, y + sin(a) * q * t + cae * t * t, l, l); } },
     onda(x, y, t, c, r = 40, d = .5, k = 1) { if (t < 0 || t > d) return; const u = U.ease(t / d); g.globalAlpha = 1 - t / d; U.aro(c, x, y, r * u, r * u * k, t < d * .4 ? 2 : 1); g.globalAlpha = 1; },
@@ -75,7 +84,7 @@ const Efecto = (() => {
       const f = Arte.cuadro('numero', T), j = SABIOS[s.sab].i; g.imageSmoothingEnabled = false; if (!s.som || s.som._f !== f) { const o = s.som || document.createElement('canvas'); o.width = 41; o.height = 32; const q = o.getContext('2d'); q.drawImage(Arte.L.elenco, f * 41, j * 32, 41, 32, 0, 0, 41, 32); q.globalCompositeOperation = 'source-in'; q.fillStyle = '#ffffff'; q.fillRect(0, 0, 41, 32); o._f = f; s.som = o; }
       g.save(); g.beginPath(); g.rect(0, 0, W, y + 31 * e); g.clip(); g.globalAlpha = .9; const X = round(x), Y = round(y); for (const [p, q] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) g.drawImage(s.som, X + p, Y + q, 41 * e, 32 * e); g.globalAlpha = 1; g.drawImage(Arte.L.elenco, f * 41, j * 32, 41, 32, X, Y, 41 * e, 32 * e); g.restore();
     }
-    if (!s.grito) { const q = s.grito = crea('div', 'grito', `<b>${PODERES[s.sab].n}</b><span>${tex(PODERES[s.sab].f, true)}</span>`); q.style.setProperty('--c', c); s.e.append(q); Sonido.toca('poder', { tono: s.sab === 'poincare' ? 1.12 : 1 }); setTimeout(() => Sonido.toca(s.sab, { vol: .8 }), 260); if (ap) { q.classList.add('ap'); const lx = W * .25 + 20.5 * e + 4; q.style.left = lx * z + 'px'; q.style.top = (y0 + hb / 2 - W * .085 * .24) * z + 'px'; q.style.width = (W * .975 - lx) * z + 'px'; } else q.style.top = (y0 + hb + W * .0425 + 9) * z + 'px'; const b_ = q.firstElementChild; let k = parseFloat(getComputedStyle(b_).fontSize); while (k > 22 && b_.scrollWidth > b_.clientWidth + 1) b_.style.fontSize = --k + 'px'; const f = q.lastElementChild; k = parseFloat(getComputedStyle(f).fontSize); while (k > 12 && f.scrollWidth > f.clientWidth + 1) f.style.fontSize = --k + 'px'; }
+    if (!s.grito) { const q = s.grito = crea('div', 'grito', `<b>${PODERES[s.sab].n}</b><span>${tex(PODERES[s.sab].f, true)}</span>`); q.style.setProperty('--c', c); s.e.append(q); Sonido.toca('poder', { tono: s.sab === 'poincare' ? 1.12 : 1 }); setTimeout(() => Sonido.toca(s.sab, { vol: .8 }), 260); if (ap) { q.classList.add('ap'); const lx = W * .25 + 20.5 * e + 4; q.style.left = lx * z + 'px'; q.style.top = (y0 + hb / 2 - W * .085 * .24) * z + 'px'; q.style.width = (W * .975 - lx) * z + 'px'; } else q.style.top = (y0 + hb + W * .0425 + 9) * z + 'px'; const b_ = q.firstElementChild; let k = parseFloat(getComputedStyle(b_).fontSize); while (k > 22 && b_.scrollWidth > b_.clientWidth + 1) b_.style.fontSize = --k + 'px'; b_.classList.toggle('chico', k < 40); const f = q.lastElementChild; k = parseFloat(getComputedStyle(f).fontSize); while (k > 12 && f.scrollWidth > f.clientWidth + 1) f.style.fontSize = --k + 'px'; }
     const n = U.ease((T - .16) / .3), m = 1 - b; s.grito.style.opacity = min(1, n * 1.4) * m; s.grito.firstElementChild.style.transform = `translateX(${((1 - n) * 90 - (T - .4) * 5 - b * 60).toFixed(1)}px)`; s.grito.lastElementChild.style.opacity = suave(T, .34, .56); s.grito.lastElementChild.style.transform = `translateX(${((1 - U.ease((T - .3) / .3)) * 60 - (T - .4) * 3).toFixed(1)}px)`;
   }
 

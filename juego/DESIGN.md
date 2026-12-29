@@ -58,7 +58,9 @@ Las referencias son cinco paisajes de pixel art: árboles oscuros que enmarcan, 
 ## Components
 
 - **La rana sobre la calavera** es la marca. No se cambia el dibujo; sí parpadea, croa y se le encienden las estrellas de las cuencas.
-- **Los científicos** son de cuerpo entero, delgados y cada uno con su cara y su gesto: quieto, parpadeo, su número, celebración y chasco.
+- **Los científicos** son 48, de cuerpo entero, delgados y cada uno con su cara y su gesto: quieto, parpadeo, su número, celebración y chasco.
+- **Los poderes** ocupan la pantalla entera. Primero, el corte: el personaje la cruza con el nombre y la fórmula. Después, su efecto, que actúa sobre las opciones o el reloj de verdad y cuenta su física. Menos de cuatro segundos, y un toque lo salta.
+- **El botón del poder** lleva la cara asomada y una pila debajo. Con su color cuando está listo; en azul noche, mientras se recarga.
 - **Los modelos** de las cartas se mueven a su paso natural, sin pulso artificial.
 - **El gramófono** de la portada y el altavoz de las demás páginas encienden y apagan el sonido. Enseñan lo que pasa de verdad: si el navegador no lo deja sonar, salen apagados.
 
@@ -68,11 +70,12 @@ Las referencias son cinco paisajes de pixel art: árboles oscuros que enmarcan, 
 - Una pieza por lugar, en bucle y sin costura. Al cambiar de sitio se funden, y al volver sigue por donde iba.
 - Con una carta en la mano, la música se aleja como si sonara en otra sala. Los momentos grandes (posarse en un astro, la nota, ganar la ruleta) la apartan del todo.
 - Los efectos son del decorado: la rana croa, la ruleta suena clavo a clavo y cada científico tiene el suyo. Nada de pitidos de interfaz.
+- Los poderes suenan a tráiler: golpe grave al lanzarlos, y luego lo que pide cada uno (hielo, viento, chispas, granos de arena).
 - Nunca suena nada antes del primer toque. Si está apagado, no se descarga.
 
 ## Do's and Don'ts
 
-- Sí: transiciones que casi no se noten, y todo quieto si el sistema pide menos movimiento.
+- Sí: transiciones que casi no se noten, y todo quieto si el sistema pide menos movimiento. En ese caso, el poder hace lo suyo sin animación.
 - Sí: el foco del teclado, visible en todas partes.
 - No: música genérica de fondo, ni canciones de otros.
 - No: emojis ni caracteres sueltos como iconos, texto con degradado, cristal esmerilado, tarjetas dentro de tarjetas.

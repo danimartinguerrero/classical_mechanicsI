@@ -21,13 +21,24 @@ Un juego de Física hecho con los apuntes de la carrera. El nombre junta el «Ep
 | La ruleta | Plaza Mayor | De una a seis personas por turnos: unos contra otros, o todos contra la calavera |
 | El gran salto | De la catedral al borde del universo | Reto diario de siete preguntas abiertas. Cuanto más rara la respuesta, más sube la rana |
 
+## Personajes y poderes
+
+Hay 48 científicos y científicas, en siete gremios. Cada uno tiene un poder sacado de lo que hizo de verdad, con un efecto distinto en las preguntas (examen y ruleta) y en El gran salto.
+
+- Se empieza con el poder cargado. Se gasta de una vez y se recarga con cuatro aciertos en el examen y con tres en la ruleta y en el salto (a Joule le bastan dos).
+- Ayuda, pero no gana la partida: quita opciones, da tiempo, perdona un fallo o cambia lo que vale el riesgo.
+- El personaje no se puede cambiar a mitad de partida.
+- En la baraja no hay poderes: ahí nadie corrige, lo que vale es lo que se cuentan los dos.
+- «Ver su poder», en la página de personajes, lo enseña con una pregunta de prueba que no cuenta.
+
 ## Voz
 
 Cercana y con humor seco, sin perder el rigor. Primero lo entiende cualquiera; después, la versión de especialista. Se tutea.
 
 ## Lo que no puede pasar
 
-- Términos que no se han dado en la carrera (nada de ecuaciones de campo ni de Schrödinger) ni básicos de relleno.
+- Términos que no se han dado en la carrera (nada de ecuaciones de campo ni de Schrödinger) ni básicos de relleno. Las fórmulas de los poderes son la excepción: salen de la vida de cada personaje y nadie pregunta por ellas.
+- Dos poderes que hagan lo mismo, o uno que regale la buena sin más. Tiene que costar algo, o haber que fijarse.
 - Las ecuaciones con nombre van en «Ecuaciones y símbolos», no en las asignaturas.
 - Nombres de compañeros o de profesores.
 - Textos que se corten o se pisen en un móvil de 360 px.
@@ -37,4 +48,6 @@ Cercana y con humor seco, sin perder el rigor. Primero lo entiende cualquiera; d
 - **Cartas** (`cartas/*.js`): `[nivel, término, modelo, parámetros, valores, divulgativa, especializada, fórmula]`. El modelo es el nombre de una función de `sims/`.
 - **Preguntas** (`datos/preguntas.js`): una por línea, `nivel | pregunta | buena | cuatro malas | por qué`. La buena va siempre la primera; el juego las baraja.
 - **El gran salto** (`datos/salto.js`): cada categoría lleva cinco líneas, de la respuesta que dice todo el mundo (10 puntos) a la que no dice nadie (100). Las respuestas se separan con `;`, los sinónimos con `|` y la explicación con `~`. La línea que empieza por `!` recoge las que no valen y por qué. El corrector usa esa misma lista, no hay que tocarlo.
+- **Personajes:** nombre, fechas y nombre corto en `SABIOS` (`nucleo.js`); su frase en `DICEN` y su gremio en `GREMIOS` (`elenco.js`); el dibujo en `fuente-arte/cabezas.txt` y `cientificos.py`; el sonido en `fuente-sonido/poderes.py`.
+- **Poderes:** el nombre, el color, la fórmula y los textos en `poderes.js`; lo que hace en una pregunta, en `poderes-pregunta.js`; lo que hace en el salto, en `poderes-salto.js`; y la animación, en `efectos-mec.js`, `efectos-cal.js` o `efectos-cua.js`.
 - **Música y efectos** (`sonido/`): salen de `fuente-sonido/`; su `LEEME.md` explica cómo cambiarlos y a quién hay que citar.
