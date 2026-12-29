@@ -1,9 +1,9 @@
 # Monta la versión con dirección propia: el mismo juego de juego/, sin nada de Claude, de Google ni de otras webs, listo para subirlo a cualquier sitio.
 #   python3 monta.py [--en https://la-direccion/del-juego/] [carpeta]
 # La dirección solo hace falta para la tarjeta que sale al compartir el enlace; el juego funciona igual en cualquier otra.
-import os, re, sys, json, glob, shutil, hashlib, base64
+import os, re, sys, json, glob, shutil, hashlib, base64; from urllib.parse import urlparse
 A = os.path.dirname(os.path.abspath(__file__)) + '/'; J = os.path.normpath(A + '..') + '/'; R = sys.argv[1:]
-EN = R.pop(R.index('--en') + 1) if '--en' in R else 'https://danimartinguerrero.github.io/eppur-si-croa/'; R = [r for r in R if r != '--en']; S = os.path.abspath(R[0] if R else A + 'sitio') + '/'
+EN = R.pop(R.index('--en') + 1) if '--en' in R else 'https://eppursicroa.github.io/'; R = [r for r in R if r != '--en']; S = os.path.abspath(R[0] if R else A + 'sitio') + '/'; assert EN.startswith('https://') and EN.endswith('/'), 'La dirección va con https:// delante y / al final'
 QUE = 'El juego de Física de la rana de Salamanca: 288 cartas, un examen, una ruleta para jugar con amigos y un salto al día. Con 48 personajes, cada uno con su poder. Gratis y en español.'
 BUSCA = 'Eppur si croa: el juego de Física de la rana de Salamanca'
 if os.path.isdir(S): assert os.path.exists(S + 'sw.js') or not os.listdir(S), f'{S} no parece un sitio montado por aquí'; [shutil.rmtree(S + f) if os.path.isdir(S + f) else os.remove(S + f) for f in os.listdir(S) if f != '.git']
@@ -56,7 +56,7 @@ M = {'name': 'Eppur si croa', 'short_name': 'Eppur si croa', 'description': QUE,
      'shortcuts': [{'name': n, 'url': './#' + k, 'icons': [{'src': f'icono/{k}.png', 'sizes': '96x96', 'type': 'image/png'}]} for k, n in (('salto', 'El gran salto'), ('examen', 'El examen'), ('ruleta', 'La ruleta'), ('baraja', 'La baraja'))],
      'screenshots': [{'src': f'capturas/{k}{x}.png', 'sizes': medida(f'{A}capturas/{k}{x}.png'), 'type': 'image/png', 'form_factor': t, 'label': n} for x, t in (('', 'narrow'), ('-ancha', 'wide')) for k, n in CAP if os.path.exists(f'{A}capturas/{k}{x}.png')]}
 pon('manifest.webmanifest', json.dumps(M, ensure_ascii=False, indent=1) + '\n')
-pon('404.html', cambia(lee(A + '404.html'))); pon('.nojekyll', ''); pon('README.md', lee(A + 'LEEME-sitio.md').replace('__EN__', EN)); pon('sitemap.xml', f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>{EN}</loc></url></urlset>\n')
+pon('404.html', lee(A + '404.html').replace('__CASA__', urlparse(EN).path)); pon('.nojekyll', ''); pon('README.md', lee(A + 'LEEME-sitio.md').replace('__EN__', EN)); pon('sitemap.xml', f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>{EN}</loc></url></urlset>\n')
 
 # ---- las huellas: la versión cambia si cambia cualquier archivo, y el móvil solo se baja lo que haya cambiado
 huella = lambda f: base64.b64encode(hashlib.sha256(open(S + f, 'rb').read()).digest()).decode(); SOLO = ('tarjeta.png', '404.html', 'README.md', 'sitemap.xml', '.nojekyll', 'libre/LICENCIAS.txt', 'sw.js')

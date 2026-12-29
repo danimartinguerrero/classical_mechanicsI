@@ -9,7 +9,7 @@ python3 juego/app/monta.py --en https://la-direccion/del-juego/ carpeta-de-salid
 ```
 
 - Sale una carpeta de 12 MB que se puede subir tal cual a cualquier sitio que sirva archivos (GitHub Pages, Cloudflare Pages, Netlify…). No necesita servidor propio.
-- La dirección solo se usa para la tarjeta que aparece al compartir el enlace. Sin `--en` pone la de GitHub Pages.
+- La dirección solo se usa para la tarjeta que aparece al compartir el enlace y para la página de error. Sin `--en` pone `https://eppursicroa.github.io/`, que es la suya.
 - Los cambios se hacen siempre en `juego/`, nunca en la carpeta montada. Después se vuelve a montar y se sube entera.
 
 ## Qué hay
