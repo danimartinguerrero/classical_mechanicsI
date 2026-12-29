@@ -163,14 +163,16 @@
 
   // media vuelta por el círculo unidad: de 1 a −1. Y todo cambia de signo
   D.euler = K => {
-    const { W, H } = U, X = W / 2, Y = K.cy, R = min(W * .3, H * .27), t1 = 1.4, z = U.z, c = K.capa('fx-negativo'), o = `${(X - R) * z}px ${Y * z}px`; K.anima(c, [{ clipPath: `circle(0px at ${o})` }, { clipPath: `circle(${hypot(W, H) * z}px at ${o})`, offset: .42 }, { clipPath: `circle(${hypot(W, H) * z}px at ${o})`, offset: .62 }, { clipPath: `circle(0px at ${o})` }], { delay: t1 * 1000, duration: 1150, easing: 'ease-in-out' }); K.son('listo', t1, { tono: .8 }); rango(6, i => K.son('tecla', .25 + i * .19, { tono: 1 + i * .12, vol: .5 }));
+    const { W, H } = U, X = W / 2, Y = K.cy, R = min(W * .3, H * .27), t1 = 1.4; K.son('listo', t1, { tono: .8 }); rango(6, i => K.son('tecla', .25 + i * .19, { tono: 1 + i * .12, vol: .5 }));
     return { d: 2.75, velo: .87, ventanas: false, f(t, u) {
-      const a = 1 - suave(u, .93, 1), th = PI * suave(t, .22, t1), n = ease(t / .3), x = X + cos(th) * R, y = Y - sin(th) * R; g_(a, () => {
+      const a = 1 - suave(u, .93, 1), gi = t => PI * suave(t, .22, t1), th = gi(t), n = ease(t / .3), x = X + cos(th) * R, y = Y - sin(th) * R; g_(a, () => {
         for (let i = -9; i <= 9; i++) { F(al('#7f6fd0', .28), X + i * R / 3, 0, 1, H); F(al('#7f6fd0', .28), 0, Y + i * R / 3, W, 1); } F('#c8b8ff', 0, Y, W, 1); F('#c8b8ff', X, 0, 1, H); aro('#6a4fb0', X, Y, R * n, R * n, 1); for (let i = 0; i <= th * 40; i++) { const q = i / 40; F(Efecto.arco(q / PI), X + cos(q) * R - 1, Y - sin(q) * R - 1, 3, 3); }
-        // seno a la derecha y coseno hacia abajo, saliendo del mismo giro
-        let p, q; for (let i = 0; i < 130; i++) { const v = th - i * .055; if (v < 0) break; const e = 1 - i / 130, sx = X + R + 14 + i * .62, sy = Y - sin(v) * R, cx = X + cos(v) * R, cy = Y + R + 14 + i * .62; g_(e, () => { if (p) L('#ff8fe0', ...p, sx, sy, 2); if (q) L('#7fe0ff', ...q, cx, cy, 2); }); p = [sx, sy]; q = [cx, cy]; } g_(.6, () => { for (let i = x; i < X + R + 14; i += 4) F('#ff8fe0', i, y, 2, 1); for (let i = y; i < Y + R + 14; i += 4) F('#7fe0ff', x, i, 1, 2); });
+        // seno a la derecha y coseno hacia abajo, saliendo del mismo giro, sobre un papel que no deja de correr
+        let p, q; for (let i = 0; i < 130; i++) { if (i * .014 > t) break; const v = gi(t - i * .014), e = 1 - i / 130, sx = X + R + 14 + i * .62, sy = Y - sin(v) * R, cx = X + cos(v) * R, cy = Y + R + 14 + i * .62; g_(e, () => { if (p) L('#ff8fe0', ...p, sx, sy, 2); if (q) L('#7fe0ff', ...q, cx, cy, 2); }); p = [sx, sy]; q = [cx, cy]; } g_(.6, () => { for (let i = x; i < X + R + 14; i += 4) F('#ff8fe0', i, y, 2, 1); for (let i = y; i < Y + R + 14; i += 4) F('#7fe0ff', x, i, 1, 2); });
         poli(al('#ff6fd0', .22), [[X, Y], ...rango(24, i => [X + cos(th * i / 23) * R * .34, Y - sin(th * i / 23) * R * .34])]); flecha('#ffffff', X, Y, x, y, 2, 6); luz('#ff6fd0', x, y, 17, .8); bola('#ffffff', x, y, 4); const e = max(3, round(R / 14)); if (t < t1 * .4) cifra('#ffe07a', '1', X + R + 7, Y - e * 6, e); if (t > t1 - .1) { const k = brota((t - t1 + .1) / .3); cifra('#ffe07a', '−1', X - R - e * 7 - 4, Y - e * 6 - 2 * k, e); }
-      }); onda(X - R, Y, t - t1, '#ffffff', W * .7, .5); chispas(X - R, Y, t - t1, 30, ['#ffffff', '#ff6fd0', '#ffe07a'], 120, 0);
+        // y si se le suma uno, cero
+        const w = suave(t, t1 + .42, t1 + .86); if (w > 0) { flecha('#ffe07a', X - R, Y, X - R + R * w, Y, 3, 7); if (w > .3) cifra('#ffe07a', '+1', X - R * .5 - e * 3.5, Y + 6, e); const v = t - t1 - .86; if (v > 0) { const k = brota(v / .25); luz('#ffe07a', X, Y, 30 * k, .8); cifra('#ffffff', '0', X + 6, Y + 7, e + 1); onda(X, Y, v, '#ffe07a', R, .5); } }
+      }); onda(X - R, Y, t - t1, '#ffffff', W * .7, .5); U.negativo(X - R, Y, hypot(W, H) * (suave(t, t1, t1 + .5) - suave(t, t1 + .68, t1 + 1.15))); chispas(X - R, Y, t - t1, 30, ['#ffffff', '#ff6fd0', '#ffe07a'], 120, 0);
     } };
   };
 
