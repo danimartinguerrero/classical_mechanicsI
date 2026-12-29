@@ -2,7 +2,17 @@
 
 El juego es el mismo de `juego/`. Lo que hay aquí le quita lo que lo ataba a Claude, a Google y a otras webs, y le añade lo necesario para instalarlo como app y jugar sin conexión.
 
+## Dónde está
+
+En https://eppursicroa.github.io, que sale del repositorio público `eppursicroa/eppursicroa.github.io`. Para ponerla al día se monta encima de una copia de ese repositorio y se sube a su rama `main`. GitHub la publica solo, en un par de minutos.
+
+```bash
+python3 juego/app/monta.py ../eppursicroa.github.io
+```
+
 ## Montarla
+
+Para llevarla a otra dirección:
 
 ```bash
 python3 juego/app/monta.py --en https://la-direccion/del-juego/ carpeta-de-salida

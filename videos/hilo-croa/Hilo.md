@@ -16,7 +16,7 @@ Es un juego de Física y se llama Eppur si croa. Os lo enseño. Ponedle sonido.
 El nombre junta el «Eppur si muove» que se le atribuye a Galileo con la rana escondida en la fachada de la Universidad de Salamanca, que también está sobre una calavera. En el logo, entre las dos hacen de «o».
 
 Se juega aquí, en móvil o en ordenador:
-https://claude.ai/artifact/eppur-si-croa-NXPjBLsoNaZyZdnhcnjEnd
+https://eppursicroa.github.io
 ```
 
 ## 3 · `3. La baraja.mp4`
@@ -84,7 +84,7 @@ Está hecho a partir de mis apuntes y con ayuda de Claude. Solo la rana necesit�
 
 Y un reto: jugad el salto de hoy y contadme aquí vuestra respuesta más rara.
 
-https://claude.ai/artifact/eppur-si-croa-NXPjBLsoNaZyZdnhcnjEnd
+https://eppursicroa.github.io
 ```
 
 ## Si ya habías publicado el hilo de la baraja

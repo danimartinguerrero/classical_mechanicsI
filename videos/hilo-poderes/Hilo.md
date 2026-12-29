@@ -31,7 +31,7 @@ Ojo con Hawking: las respuestas falsas se van evaporando, como sus agujeros negr
 
 Y se han hecho la foto de Solvay en la Plaza Mayor. Los diez que salían en la de 1927 están delante, en medio o detrás, como entonces. ¿Quiénes son?
 
-https://claude.ai/artifact/eppur-si-croa-NXPjBLsoNaZyZdnhcnjEnd
+https://eppursicroa.github.io
 ```
 
 ## La solución de la foto, por si preguntan
