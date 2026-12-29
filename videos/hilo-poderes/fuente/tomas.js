@@ -41,7 +41,7 @@ module.exports = {
     await lanza(x.p, id); await x.cuadros(Math.round(a * 60)); await x.empieza(); await x.cuadros(Math.round((b - a) * 60));
   } },
 };
-module.exports.TROZO = TROZO;
+Object.assign(module.exports, { TROZO, PREG, lanza, abre: examen });   // los usa también el tráiler
 // ---- lo que se pinta aparte (escena.js)
 const muro = async x => { await x.escena(); await x.p.evaluate(() => { Escena.muro(); }); await x.cuadros(4); await x.p.evaluate(() => Escena.desde()); };
 Object.assign(module.exports, {

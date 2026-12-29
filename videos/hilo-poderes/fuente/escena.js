@@ -118,5 +118,5 @@ const Escena = (() => {
     });
     capa.src = url; capa.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'; await capa.decode(); raiz.prepend(capa);
   }
-  return { muro, nuevos, nombres, rotulo, foto, rompe, desde, FILAS };
+  return { muro, nuevos, nombres, rotulo, foto, rompe, desde, FILAS, casilla, pano, hoja, tono };   // las cuatro últimas las usa el tráiler
 })();
