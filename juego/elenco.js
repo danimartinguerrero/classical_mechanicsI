@@ -98,7 +98,7 @@ const Elenco = (() => {
   const marca = (C, id) => C.querySelectorAll('.pose').forEach(b => { const on = b.dataset.id === id; b.setAttribute('aria-pressed', on); b.firstElementChild.dataset.modo = on ? 'celebra' : ''; });
   // ---- la página
   const pinta = anima => { marca($('gradas'), G.sab); carnet($('carnet'), G.sab, { anima, botones: [['Ver su poder', 'losa:elegida', () => Ensayo.abre(G.sab)]] }); };
-  const elige = id => { Sonido.toca(id); if (id === G.sab) return; G.sab = id; graba(); miSabio(); pinta(true); };
+  const elige = id => { Sonido.toca(id, { espera: 900 }); if (id === G.sab) return; G.sab = id; graba(); miSabio(); pinta(true); };
   addEventListener('resize', () => { if (!$('elenco').hidden) { gradas($('gradas'), elige); pinta(); } });
   return { entra() { gradas($('gradas'), elige); pinta(); }, sale() { Ensayo.cierra(); }, medallon, gradas, carnet, marca, claro, cabe };
 })();

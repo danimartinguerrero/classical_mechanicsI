@@ -1,0 +1,152 @@
+# El sonido de los poderes: el golpe de tráiler con el que se lanzan, las texturas de sus efectos y la firma de los veinticuatro personajes nuevos.
+from efectos import *
+from efectos import _tt
+from numba import njit
+
+
+# ---- materiales
+@njit(cache=True)
+def _ventana(x, f, k):                                                      # filtro de banda que se puede mover muestra a muestra
+    y = np.empty(x.size); a = b = 0.
+    for i in range(x.size): g = np.tan(np.pi * min(f[i], 21000.) / 48000); q = 1 / (1 + g * (g + k)); v = x[i] - b; u = q * a + g * q * v; w = b + g * q * a + g * g * q * v; a = 2 * u - a; b = 2 * w - b; y[i] = k * u
+    return y
+
+
+def aire(d, F, q=1.2, vol=None, k=0):                                       # viento, vapor o agua: ruido por una ventana que se mueve. F: puntos (0–1, Hz)
+    n = int(d * SR); u = np.arange(n) / n; f = np.exp(np.interp(u, *zip(*[(a, np.log(b)) for a, b in F]))); return _ventana(np.random.default_rng(k).standard_normal(n), f, 1 / q) * (np.sin(np.pi * u) ** .8 if vol is None else np.interp(u, *zip(*vol))) * np.minimum(1, np.minimum(u, 1 - u) * d / .008)
+def metal(m, d, brillo=1900):                                               # metal grave de tráiler: se abre de golpe y se cierra
+    n = int(d * SR); u = np.arange(n) / n; f = hz(m); x = sum(S.osc('sierra', f * r, n) for r in (.9965, 1., 1.0042)) / 3; return (filtro(x, 'low', 420, 3) * np.exp(-u * 2.2) + filtro(x, 'low', brillo) * np.exp(-u * 7) * .9) * np.minimum(1, u * d / .006) * np.minimum(1, (1 - u) * d / .1)
+def crujido(g, f, d=.02):                                                   # una grieta: chasquido y un tono de cristal que se apaga
+    t = _tt(d * 7); return (filtro(g.standard_normal(t.size), 'band', [1400, 7000]) * np.exp(-t / .004) * .9 + np.sin(2 * np.pi * f * t) * np.exp(-t / d) * .5) * np.minimum(1, t / .0004)
+def bongo(f): t = _tt(.34); return (np.sin(2 * np.pi * (f * t + f * .10 * .02 * (1 - np.exp(-t / .02)))) * np.exp(-t / .065) + .35 * np.sin(2 * np.pi * f * 2.14 * t) * np.exp(-t / .03) + filtro(np.random.default_rng(int(f)).standard_normal(t.size), 'band', [900, 5000]) * np.exp(-t / .006) * .5) * np.minimum(1, t / .0008)
+def vidrio(f, d=1.6): t = _tt(d); return sum(a * np.sin(2 * np.pi * f * r * t + k) * np.exp(-t / T) for k, (r, a, T) in enumerate(((1, 1, .55), (1.002, .7, .6), (2.76, .16, .16), (4.07, .07, .07)))) * np.minimum(1, t / .012) * np.minimum(1, (d - t) / .1) * .4
+def nieve(k): t = _tt(.26); g = np.random.default_rng(k); x = np.zeros(t.size); [x.__setitem__(slice(i, i + 150), x[i:i + 150] + g.standard_normal(150) * np.exp(-np.arange(150) / 34) * g.uniform(.3, 1)) for i in (g.beta(1.6, 2.2, 46) * (t.size - 200)).astype(int)]; return filtro(filtro(x, 'high', 900), 'low', 5200)
+def suena(p, t, k, w, v, d, pan=0., g=1., **q): e = {x: q.pop(x) for x in ('sala', 'nave', 'eco') if x in q}; p.pon(t, inst(k).nota(w, v, d, **q), g, pan, **{**R, **e})   # una nota, con sus ajustes
+
+
+# ---- el poder: se lanza, se carga y lo que suena mientras dura
+def poder(p):                                                               # el aire se retira, golpe de metales y subgrave, y una estela
+    t = .16; p.pon(0, S.soplo(.16, 260, 5600, 2.4), .50, sala=.2); golpe(p, t, 1.05, 'D2'); p.pon(t, S.choque(1.2), .22, sala=.2, nave=.2); p.pon(t, metal('D2', 1.1), .34, 0, sala=.2, nave=.2); p.pon(t, metal('A2', .9, 1500), .16, .2, sala=.2, nave=.2)
+    for w, v, q in (('D3', .95, .15), ('A3', .75, -.3), ('D4', .5, .3)): suena(p, t, 'trompa', w, v, .40, q, 1.1, atq=.012, rel=.6, brillo=2600, nave=.35)
+    p.pon(t + .05, desliza(1.25, ((0, 'D3'), (.25, 'D2'), (1, 'A0')), np.sin, ((0, 0), (.08, 1), (1, 0))), .30); caja(p, t + .06, 'D5 A5 D6 F#6', .13, .045)
+def listo(p): [p.pon(i * .05, inst('celesta').nota(w, .7, .9), 1.1, -.2 + .15 * i, sala=.2, nave=.35) for i, w in enumerate('D5 F#5 A5 D6'.split())]; toca(p, .15, 'D6', 'glock', .5, .1, 1.1, .1, nave=.5)
+def madera(p): p.pon(.002, S.madera(410), .60, -.05, sala=.35); p.pon(.004, S.madera(640), .25, .05, sala=.35); p.pon(.003, S.tamboril(), .22, sala=.3, nave=.05)
+def abismo(p):                                                              # algo muy grande se lo va tragando todo
+    x = inst('uh').nota('D3', .6, 1.1, atq=.02, rel=.5)[:, ::-1]; p.pon(0, x[:, -int(.75 * SR):] * np.linspace(0, 1, int(.75 * SR)) ** 1.5, 1., nave=.5); t = .55
+    p.pon(t, desliza(2.1, ((0, 'D3'), (.18, 'D2'), (1, 'D1')), lambda x: np.sin(x) + .35 * np.sin(2 * x) + .16 * np.sin(3 * x), ((0, 0), (.05, 1), (.4, .8), (1, 0))), .46); p.pon(t, metal('D2', 1.6, 900), .20, sala=.2, nave=.4); p.pon(.1, aire(2.3, ((0, 900), (.25, 420), (1, 70)), 1., ((0, 0), (.22, 1), (1, 0)), 3), .40, nave=.3); [suena(p, t + .1, 'chelos_s', w, .42, 1.3, q, atq=.3, rel=1.2, brillo=1300, nave=.6) for w, q in (('D2', -.3), ('A2', .3), ('Eb3', 0))]
+def viento(p):                                                              # una racha, con su silbido
+    p.pon(0, aire(1.9, ((0, 260), (.38, 1250), (.6, 800), (1, 300)), 1.3, k=1), .50, -.55, sala=.2, nave=.2); p.pon(.12, aire(1.9, ((0, 300), (.42, 1700), (1, 380)), 1.6, k=2), .42, .55, sala=.2, nave=.2); p.pon(.1, aire(1.7, ((0, 620), (.4, 1180), (.62, 940), (1, 560)), 26, k=3), 2.1, .1, sala=.2, nave=.4)
+def zumbe(p):                                                               # la corriente que entra y sale de una bobina
+    n = int(1.9 * SR); u = np.arange(n) / n; f = 98 * 2 ** (np.interp(u, (0, .5, 1), (0, 12, 12)) / 12); x = S.osc('sierra', f) * .6 + S.osc('p50', f * 1.003) * .4; a = np.sin(np.pi * u) ** .6 * (.55 + .45 * np.sin(2 * np.pi * np.cumsum(4 + 9 * u) / SR)); p.pon(0, (filtro(x, 'low', 700, 3) + .35 * filtro(x, 'low', 2400) * u) * a, .30, 0, sala=.25, nave=.1); [p.pon(t, chispa(.07), .30 * v, q, sala=.3) for t, v, q in ((.62, .6, -.4), (.95, .8, .3), (1.3, 1, -.1))]
+def hielo(p):                                                               # grietas que corren, y el frío
+    g = np.random.default_rng(21); [p.pon(t, crujido(g, g.uniform(1700, 4200), g.uniform(.01, .035)), .34 * g.uniform(.25, 1) ** 1.4, g.uniform(-.8, .8), sala=.3, nave=.25) for t in np.sort(np.concatenate([g.beta(1.3, 1.6, 34) * 1.25, .05 + g.exponential(.05, 7)]))]
+    p.pon(0, aire(2.0, ((0, 2600), (.5, 5200), (1, 6800)), .9, k=4), .07, nave=.4); [p.pon(.35 + i * .13, vidrio(hz(w)), .13, .5 - .25 * i, sala=.1, nave=.6) for i, w in enumerate('E7 D7 B6 A6 E6'.split())]
+def vapor(p):                                                               # la máquina da tres golpes y silba
+    for i, t in enumerate((0., .46, .86)): v = .8 + .1 * i; p.pon(t, S.madera(300), .45 * v, -.1, sala=.35); p.pon(t + .01, S.tamboril(), .45 * v, sala=.25); p.pon(t + .05, aire(.38, ((0, 2600), (.15, 1500), (1, 500)), .8, ((0, 0), (.04, 1), (.3, .45), (1, 0)), 5 + i), .42 * v, .35 * (-1) ** i, sala=.3, nave=.15); p.pon(t + .23, S.madera(210), .25 * v, .15, sala=.35)
+    for w, q in (('F#5', -.3), ('A5', .3), ('D6', 0)): p.pon(1.24, inst('flauta').nota(w, .55, .55, tono=lambda t: -1.2 * np.exp(-t / .05), atq=.05, rel=.25), 1., q, sala=.3, nave=.45)
+    p.pon(1.22, aire(.75, ((0, 3000), (1, 3600)), .8, k=9), .12, sala=.3, nave=.2)
+def brasa(p):                                                               # el hilo se va poniendo al rojo
+    p.pon(0, aire(2.1, ((0, 160), (.7, 760), (1, 420)), 1., ((0, 0), (.7, 1), (1, 0)), 11), .60, sala=.2, nave=.1); g = np.random.default_rng(12); [p.pon(t, crujido(g, g.uniform(500, 1500), .006), .26 * g.uniform(.2, 1) * min(1, .3 + t), g.uniform(-.6, .6), sala=.3) for t in np.sort(g.beta(2.2, 1.6, 40) * 1.9)]; [suena(p, 0, k, w, .5, 1.5, q, atq=1., rel=.6, brillo=1700, nave=.5) for k, w, q in (('chelos_s', 'D3', -.3), ('chelos_s', 'A3', .3), ('violas', 'F#4', 0))]
+def polvo(p):                                                               # polvo de estrellas: notas sueltas que suben
+    g = np.random.default_rng(31); E = [midi(w) for w in 'D5 E5 F#5 A5 B5 D6 E6 F#6 A6 B6 D7 F#7'.split()]; T = np.sort(g.beta(1.1, 1.5, 26)) * 1.5
+    for i, t in enumerate(T): m = E[int(np.clip(round(i / 25 * 9 + g.normal(0, 1.4)), 0, 11))]; q = g.uniform(-.85, .85); v = .5 + .5 * g.random(); p.pon(t, S.cajita(m, v=.6) * .16 * v if i % 3 else inst('celesta').nota(m, .4 + .25 * v, .7) * .8, 1., q, nave=.6, eco=.18)
+def contador(p):                                                            # el contador Geiger, de muchos a pocos
+    g = np.random.default_rng(41); t = .02; k = _tt(.006)
+    while t < 2.: p.pon(t, (np.sin(2 * np.pi * 2050 * k) + .4 * np.sin(2 * np.pi * 3300 * k)) * np.exp(-k / .0011), .30 * g.uniform(.45, 1), g.uniform(-.25, .35), sala=.25); t += g.exponential(.026 + .06 * t)
+    p.pon(0, desliza(2., ((0, 'D4'), (.5, 'E4'), (1, 'D4')), lambda x: np.sin(x) + .3 * np.sin(2.01 * x)), .009, nave=.4)
+def cadena(p):                                                              # uno, tres, nueve, veintisiete…
+    g = np.random.default_rng(51); t = 0.
+    for j, n in enumerate((1, 3, 9, 22, 34)):
+        for i in range(n): a = t + (g.uniform(0, .17) if j else 0); w = ('D3', 'A3', 'D4', 'F#4', 'A4', 'D5')[min(5, int(g.integers(0, 2)) + j)]; p.pon(a, inst('pizz').nota(w, .5 + .1 * j, .2), .9 / n ** .35, g.uniform(-.9, .9) * min(1, j / 2), sala=.3, nave=.1); j > 1 and p.pon(a, burbuja(300 + 700 * g.random()), .07, g.uniform(-.8, .8), sala=.3)
+        t += .24 - .012 * j
+    p.pon(t - .06, desliza(1.1, ((0, 'D3'), (.2, 'D2'), (1, 'A0')), np.sin, ((0, 0), (.03, 1), (1, 0))), .5); p.pon(t - .06, filtro(np.random.default_rng(8).standard_normal(int(.9 * SR)), 'low', 620) * np.exp(-_tt(.9) / .16), .32, sala=.3, nave=.3)
+def cristal(p):                                                             # se rompe
+    g = np.random.default_rng(61); t = _tt(.3); p.pon(0, filtro(g.standard_normal(t.size), 'band', [2200, 9500]) * np.exp(-t / .03) * np.minimum(1, t / .0006), .42, sala=.35, nave=.2); p.pon(0, S.madera(260), .35, sala=.3)
+    for x in np.concatenate([g.uniform(0, .05, 9), .05 + g.beta(1.1, 2.4, 26) * .95]): d = g.uniform(.03, .16); k = _tt(d * 6); f = g.uniform(2300, 6800); p.pon(x, (np.sin(2 * np.pi * f * k) + .5 * np.sin(2 * np.pi * f * 1.47 * k)) * np.exp(-k / d) * np.minimum(1, k / .0008), .085 * g.uniform(.3, 1), g.uniform(-.8, .8), sala=.3, nave=.3)
+def granos(p):                                                              # cien bolas que caen y se reparten
+    g = np.random.default_rng(71); [p.pon(t, S.madera(f), .20 * g.uniform(.4, 1), g.uniform(-.7, .7), sala=.3, nave=.05) for t, f in zip(np.sort(g.beta(1.5, 1.9, 74)) * 1.75, g.choice((880, 990, 1175, 1320, 1480, 1760), 74, p=(.34, .24, .17, .12, .08, .05)))]
+def mecanismo(p):                                                           # ruedas dentadas
+    for i in range(21): t = .02 + i * .085; p.pon(t, S.madera((1700, 1350)[i % 2]), .20, .35 * (-1) ** i, sala=.3); i % 3 == 0 and p.pon(t, S.madera(620), .24, -.3, sala=.35); i % 6 == 0 and p.pon(t, S.madera(330), .34, .2, sala=.35)
+    p.pon(0, aire(1.8, ((0, 420), (.5, 560), (1, 430)), 3., k=15), .16, sala=.3); p.pon(1.80, timbre(1174.7, 1.2), .26, .1, sala=.3, nave=.35)
+def destello(p): p.pon(0, desliza(.42, ((0, 'D7'), (.12, 'A6'), (1, 'D5')), np.sin, ((0, 0), (.04, 1), (1, 0))), .14, -.4, sala=.2, nave=.4); p.pon(.03, vidrio(hz('D6'), 1.1), .24, .1, nave=.5); p.pon(.10, vidrio(hz('A6'), 1.1), .16, .4, nave=.6); p.pon(0, aire(.4, ((0, 7000), (1, 2200)), 1.4, ((0, 1), (1, 0)), 6), .12, .2, nave=.3)
+
+
+# ---- los personajes nuevos, cada uno con lo suyo
+def carnot(p):                                                              # la máquina de vapor, y París
+    for i, t in enumerate((0., .34)): p.pon(t, S.tamboril(), .30, sala=.25); p.pon(t + .03, aire(.24, ((0, 2300), (1, 600)), .8, ((0, 0), (.05, 1), (1, 0)), i), .32, .3 * (-1) ** i, sala=.3); p.pon(t + .17, S.madera(240), .22, sala=.35)
+    for t, w, d in ((.62, 'A4', .16), (.80, 'D5', .16), (.98, 'F#5', .30), (1.30, 'E5', .55)): suena(p, t, 'acordeon', w, .5, d, .15, 1.1)
+    suena(p, .62, 'acordeon', 'D4', .32, .62, -.2); suena(p, 1.30, 'acordeon', 'A3', .32, .55, -.2)
+def joule(p):                                                               # hijo de cerveceros: el tapón, el chorro y la espuma
+    p.pon(.02, plof(), .55, -.1, sala=.3); p.pon(.02, desliza(.07, ((0, 'D4'), (1, 'D5'))), .20, -.1, sala=.3); [p.pon(.28 + i * .062, burbuja(300 + 26 * i + 60 * (i % 3)), .16, -.2 + .04 * i, sala=.3) for i in range(13)]; p.pon(.30, aire(1.15, ((0, 1500), (1, 3600)), .9, ((0, 0), (.3, .6), (.8, 1), (1, 0)), 7), .10, .2, sala=.25); toca(p, 1.16, 'D4+A4+F#5', 'laud', .62, .1, .8, .1); p.pon(1.16, vidrio(hz('A6'), .8), .16, .3, nave=.3)
+def clairaut(p):                                                            # el cometa: llega, pasa y se va, de un oído al otro
+    n = int(1.7 * SR); u = np.arange(n) / n; f = hz('A5') * 2 ** (np.interp(u, (0, .42, .58, 1), (0, .8, -4.2, -5)) / 12); a = np.exp(-((u - .5) / .23) ** 2); x = (np.sin(2 * np.pi * np.cumsum(f * (1 + .004 * np.sin(2 * np.pi * 6 * u * 1.7))) / SR) + .16 * np.sin(4 * np.pi * np.cumsum(f) / SR)) * a; q = (np.interp(u, (0, .35, .65, 1), (-.9, -.6, .6, .9)) + 1) * np.pi / 4; p.pon(0, np.stack([x * np.cos(q), x * np.sin(q)]) * 1.4, .13, nave=.35)
+    p.pon(.35, aire(1.1, ((0, 1300), (.45, 5000), (1, 1500)), 1.1, k=8), .13, .1, nave=.2); caja(p, .95, 'D7 A6 F#6 E6 D6 A5', .11, .10, .7); toca(p, .50, 'D4+A4 - F#4+D5', 'laud', .5, .16, .7, -.2)
+def pascal(p):                                                              # la moneda baja rebotando por los clavos
+    t = 0.; g = np.random.default_rng(2)
+    for i, w in enumerate('D7 B6 A6 F#6 E6 D6 B5 A5 F#5'.split()): p.pon(t, S.cajita(w, v=.8), .20, .5 * (g.random() * 2 - 1), sala=.15, nave=.3); p.pon(t, S.madera(1500 - 90 * i), .16, 0, sala=.3); t += .15 - .007 * i
+    p.pon(t + .02, S.madera(520), .40, sala=.35); toca(p, t + .02, 'D4+A4+D5', 'laud', .6, .1, 1.)
+def meitner(p):                                                             # el paseo por la nieve, y una gota que se parte en dos
+    p.pon(.0, nieve(1), .62, -.35, sala=.3); p.pon(.40, nieve(2), .62, .30, sala=.3); suena(p, .72, 'cola', 'D5', .55, .5, 0, 1.1, nave=.35); [suena(p, 1.06, 'cola', w, .62, 1.2, q, 1.1, nave=.4) for w, q in (('A4', -.55), ('F#5', .55))]; caja(p, 1.08, 'A6 D7', .10, .08, .2)
+def fermi(p):                                                               # una, dos, cuatro, ocho
+    g = np.random.default_rng(3); t = 0.
+    for j, n in enumerate((1, 2, 4, 8, 16)):
+        for i in range(n): p.pon(t + .26 * i / n, inst('pizz').nota(('D4', 'F#4', 'A4', 'D5', 'E5')[j], .5 + .08 * j, .2), .95 / n ** .3, (0 if n == 1 else -.8 + 1.6 * i / (n - 1)), sala=.3); j > 2 and p.pon(t + .26 * i / n, S.madera(1300 + 200 * (i % 3)), .10, g.uniform(-.8, .8), sala=.3)
+        t += .28
+    toca(p, t, 'D3+A3+D4+F#4', 'laud', .66, .1, 1.); p.pon(t, S.tamboril(), .30, sala=.25, nave=.1)
+def oppenheimer(p):                                                         # sobrio: un chelo que baja y una campana lejos
+    p.pon(0, inst('chelos').nota('A3', .5, 1.9, atq=.12, rel=.8, tono=[(0, 0), (.55, 0), (.72, -4), (1.2, -4), (1.4, -7), (2.4, -7)]), 1.1, -.1, sala=.25, nave=.45); p.pon(0, subgrave('D2', .8, 1.7, .25, .5, calor=.5), .8); p.pon(.62, campana(293.7, 3.2, 1.), .7, .3, nave=.7)
+def feynman(p):                                                             # sus bongós
+    for t, f, v in ((0, 392, 1.), (.125, 392, .5), (.25, 294, .9), (.375, 392, .55), (.50, 392, .95), (.6875, 294, .6), (.75, 392, .8), (.875, 294, .95), (1.0, 392, 1.), (1.125, 392, .5), (1.1875, 392, .6), (1.25, 294, 1.)): p.pon(t * 1.02, bongo(f), .42 * v, -.25 if f > 300 else .25, sala=.35, nave=.05)
+    toca(p, 1.30, 'D4+F#4+A4+D5', 'laud', .62, .1, .8)
+def rubin(p):                                                               # gira igual de rápido por dentro que por fuera
+    [p.pon(.02 + i * .11, inst('arpa').nota(w, .62, .9), 1.1, .85 * np.sin(2 * np.pi * i / 8), sala=.2, nave=.35) for i, w in enumerate('D4 A4 D5 F#5 A5 F#5 D5 A4 D4 A4 D5 F#5 A5 D6'.split())]; [suena(p, 0, 'uh', w, .26, 1.6, q, atq=.4, rel=.8, nave=.8) for w, q in (('D3', -.4), ('A3', .4))]
+def rutherford(p):                                                          # pasan, pasan, pasan… y una vuelve
+    for t, q in ((0, -.6), (.22, .1), (.40, .6)): p.pon(t, desliza(.17, ((0, 'D6'), (1, 'A6')), np.sin, ((0, 0), (.2, 1), (1, 0))), .09, q, sala=.3, nave=.2)
+    p.pon(.62, desliza(.20, ((0, 'D6'), (1, 'A6')), np.sin, ((0, 0), (.8, 1), (1, .4))), .11, 0, sala=.3); p.pon(.82, crujido(np.random.default_rng(4), 1480, .05), .55, 0, sala=.35, nave=.15); p.pon(.82, S.tamboril(), .42, sala=.3); p.pon(.86, desliza(.34, ((0, 'A6'), (1, 'D5')), np.sin, ((0, 1), (1, 0))), .11, -.3, sala=.3, nave=.25); toca(p, 1.16, 'D3+D4+A4', 'laud', .62, .1, .9)
+def planck(p): [suena(p, i * .17, 'cola', w, .58 + .03 * i, .13, -.35 + .1 * i, 1.15, rel=.12, sala=.3, nave=.2) for i, w in enumerate('D4 F#4 A4 D5 F#5 A5'.split())]; [suena(p, 6 * .17, 'cola', w, .72, 1.1, q, 1.1, nave=.35) for w, q in (('D3', -.4), ('A3', -.1), ('F#4', .1), ('D6', .4))]   # a saltos iguales, y al piano: lo tocaba muy bien
+def arquimedes(p):                                                          # se mete en la bañera y… ¡eureka!
+    p.pon(0, plof(), .80, 0, sala=.35); p.pon(.03, aire(.62, ((0, 2600), (.2, 1300), (1, 480)), .8, ((0, 0), (.05, 1), (.35, .4), (1, 0)), 3), .42, sala=.3, nave=.1); [p.pon(.30 + i * .09, burbuja(f), .17, q, sala=.3) for i, (f, q) in enumerate(((420, -.3), (610, .2), (520, .4), (760, -.1)))]; [p.pon(.76 + i * .055, inst('arpa').nota(w, .7, 1.), 1.15, -.6 + .17 * i, sala=.2, nave=.35) for i, w in enumerate('D4 F#4 A4 D5 F#5 A5 D6 F#6'.split())]
+def born(p):                                                                # los dados
+    t = 0.; g = np.random.default_rng(14)
+    for i in range(15): p.pon(t, S.madera(g.uniform(700, 1500)), .42 * (1 - i / 22), g.uniform(-.4, .4), sala=.35); t += .028 + .0085 * i
+    [suena(p, t + .06 + .03 * i, 'vibrafono', w, .6, 1., -.4 + .27 * i, 1., brillo=3200, nave=.35, eco=.15) for i, w in enumerate('D4 A4 E5 F#5'.split())]
+def bohr(p):                                                                # sin pasar por en medio: de una órbita a otra, y sale la luz
+    suena(p, 0, 'cola', 'D5', .6, .30, .3, 1.1); suena(p, .20, 'cola', 'D5', .45, .30, .3); p.pon(.44, S.madera(1500), .10, sala=.3); suena(p, .44, 'cola', 'D3', .75, 1.3, -.3, 1.15, nave=.25); suena(p, .44, 'cola', 'A3', .5, 1.3, -.2, 1., nave=.25); p.pon(.47, desliza(.5, ((0, 'D6'), (1, 'A6')), np.sin, ((0, 0), (.08, 1), (1, 0))), .10, .5, sala=.2, nave=.5); p.pon(.50, vidrio(hz('A6'), 1.2), .20, .5, nave=.5)
+def higgs(p):                                                               # la misma nota, cada vez con más masa
+    t = 0.
+    for i, w in enumerate('A5 F#5 D5 A4 F#4 D4 A3 D3'.split()): v = i / 7; suena(p, t, 'cola' if i > 3 else 'celesta', w, .42 + .36 * v, .25 + .9 * v ** 2, -.5 + .5 * v, 1.1, sala=.2, nave=.2 + .15 * v); i > 5 and p.pon(t, S.tamboril(), .18 * (i - 5), sala=.25); t += .075 + .032 * i
+def copernico(p):                                                           # una danza del Renacimiento, con el Sol en medio
+    for t, w, d in ((0, 'D5', .34), (.36, 'F#5', .16), (.54, 'E5', .16), (.72, 'A5', .34), (1.08, 'F#5', .16), (1.26, 'D5', .7)): p.pon(t, inst('flauta').nota(w, .62, d, atq=.035), 1.2, .2, sala=.3, nave=.25)
+    toca(p, 0, 'D3+D4 A3 F#4 D3+A3 A3 F#4 D3+A3+D4', 'laud', .58, .18, .7, -.25); [p.pon(t, S.tamboril(), .20, -.1, sala=.3) for t in (0, .72, 1.26)]
+def hawking(p):                                                             # del borde se va escapando la luz
+    p.pon(0, desliza(1.9, ((0, 'D2'), (.3, 'A1'), (1, 'D1')), lambda x: np.sin(x) + .4 * np.sin(2 * x) + .2 * np.sin(3 * x), ((0, 0), (.15, 1), (1, 0))), .34, nave=.2); suena(p, 0, 'uh', 'D3', .40, 1.3, 0, atq=.3, rel=.8, nave=.7); g = np.random.default_rng(17); [p.pon(.35 + i * .105 + g.uniform(-.02, .02), S.cajita(w, v=.6), .15, (-1) ** i * (.2 + .06 * i), sala=.1, nave=.55, eco=.2) for i, w in enumerate('D5 A5 F#5 D6 A5 E6 F#6 A6 D7 F#7'.split())]
+def clausius(p):                                                            # empieza en orden y acaba por todas partes
+    g = np.random.default_rng(18); L = 'D5 E5 F#5 A5 B5 A5 F#5 E5 D5 F#5 A5 E5 B5 D5'.split(); [p.pon(max(0, i * .115 + g.normal(0, .004 * i)), inst('vibrafono' if i % 2 else 'celesta').nota(midi(w) - (12 if i % 2 else 0) + int(round(g.normal(0, .12 * i) / 12)) * 12, .62 - .02 * i, .5), 1.1, g.uniform(-1, 1) * min(1, i / 9), sala=.25, nave=.15 + .04 * i) for i, w in enumerate(L)]; p.pon(.2, aire(1.5, ((0, 900), (1, 300)), .8, ((0, 0), (1, 1)), 6) * np.linspace(1, 0, int(1.5 * SR)) ** .5, .10, nave=.3)
+def kelvin(p):                                                              # el cable del Atlántico: raya, punto, raya, que es su K, y el frío
+    for t, d in ((0, .24), (.34, .08), (.52, .24)): k = _tt(d); p.pon(t, (np.sin(2 * np.pi * 740 * k) + .25 * np.sin(2 * np.pi * 1480 * k)) * np.minimum(1, np.minimum(k, d - k) / .006), .085, -.2, sala=.3, nave=.1); p.pon(t, S.madera(1900), .10, -.2, sala=.25)
+    [suena(p, .84 + i * .10, 'vibrafono', w, .6 - .04 * i, .6, -.3 + .15 * i, 1., brillo=3600, nave=.4) for i, w in enumerate('A5 F#5 D5 A4 E4'.split())]; g = np.random.default_rng(6); [p.pon(1.05 + x, crujido(g, g.uniform(2000, 4200), .02), .16 * g.uniform(.3, 1), g.uniform(-.7, .7), sala=.3, nave=.2) for x in np.sort(g.uniform(0, .6, 9))]
+def gibbs(p):                                                               # pasa la página, que casi nadie leyó, y al fondo hay un acorde
+    p.pon(0, S.soplo(.34, 700, 4600, 1.2), .20, -.3, sala=.3); p.pon(.33, S.soplo(.20, 900, 5200, .8), .22, .2, sala=.3); p.pon(.52, plof(), .16, .2, sala=.3); [suena(p, .60 + t, 'fieltro', w, v, 1.4, q, 1.1, nave=.35) for t, w, v, q in ((0, 'D3', .5, -.4), (.02, 'A3', .45, -.1), (.16, 'E4', .45, 0), (.30, 'F#4', .48, .1), (.46, 'B4', .5, .3), (.64, 'A4', .52, .2))]
+def coulomb(p):                                                             # dos iguales se separan, y el hilo cruje
+    [p.pon(0, desliza(1.25, ((0, 'D5'), (.12, 'D5'), (1, w)), lambda x: np.sin(x) + .25 * np.sin(2 * x), ((0, 0), (.06, 1), (.6, .6), (1, 0))) * 1., .12, q, sala=.25, nave=.25) for w, q in (('F#5', .85), ('A4', -.85))]; g = np.random.default_rng(5); [p.pon(t, crujido(g, 700 + 260 * i, .012), .26, 0, sala=.35) for i, t in enumerate((.18, .34, .47, .58, .67, .74))]; toca(p, 1.02, 'D4+A4+D5', 'laud', .62, .1, 1., 0)
+def poincare(p):                                                            # tres veces lo mismo, empezando casi igual
+    L = 'D5 F#5 A5 E5 B5 D6 A5 F#5'.split(); g = np.random.default_rng(19)
+    for j, (k, q) in enumerate((('celesta', 0), ('laud', -.7), ('vibrafono', .7))):
+        e = .006 * (j - 1)
+        for i, w in enumerate(L): p.pon(max(0, i * .17 + e * 1.75 ** i), inst(k).nota(midi(w) + (0 if i < 5 or not j else (-1) ** j * (2, 5, 7)[i - 5]), .58, .5), 1.05, q * min(1, i / 4), sala=.2, nave=.3)
+def wu(p):                                                                  # una melodía y su espejo, que no es igual
+    L = 'D5 E5 F#5 A5 B5 A5'.split(); [p.pon(i * .125, inst('arpa').nota(w, .66, .3), 1.1, -.7 + .1 * i, sala=.25, nave=.2) for i, w in enumerate(L)]; p.pon(.80, S.madera(1200), .22, 0, sala=.35); [p.pon(.88 + i * .125, inst('arpa').nota(w, .66, .8), 1.1, .7 - .1 * i, sala=.25, nave=.25) for i, w in enumerate('A5 B5 A5 F#5 E5 C5'.split())]
+def payne(p):                                                               # las cuatro rayas visibles del hidrógeno, bajadas al oído con sus proporciones
+    for i, l in enumerate((656.3, 486.1, 434.0, 410.2)): f = 440 * 656.3 / l; [p.pon(t, vidrio(f * o, 1.9), a, -.6 + .4 * i, sala=.1, nave=.5) for t, o, a in ((i * .20, 2, .26), (.95, 2, .15), (.95, 1, .13))]
+    [suena(p, .95, 'uh', w, .20, .9, q, atq=.2, rel=.7, nave=.8) for w, q in (('A3', -.4), ('E4', .4))]
+
+
+TEXTURAS = dict(poder=(3, poder, -14.5), listo=(2, listo, -21), madera=(1, madera, -22), abismo=(3.2, abismo, -17), viento=(2.6, viento, -20), zumbe=(2.4, zumbe, -21), hielo=(2.8, hielo, -20), vapor=(2.6, vapor, -19), brasa=(2.8, brasa, -21), polvo=(2.8, polvo, -21), contador=(2.4, contador, -23), cadena=(2.6, cadena, -17.5), cristal=(2., cristal, -18), granos=(2.2, granos, -22), mecanismo=(3, mecanismo, -22), destello=(1.8, destello, -21))
+NUEVOS = dict(carnot=carnot, joule=joule, clairaut=clairaut, pascal=pascal, meitner=meitner, fermi=fermi, oppenheimer=oppenheimer, feynman=feynman, rubin=rubin, rutherford=rutherford, planck=planck, arquimedes=arquimedes, born=born, bohr=bohr, higgs=higgs, copernico=copernico, hawking=hawking, clausius=clausius, kelvin=kelvin, gibbs=gibbs, coulomb=coulomb, poincare=poincare, wu=wu, payne=payne)
+
+
+# ---- las tiras: la página carga la de los efectos siempre, la de los poderes al empezar a jugar y las de los personajes de doce en doce, según quién juegue
+TODOS = {**SABIOS, **NUEVOS}
+def _voz(k): return toma(2.2, TODOS[k], -22 if k == 'tesla' else -18, eco=.24, techo=-9. if k in ('tesla', 'hamilton') else -4.)
+TIRAS = dict(efectos=lambda: {k: toma(a, g, n, eco=.24, largo=4.0 if k == 'salta' else None) for k, (a, g, n) in JUEGO.items()}, poderes=lambda: {k: toma(a, g, n, eco=.24, techo=-3. if n > -16 else -4.) for k, (a, g, n) in TEXTURAS.items()},
+             **{f'sabios{i + 1}': (lambda L: lambda: {k: _voz(k) for k in L})(list(TODOS)[12 * i:12 * i + 12]) for i in range(-(-len(TODOS) // 12))})

@@ -100,7 +100,7 @@ const Ruleta = (() => {
   }
   // elegir personaje para alguien: las mismas gradas y el mismo carnet que en «Elige personaje»
   const mira = (id, anima) => { const d = $('ruEscoge'); d._id = id; Elenco.marca($('ruElenco'), id); Elenco.carnet($('ruCarnet'), id, { anima, botones: [['Elegir', 'losa:elegida', () => { A.J[d._i].sab = d._id; d.close(); pintaAjustes(); }], ['Ver su poder', 'losa:noche', () => Ensayo.abre(d._id)]] }); };
-  const escoge = i => { Sonido.prepara(); const d = $('ruEscoge'), j = A.J[i]; d._i = i; $('ruPara').textContent = j.nom.trim() ? `Personaje para ${j.nom.trim()}` : `Personaje ${i + 1}`; d.showModal(); d.firstElementChild.scrollTop = 0; Elenco.gradas($('ruElenco'), id => { Sonido.toca(id); mira(id, true); }); mira(j.sab); Pincel.todo(d); $('ruElenco').querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'center' }); };
+  const escoge = i => { Sonido.prepara(); const d = $('ruEscoge'), j = A.J[i]; d._i = i; $('ruPara').textContent = j.nom.trim() ? `Personaje para ${j.nom.trim()}` : `Personaje ${i + 1}`; d.showModal(); d.firstElementChild.scrollTop = 0; Elenco.gradas($('ruElenco'), id => { Sonido.toca(id, { espera: 900 }); mira(id, true); }); mira(j.sab); Pincel.todo(d); $('ruElenco').querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'center' }); };
   const pasa = f => { fase = f; $('ruAjustes').hidden = f !== 'ajustes'; $('ruMesa').hidden = f !== 'mesa'; $('ruVidas').hidden = true; scrollTo(0, 0); };
   function ajustes() { S = null; pasa('ajustes'); A = G.ruAjustes?.J?.every(j => SABIOS[j.sab]) ? G.ruAjustes : nueva(); monta(); $('ruSigue').hidden = !(G.ruleta && G.ruleta.fin === undefined); pintaAjustes(); Pincel.todo($('ruAjustes')); Vistas.pon($('vRuleta'), 'plaza', { quien: A.J.map(j => j.sab) }); }
 
@@ -110,7 +110,7 @@ const Ruleta = (() => {
     const aprieta = () => { const R = L.map(e => { e.style.marginLeft = ''; m.selectNodeContents(e); const r = m.getBoundingClientRect(), d = r.width ? max(0, 5 - r.left) - max(0, r.right - innerWidth + 5) : 0; if (d) e.style.marginLeft = d + 'px'; return [r.left + d, r.right + d]; }); return L.some(e => e.scrollWidth > e.clientWidth + 1) || R.some((r, i) => i >= fila && r[0] < R[i - fila][1] + 4); };
     let k = parseFloat(getComputedStyle(L[0]).fontSize); while (aprieta() && k > 13) { k--; L.forEach(e => { e.style.fontSize = k + 'px'; }); }
   }
-  function mesa() { pasa('mesa'); W_.gira = false; W_.lamp = 0; fuegos = []; P.gesto = ''; Vistas.pon($('plaza'), 'mesa'); Pincel.todo($('ruMesa')); dice(); }
+  function mesa() { Sonido.prepara(...S.J.map(j => j.sab)); pasa('mesa'); W_.gira = false; W_.lamp = 0; fuegos = []; P.gesto = ''; Vistas.pon($('plaza'), 'mesa'); Pincel.todo($('ruMesa')); dice(); }
   function dice(t) {
     G.ruleta = S; graba(); const j = turno(), b = $('ruGira'); nombres(Vistas.z || Pincel.px()); { const v = $('ruVidas'); v.hidden = S.modo !== 'equipo'; v.innerHTML = rango(VIDAS, i => `<i class="${i < S.fallos ? 'arde' : ''}">${Icono('estrella', 2)}</i>`).join(''); v.setAttribute('aria-label', `Estrellas encendidas de la calavera: ${S.fallos} de ${VIDAS}`); } if (S.fin !== undefined) return final();
     $('ruDice').textContent = t || (S.racha ? `¡Bien! ${nom(j)} vuelve a girar` : `Le toca a ${nom(j)}`); b.hidden = false; b.disabled = false; b.innerHTML = 'Girar'; Pincel.pinta(b, 'losa:elegida'); $('ruOtra').hidden = true; $('ruMando').classList.remove('fin'); P.gesto = ''; W_.quieto = false; W_.palanca = false; W_.lenta = null; $('ruElige').hidden = true;

@@ -31,7 +31,7 @@ function recupera(d) {
 }
 // con quién se juega: el personaje de la partida que está en marcha, que no se cambia hasta que acaba, o el elegido si no hay ninguna
 let enPartida = null; const quien = () => enPartida || G.sab;
-const juega = (id = null) => { enPartida = id; const n = SABIOS[quien()].n; document.querySelectorAll('.yo').forEach(a => { a.innerHTML = Arte.ficha(quien()); if (id) a.removeAttribute('href'); else a.setAttribute('href', '#elenco'); a.setAttribute('aria-label', `Juegas con ${n}.${id ? '' : ' Cambiar de personaje'}`); }); };
+const juega = (id = null) => { enPartida = id; if (id) Sonido.prepara(id); const n = SABIOS[quien()].n; document.querySelectorAll('.yo').forEach(a => { a.innerHTML = Arte.ficha(quien()); if (id) a.removeAttribute('href'); else a.setAttribute('href', '#elenco'); a.setAttribute('aria-label', `Juegas con ${n}.${id ? '' : ' Cambiar de personaje'}`); }); };
 const arriba = () => [...document.querySelectorAll('dialog[open]')].pop();                 // el cuadro que está por encima de todo
 
 // ---- científicos: orden en la hoja, nombre, fechas y a qué se dedican mientras esperan

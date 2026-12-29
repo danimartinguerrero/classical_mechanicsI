@@ -1,5 +1,5 @@
 # Los efectos: los de los clips del hilo, en la misma sala que la música, y el sonido de cada científico.
-#   python3 efectos.py <carpeta de salida>      → efectos.wav, sabios.wav y la tabla de cortes
+# Los reparte en tiras poderes.py y los deja en su sitio exporta.py.
 from orquesta import *
 S = clips(); import musica as M
 MAR = .050                                                                  # la marca con la que la página ajusta los cortes, por si el descodificador añade un retraso
@@ -162,12 +162,3 @@ def tira(L, hueco=.12):                                                     # to
     y = [np.zeros((2, int(.25 * SR)))]; y[0][:, int(MAR * SR)] = .9; t = y[0].shape[1]; tabla = {}; h = int(hueco * SR)
     for k, x in L.items(): tabla[k] = [round(t / SR, 4), round(x.shape[1] / SR, 3)]; y += [x, np.zeros((2, h))]; t += x.shape[1] + h
     return np.concatenate(y, 1), tabla
-
-
-def tomas(): return (('efectos', {k: toma(a, g, n, eco=.24, largo=4.0 if k == 'salta' else None) for k, (a, g, n) in JUEGO.items()}), ('sabios', {k: toma(2.2, g, -22 if k == 'tesla' else -18, eco=.24, techo=-9. if k in ('tesla', 'hamilton') else -4.) for k, g in SABIOS.items()}))
-
-
-if __name__ == '__main__':
-    import sys, json; d = sys.argv[1]; T = {}
-    for f, L in tomas(): y, T[f] = tira(L); guarda(y, f'{d}/{f}.wav'); print(f, f'{y.shape[1] / SR:.1f} s', ' '.join(f'{k}:{v[1]}' for k, v in T[f].items()))
-    json.dump(T, open(f'{d}/tabla.json', 'w'))
