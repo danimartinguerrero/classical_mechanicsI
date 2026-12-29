@@ -179,4 +179,4 @@ async function copia(texto, boton, caja) {
   let ok = false; try { await navigator.clipboard.writeText(texto); ok = true; } catch { const t = Object.assign(document.createElement('textarea'), { value: texto }); t.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; (boton.closest('dialog') || document.body).append(t); t.select(); try { ok = document.execCommand('copy'); } catch { /* nada */ } t.remove(); boton.focus(); }
   const s = boton.querySelector('.tx') || boton, a = boton._a ??= s.textContent; s.textContent = ok ? 'Copiado' : 'Cópialo de aquí'; caja.hidden = ok; if (!ok) { caja.value = texto; caja.select(); } clearTimeout(boton._t); boton._t = setTimeout(() => { s.textContent = a; }, 2600);
 }
-const coma = (x, d = 1) => (round(x * 10 ** d) / 10 ** d).toFixed(d).replace(/\.0+$/, '').replace('.', ',');
+const coma = (x, d = 1) => (round(x * 10 ** d) / 10 ** d).toFixed(d).replace(/\.?0+$/, '').replace('.', ',');
