@@ -24,7 +24,7 @@ El juego que se ve dentro del teléfono está grabado de la propia web. El telé
 SITIO=<carpeta de la web> KATEX=<carpeta dist de katex 0.16.9> TOMAS=. node ../../hilo-poderes/fuente/graba.js tomas iphone android appiphone appandroid
 ```
 
-2. La imagen (la letra sale de la web; si no está en `/home/user/eppursicroa.github.io`, añade `SITIO=<carpeta de la web>`):
+2. La imagen (la letra sale de la web; si no hay una copia de `eppursicroa.github.io` al lado de este repositorio, añade `SITIO=<carpeta de la web>`):
 
 ```bash
 TOMAS=tomas ./monta.sh iphone montaje

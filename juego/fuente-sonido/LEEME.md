@@ -10,6 +10,7 @@ Todo el sonido del juego sale de estos programas. La música es original, salvo 
 | `orquesta.py` | Los instrumentos y la mesa de mezclas. Lo que suena después del final vuelve a entrar por el principio, así que los bucles no tienen costura |
 | `exporta.py` | Lo pasa a MP3 y lo deja en `juego/sonido/`: un archivo por lugar, las tiras de efectos y su tabla de cortes, `efectos.json` |
 | `muestras.sh` | Descarga los instrumentos grabados |
+| `mide.py` | Mide una pieza sin tener que oírla: volumen, graves y agudos, peso de cada instrumento, choques de semitono y espectrograma |
 
 ## Rehacerlo
 
@@ -22,6 +23,8 @@ MUESTRAS=~/muestras python3 exporta.py
 ```
 
 Con nombres detrás solo rehace esos: `python3 exporta.py portada salto` para dos lugares, `python3 exporta.py sabios3` para una tira o `python3 exporta.py tiras` para todas. Hacen falta `ffmpeg`, `numpy`, `scipy` y `numba`.
+
+Después, `node ../pruebas/sonido-archivos.js` comprueba que los archivos nuevos encajan.
 
 ## Cambiar algo
 

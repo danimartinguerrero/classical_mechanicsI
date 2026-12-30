@@ -39,7 +39,7 @@ const Vistas = (() => {
     } },
     conchas: { arte: ['conchas', 'lugares', 'rana', 'elenco'], f() {
       const y = H - 9, px = W - 66, vx = W > 260 ? round(W * .24) : 14;
-      fijo(() => { const i = st.im ??= Arte.L.conchas; for (let a = -20; a < W; a += 160) for (let b = y - 96 * 2; b < H; b += 96) g.drawImage(i, a, b); g.fillStyle = 'rgba(20,10,48,.30)'; g.fillRect(0, 0, W, max(0, y - 74)); Arte.pon(g, 'ventana', vx, y - 64); if (W > 330) Arte.pon(g, 'ventana', vx + 96, y - 64); Arte.pon(g, 'portal', px, y - 66); Arte.pon(g, 'farol', px - 20, y - 56); suelo(y); });
+      fijo(() => { const i = st.im ??= Arte.L.conchas; if (i) for (let a = -20; a < W; a += 160) for (let b = y - 96 * 2; b < H; b += 96) g.drawImage(i, a, b); g.fillStyle = 'rgba(20,10,48,.30)'; g.fillRect(0, 0, W, max(0, y - 74)); Arte.pon(g, 'ventana', vx, y - 64); if (W > 330) Arte.pon(g, 'ventana', vx + 96, y - 64); Arte.pon(g, 'portal', px, y - 66); Arte.pon(g, 'farol', px - 20, y - 56); suelo(y); });
       halo(px - 14, y - 50, parp(1)); for (const k of W > 330 ? [0, 96] : [0]) if (parp(k + 2, .8) > .72) { g.fillStyle = 'rgba(255,248,214,.28)'; g.fillRect(vx + k + 5, y - 44, 13, 27); g.fillRect(vx + k + 21, y - 44, 13, 27); }
       rana(vx + 46, y - 39); Arte.sabio(g, quien(), Arte.cuadro('', t), px - 34, y - 28);
     } },

@@ -1,0 +1,75 @@
+# Mecánica I y «Eppur si croa»
+
+Tres cosas en un repositorio público: los apuntes de Mecánica I, los vídeos y el juego «Eppur si croa». Lo nuevo casi siempre es del juego. Todo se habla y se escribe en español.
+
+| Dónde | Qué |
+|---|---|
+| Raíz | Los PDF: temas, transparencias, problemas y el libro, en oscuro y en claro para imprimir |
+| `fuente/` | El LaTeX y las simulaciones de los temas 4 a 6 y del libro |
+| `juego/` | El original del juego |
+| `videos/` | Ocho vídeos de física, los hilos de X y el tráiler. Cada carpeta lleva sus textos y, en `fuente/`, cómo se hizo |
+
+## El juego
+
+Es una página estática: HTML, CSS y JavaScript a pelo. Antes de tocarlo, lee `juego/PRODUCT.md` (qué es y cómo se añade cada cosa) y `juego/DESIGN.md` (cómo se ve y cómo suena). Las pruebas las explica `juego/pruebas/LEEME.md`, y la versión instalable, `juego/app/LEEME.md`.
+
+### Publicar
+
+Vive en dos sitios y se ponen al día a la vez, porque los códigos de examen y el salto del día solo coinciden si tienen las mismas preguntas. En cuanto se sube, lo ve todo el mundo: si en la conversación no han pedido publicar, pregunta antes.
+
+1. Pasa las pruebas: `node juego/pruebas/pasa.js`.
+2. **https://eppursicroa.github.io** sale de la rama `main` del repositorio `eppursicroa/eppursicroa.github.io`. Con una copia suya al lado de esta, `python3 juego/app/monta.py ../eppursicroa.github.io`, commit y push a `main`. En esa carpeta no se cambia nada a mano.
+3. **La versión de Claude** es el artifact `ae4e3b29-81a9-4ec8-85fd-0acdd749e6ea` (https://claude.ai/artifact/eppur-si-croa-NXPjBLsoNaZyZdnhcnjEnd), que es público y se llama «Eppur si croa». Lleva los archivos de `juego/` menos `app/`, `pruebas/`, `fuente-*/` y los `.md`. Se mira qué tiene con `list_files` y se suben con `publish_files` solo los que cambian.
+4. A los dos minutos, `node juego/pruebas/vivo.js` comprueba la web publicada.
+5. Lo de este repositorio tiene que acabar en su rama `main`: una conversación nueva parte de ahí y no ve lo que se quede en otras.
+
+### Decisiones tomadas
+
+- **Aprobado, no se rehace sin preguntar:** la rana sobre la calavera con estrellas en las cuencas, el paisaje de Salamanca con la Vía Láctea y sus cometas, y los científicos de cuerpo entero, delgados y cada uno con su cara y su gesto.
+- **Ya se probó y no gustó:** la rana más grande, más redonda o con ojos de anime; científicos cabezones o con la misma cara; árboles y nubes como manchas sólidas; música genérica.
+- **Pixel art como pintado a mano,** a trazos sueltos, con mucho detalle. Lo plano parece hecho con prisa.
+- **El móvil, primero.** Que nada se pise, se corte ni cueste leerlo.
+- **Contenido:** solo lo que se da en la carrera. Los puntos de Lagrange y Noether se quedan. En El gran salto, cuantas más respuestas válidas, mejor.
+- **Transiciones que casi no se noten** y simulaciones a su ritmo natural, sin un pulso artificial.
+
+## Los textos
+
+- Cortos y al grano, con pocos ejemplos: unos posts largos se rechazaron enteros.
+- Tono humano y cercano, con humor seco, sin perder el rigor. En los hilos se habla de «vosotros»; en el juego, de «tú».
+- No se inventan vivencias. Los posts van en primera persona, así que lo que cuenten tiene que haber pasado.
+- Los vídeos de física llevan frases emotivas en inglés o solo el desarrollo simbólico. Los del juego, en español.
+- Lo que ya está escrito para publicar no se toca al añadir cosas al juego. `videos/hilo/` enseña la web antigua y se queda así.
+
+## Los vídeos
+
+Verticales, a 60 fps y con la música a la par de la imagen: piano, cuerda y golpes de tráiler. Se graban del propio juego, fotograma a fotograma, y lo que solo existe en el vídeo se dice al entregarlo. Para los del juego, `videos/hilo-poderes/fuente/graba.js` y `reloj.js` son la base.
+
+## Los apuntes
+
+Desde `fuente/`:
+
+1. `./compilar.sh tema4` compila un tema.
+2. `python3 anclas.py build/tema4-oscuro.pdf build/T4.pdf` le ajusta los enlaces del índice.
+3. Con los tres temas compilados, `python3 libro.py` monta el libro oscuro y el claro.
+4. Lo que sale queda en `build/`, que no se guarda. Se copia a la raíz con el nombre de cada PDF.
+
+`python3 comprobar.py` rehace las cuentas de los temas 4 a 6. De los temas 1 a 3 solo hay PDF: el libro aprovecha sus páginas.
+
+## Lo que falta por saber
+
+- **Sin comprobar:** el juego en un teléfono de verdad, instalarlo en un iPhone o un Android y cómo quedan los vídeos en X y en TikTok. Las pruebas imitan un móvil, pero no lo son.
+- **La música no se puede escuchar desde una sesión,** solo medirla (`juego/fuente-sonido/mide.py`). Al entregarla hay que decirlo.
+- **«Efecto túnel»,** en Instrumentación Electrónica, se explica con el diodo Zener. No se ha confirmado que se haya dado.
+- **No están aquí:** los apuntes de las demás asignaturas, las listas de términos ni las imágenes y vídeos de referencia. Para sacar más preguntas, hay que volver a adjuntarlos.
+
+## Herramientas
+
+El juego y sus pruebas funcionan con lo que trae una sesión en la nube. Lo demás se instala cuando hace falta:
+
+- **Arte, vídeos y libro:** `pip install pillow numpy scipy matplotlib numba sympy opencv-python-headless imageio-ffmpeg pymupdf pikepdf brotli fonttools`
+- **LaTeX:** `apt-get install -y texlive-luatex texlive-latex-extra texlive-lang-spanish texlive-science texlive-fonts-recommended texlive-fonts-extra texlive-pictures texlive-plain-generic lmodern poppler-utils`
+- **Música:** `bash juego/fuente-sonido/muestras.sh ~/muestras` descarga los instrumentos (unos 3 GB).
+
+## Privacidad
+
+El repositorio y el juego son públicos. No se escriben nombres de compañeros ni de profesores, correos ni nada personal, tampoco en los mensajes de los commits.

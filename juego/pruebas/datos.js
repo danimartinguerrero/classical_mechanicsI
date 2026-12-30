@@ -1,0 +1,167 @@
+// El contenido, sin jugar: cartas, preguntas, respuestas de El gran salto y personajes bien formados y con todas sus piezas. Es la primera que hay que pasar al añadir algo.
+//   node datos.js
+const fs = require('fs');
+const path = require('path');
+const { JUEGO, corre } = require('./comun.js');
+
+corre({}, async (W, ok) => {
+  const p = await W.nueva(390, 844);
+  await p.goto(W.u + '#examen');
+  await p.waitForFunction(() => typeof Ascenso !== 'undefined' || typeof Salto !== 'undefined');
+  // las respuestas del salto se cargan aparte
+  await p.evaluate(() => typeof SALTO === 'undefined' && new Promise((ya, no) => {
+    const s = document.createElement('script');
+    s.src = 'datos/salto.js';
+    s.onload = ya;
+    s.onerror = no;
+    document.head.append(s);
+  }));
+  const codigo = fs
+    .readdirSync(JUEGO)
+    .filter(f => f.endsWith('.js'))
+    .concat(fs.readdirSync(path.join(JUEGO, 'sims')).map(f => 'sims/' + f))
+    .map(f => fs.readFileSync(path.join(JUEGO, f), 'utf8'))
+    .join('\n');
+  const llamados = [...new Set([...codigo.matchAll(/\b(?:toca|son)\('([a-z0-9]+)'\s*[,)]/g)].map(m => m[1]))];
+
+  const R = await p.evaluate(async llamados => {
+    const R = {};
+    const repetidos = L => [...new Set(L.filter((x, i) => L.indexOf(x) !== i))];
+    // con throwOnError, KaTeX dice qué orden no conoce; el juego la pintaría en rojo y seguiría
+    const formula = f => {
+      try {
+        katex.renderToString(f, { throwOnError: true, macros: { ...ORDENES } });
+        return '';
+      } catch (e) {
+        return e.message.replace('KaTeX parse error: ', '');
+      }
+    };
+    const texto = s => {
+      const T = String(s).split('$');
+      return T.length % 2 ? T.filter((_, i) => i % 2).map(formula).filter(Boolean).join('; ') : 'hay un $ sin pareja';
+    };
+
+    // ---- cartas: { n: nivel, t: término, s: modelo, p: parámetros, v: valores de los mandos, d: para todos, e: para especialistas, f: fórmula }
+    R.cartas = [];
+    const di = (b, c, x) => R.cartas.push(`${b}, ${c.t}: ${x}`);
+    let n = 0;
+    for (const b of BARAJAS) {
+      const M = MAZOS[b.id] || [];
+      n += M.length;
+      for (const t of repetidos(M.map(c => c.t))) R.cartas.push(`${b.id}: «${t}» está dos veces`);
+      for (const x of [1, 2, 3, 4, 5]) if (!M.some(c => c.n === x)) R.cartas.push(`${b.id}: no hay cartas de nivel ${x}`);
+      for (const c of M) {
+        if (![1, 2, 3, 4, 5].includes(c.n)) di(b.id, c, `el nivel es ${c.n}`);
+        for (const [k, s] of [['para todos', c.d], ['para especialistas', c.e]]) {
+          if (!s || s.length < 60) di(b.id, c, `falta la explicación ${k}`);
+          else if (texto(s)) di(b.id, c, texto(s));
+        }
+        if (texto(c.t)) di(b.id, c, texto(c.t));
+        if (c.f && formula(c.f)) di(b.id, c, formula(c.f));
+        if (!SIM[c.s]) {
+          di(b.id, c, `no existe el modelo «${c.s}»`);
+          continue;
+        }
+        for (const [k, v] of Object.entries(c.v)) {
+          const m = SIM[c.s].c.find(m => m[0] === k);
+          if (!m) di(b.id, c, `el modelo «${c.s}» no tiene el mando «${k}»`);
+          else if (v < m[2] || v > m[3]) di(b.id, c, `${k} = ${v} se sale del mando, que va de ${m[2]} a ${m[3]}`);
+        }
+      }
+    }
+    R.nCartas = n;
+
+    // ---- preguntas: { n: nivel, q: pregunta, o: [buena, cuatro malas], x: por qué }
+    R.preguntas = [];
+    n = 0;
+    for (const [id, L] of Object.entries(PREGUNTAS)) {
+      n += L.length;
+      if (!de(id)) R.preguntas.push(`no hay baraja para «${id}»`);
+      for (const p of L) {
+        const dp = x => R.preguntas.push(`${id}, «${String(p.q).slice(0, 60)}»: ${x}`);
+        if (![1, 2, 3].includes(p.n)) dp(`el nivel es ${p.n}`);
+        if (p.o.length !== 5 || p.o.some(o => !o)) dp(`tiene ${p.o.filter(Boolean).length} opciones, y son cinco`);
+        for (const o of repetidos(p.o)) dp(`la opción «${o}» está dos veces`);
+        if (!p.x) dp('falta el porqué');
+        for (const s of [p.q, ...p.o, p.x || '']) if (texto(s)) dp(texto(s));
+      }
+    }
+    for (const q of repetidos(Object.values(PREGUNTAS).flat().map(p => p.q))) R.preguntas.push(`«${q}» está dos veces`);
+    R.nPreguntas = n;
+
+    // ---- el gran salto: { t: título, d: aclaración, g: grupo, r: [{ n: nombre, a: alias, k: rareza, e: explicación }], no: las que no valen }
+    R.salto = [];
+    n = 0;
+    for (const [id, c] of Object.entries(SALTO)) {
+      n += c.r.length;
+      const ds = x => R.salto.push(`${id}: ${x}`);
+      if (!c.t || !c.d) ds('le falta el título o la aclaración');
+      if (c.t.length > 60) ds(`el título es largo (${c.t.length} letras)`);
+      for (const k of [0, 1, 2, 3, 4]) if (!c.r.some(r => r.k === k)) ds(`no tiene respuestas de rareza ${k}`);
+      for (const r of c.r) {
+        if (!r.n || r.a.some(a => !a)) ds('hay una respuesta o un alias en blanco');
+        if (/[~|;$]/.test(r.n + (r.e || ''))) ds(`«${r.n}» lleva un signo que separa`);
+      }
+      for (const x of repetidos(c.r.map(r => r.n))) ds(`«${x}» está dos veces`);
+      for (const x of c.no) {
+        if (!x.e) ds(`«${x.a[0]}» no vale, pero no dice por qué`);
+        for (const a of x.a) if (c.r.some(r => r.a.some(b => b.toLowerCase() === a.toLowerCase()))) ds(`«${a}» está a la vez entre las que valen y las que no`);
+      }
+    }
+    R.nSalto = n;
+    R.nCategorias = Object.keys(SALTO).length;
+
+    // ---- personajes: cada uno, en todas las listas
+    const Q = Object.keys(SABIOS);
+    const sonidos = await (await fetch('sonido/efectos.json')).json();
+    const suenan = Object.values(sonidos).flatMap(x => Object.keys(x));
+    const listas = {
+      'PODERES (poderes.js)': Object.keys(PODERES),
+      'DICEN (elenco.js)': Object.keys(DICEN),
+      'GREMIOS (elenco.js)': GREMIOS.flatMap(x => x[1]),
+      'los poderes en una pregunta (poderes-pregunta.js)': Object.keys(Poder.P),
+      'los poderes en el salto (poderes-salto.js)': Object.keys(Poder.S),
+      'las animaciones (efectos-*.js)': Object.keys(Efecto.D),
+      'los sonidos (sonido/efectos.json)': Object.entries(sonidos).filter(([f]) => f.startsWith('sabios')).flatMap(([, x]) => Object.keys(x)),
+    };
+    R.personajes = [];
+    for (const [donde, L] of Object.entries(listas)) {
+      for (const k of Q.filter(k => !L.includes(k) && !(k === 'poincare' && donde.startsWith('los poderes')))) // Poincaré usa el de otro, al azar
+        R.personajes.push(`${k} no está en ${donde}`);
+      for (const k of L.filter(k => !Q.includes(k))) R.personajes.push(`«${k}» está en ${donde}, y no en SABIOS (nucleo.js)`);
+      for (const k of repetidos(L)) R.personajes.push(`${k} está dos veces en ${donde}`);
+    }
+    for (const k of Q) {
+      const q = PODERES[k] || {};
+      for (const c of ['n', 'c', 'f', 'p', 'r', 's']) if (!q[c]) R.personajes.push(`al poder de ${k} le falta «${c}»`);
+      if (q.f && formula(q.f)) R.personajes.push(`${k}: ${formula(q.f)}`);
+    }
+    for (const n of repetidos(Object.values(PODERES).map(q => q.n))) R.personajes.push(`dos poderes se llaman «${n}»`);
+    await Arte.carga('elenco');
+    const { width, height } = Arte.L.elenco;
+    if (width !== 12 * 41 || height !== Q.length * 32) R.personajes.push(`arte/elenco.png mide ${width} × ${height}, y tendría que medir ${12 * 41} × ${Q.length * 32}: 12 cuadros de 41 × 32 por personaje`);
+    for (const b of BARAJAS) if (!SABIOS[b.sab]) R.personajes.push(`la baraja ${b.id} la enseña «${b.sab}», que no existe`);
+    R.nPersonajes = Q.length;
+
+    // ---- dibujos y sonidos que se piden y no están
+    R.piezas = [];
+    const hojas = [...new Set(Object.values(PZ).map(x => x[0]))];
+    await Arte.carga(...hojas);
+    for (const h of hojas) if (!Arte.L[h]) R.piezas.push(`no existe arte/${h}.png`);
+    for (const [k, [h, x, y, w, a]] of Object.entries(PZ)) {
+      const i = Arte.L[h];
+      if (i && (x < 0 || y < 0 || x + w > i.width || y + a > i.height)) R.piezas.push(`«${k}» se sale de arte/${h}.png`);
+    }
+    for (const k of llamados) if (!suenan.includes(k)) R.piezas.push(`el sonido «${k}» no está en sonido/efectos.json`);
+    R.nPiezas = Object.keys(PZ).length;
+    return R;
+  }, llamados);
+
+  const dime = L => L.slice(0, 25).join('\n          ') + (L.length > 25 ? `\n          y ${L.length - 25} más` : '');
+  ok(!R.cartas.length, `${R.nCartas} cartas: niveles, textos, fórmulas y modelos`, dime(R.cartas));
+  ok(!R.preguntas.length, `${R.nPreguntas} preguntas: cinco opciones distintas, el porqué y las fórmulas`, dime(R.preguntas));
+  ok(!R.salto.length, `${R.nSalto} respuestas del salto en ${R.nCategorias} categorías`, dime(R.salto));
+  ok(!R.personajes.length, `${R.nPersonajes} personajes con todas sus piezas`, dime(R.personajes));
+  ok(!R.piezas.length, `${R.nPiezas} dibujos y ${llamados.length} sonidos, en su sitio`, dime(R.piezas));
+  ok(!p.er.length, 'sin errores en la página', p.er);
+});

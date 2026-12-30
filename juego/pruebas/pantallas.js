@@ -1,0 +1,183 @@
+// Pasa por todas las pantallas a cada tamaño y busca lo que se sale, se corta o se pisa, letra de menos de 13 px y botones de menos de 44 px.
+//   node pantallas.js                            los cinco tamaños de siempre
+//   node pantallas.js 412x915,320x568            otros
+//   FOTOS=/tmp/fotos node pantallas.js 390x844   además, una captura de cada pantalla
+const { corre, reparte } = require('./comun.js');
+
+const TAMANOS = '360x640,390x844,768x1024,844x390,1280x800';
+
+// Se ejecuta dentro de la página, sobre la pantalla que haya abierta
+const AUDITA = () => {
+  const mal = [];
+  const ancho = document.documentElement.clientWidth;
+  const alto = innerHeight;
+  const dialogo = [...document.querySelectorAll('dialog[open]')].pop();
+  const raiz = dialogo || document.querySelector('.pag:not([hidden])');
+  const nombre = e => {
+    if (e.id) return '#' + e.id;
+    const padre = e.closest('[id]');
+    const clase = typeof e.className === 'string' && e.className ? '.' + e.className.trim().split(/\s+/).join('.') : '';
+    return (padre ? '#' + padre.id + ' ' : '') + e.tagName.toLowerCase() + clase;
+  };
+  const seVe = e => {
+    for (let x = e; x && x !== document.documentElement; x = x.parentElement) {
+      const s = getComputedStyle(x);
+      if (s.display === 'none' || s.visibility === 'hidden' || +s.opacity < 0.05) return false;
+    }
+    const r = e.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
+  };
+  const soloLector = e => e.closest('.solo, .katex-mathml, [aria-hidden="true"] canvas');
+  const recortado = e => {
+    for (let x = e.parentElement; x && x !== raiz; x = x.parentElement) if (getComputedStyle(x).overflowX !== 'visible') return true;
+    return false;
+  };
+  const RETRATOS = '.naipe, .yo, .asoma, input, textarea'; // el personaje asoma a propósito por su ventanita
+
+  if (document.documentElement.scrollWidth > ancho) mal.push(`la página se ensancha a ${document.documentElement.scrollWidth}`);
+  const todo = [...raiz.querySelectorAll('*')].filter(e => !soloLector(e) && !e.closest('.katex') && seVe(e));
+  for (const e of todo) {
+    const r = e.getBoundingClientRect();
+    const s = getComputedStyle(e);
+    if ((r.right > ancho + 1 || r.left < -1) && !recortado(e) && s.position !== 'fixed') mal.push(`se sale (de ${Math.round(r.left)} a ${Math.round(r.right)}, y hay ${ancho}): ${nombre(e)}`);
+    if (e.scrollWidth > e.clientWidth + 1 && s.overflowX !== 'visible' && e.clientWidth && !e.matches(RETRATOS)) mal.push(`se corta (${e.scrollWidth} en ${e.clientWidth}): ${nombre(e)}`);
+  }
+
+  for (const e of todo.filter(e => e.matches('a[href], button, input, textarea, [role="switch"]'))) {
+    const r = e.getBoundingClientRect();
+    const enTexto = e.matches('p a'); // un enlace dentro de una frase no puede ser más alto que su renglón
+    const alFoco = e.classList.contains('alfoco') && document.activeElement !== e;
+    if (e.matches('input[type="range"]')) {
+      if (r.height < 40) mal.push(`mando de ${Math.round(r.height)} de alto: ${nombre(e)}`);
+    } else if ((r.width < 43.5 || r.height < 43.5) && !enTexto && !alFoco) mal.push(`botón de ${Math.round(r.width)} × ${Math.round(r.height)}: ${nombre(e)} «${e.textContent.trim().slice(0, 24)}»`);
+    if (!e.textContent.trim() && !e.getAttribute('aria-label') && !e.getAttribute('aria-labelledby') && !e.labels?.length) mal.push('sin nombre para los lectores de pantalla: ' + nombre(e));
+  }
+
+  const textos = [];
+  const w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT);
+  while (w.nextNode()) {
+    const n = w.currentNode;
+    const e = n.parentElement;
+    if (!n.data.trim() || soloLector(e) || !seVe(e)) continue;
+    const letra = parseFloat(getComputedStyle(e).fontSize);
+    if (letra < 13 && !e.closest('.katex')) mal.push(`letra de ${letra.toFixed(1)}: ${nombre(e)} «${n.data.trim().slice(0, 24)}»`);
+    const R = document.createRange();
+    R.selectNodeContents(n);
+    for (const r of R.getClientRects()) if (r.width > 2 && r.bottom > 0 && r.top < alto) textos.push([r, e, n.data.trim().slice(0, 28)]);
+  }
+  const aLaVista = textos.filter(([r, e]) => {
+    const h = document.elementFromPoint(Math.min(ancho - 1, Math.max(0, r.left + r.width / 2)), Math.min(alto - 1, Math.max(0, r.top + r.height / 2)));
+    return (h && (h === e || e.contains(h) || h.contains(e))) || (e.closest('#saRotulos, #ruNombres') && !dialogo);
+  });
+  for (let i = 0; i < aLaVista.length; i++)
+    for (let j = i + 1; j < aLaVista.length; j++) {
+      const [a, x, s] = aLaVista[i];
+      const [b, y, t] = aLaVista[j];
+      if (x === y || x.contains(y) || y.contains(x) || (x.closest('.katex') && x.closest('.katex') === y.closest('.katex'))) continue;
+      const comun = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+      const altura = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+      if (comun > 3 && altura > Math.min(a.height, b.height) * 0.42) mal.push(`textos pisados: «${s}» y «${t}»`);
+    }
+  return [...new Set(mal)];
+};
+
+corre({ reducedMotion: 'reduce' }, async (W, ok) => {
+  const tamanos = (process.argv[2] || TAMANOS).split(',');
+  const R = Object.fromEntries(tamanos.map(t => [t, []]));
+  const vistas = Object.fromEntries(tamanos.map(t => [t, 0]));
+
+  await reparte(4, tamanos.flatMap(t => ['baraja', 'examen y ruleta', 'salto'].map(g => [t, g])), async ([t, grupo]) => {
+    const [ancho, alto] = t.split('x').map(Number);
+    const tactil = ancho < 1100;
+    const p = await W.nueva(ancho, alto, { hasTouch: tactil, isMobile: tactil });
+    p.setDefaultTimeout(9000);
+    const mira = async (nombre, ms = 260) => {
+      await p.waitForTimeout(ms);
+      for (const x of await p.evaluate(AUDITA)) R[t].push(`[${nombre}] ${x}`);
+      vistas[t]++;
+      await W.foto(p, `${t}-${nombre}`);
+    };
+    const va = async h => {
+      await p.evaluate(h => { location.hash = h; }, h);
+      await p.waitForTimeout(320);
+    };
+    const toca = s => p.evaluate(s => document.querySelector(s).click(), s);
+    const pon = (s, v) => p.$eval(s, (e, v) => { e.value = v; e.dispatchEvent(new Event('input')); }, v);
+    try {
+      await p.goto(W.u + { baraja: '#', 'examen y ruleta': '#examen', salto: '#salto' }[grupo]);
+      await p.waitForTimeout(1100);
+      if (grupo === 'baraja') {
+        await mira('00-portada');
+        await va('#baraja');
+        await mira('01-mazos');
+        await p.evaluate(() => { for (let i = 0; i < 48; i++) if (i % 3 !== 1) G.cartas.ecuaciones[i] = i % 3; });
+        await va('#ecuaciones');
+        await mira('02-mesa', 500);
+        await va('#mecanica-31');
+        await mira('03-carta');
+        await toca('#grande');
+        await mira('04-explicacion', 500);
+        await va('#mecanica');
+        await va('#elenco');
+        await mira('05-personajes');
+      } else if (grupo === 'examen y ruleta') {
+        await mira('06-examen');
+        await pon('#exN', 5);
+        await toca('#exEmpieza');
+        await p.waitForSelector('#exPregunta .opcion');
+        await mira('07-pregunta');
+        for (let i = 0; i < 5; i++) {
+          await p.waitForSelector('#exPregunta .opcion:not([disabled])');
+          await p.evaluate(i => [...document.querySelectorAll('#exPregunta .opcion')].find(x => (x.dataset.k === '0') === i > 0).click(), i);
+          await p.waitForSelector('#exPie:not([hidden]) button');
+          if (!i) await mira('08-corregida');
+          await toca('#exPie button');
+          await p.waitForTimeout(120);
+        }
+        await p.waitForSelector('#exNota:not([hidden])');
+        await mira('09-nota', 500);
+        await p.evaluate(() => { ruta.sal = 1; });
+        await va('#ruleta');
+        await mira('10-ruleta');
+        await toca('#ruMas');
+        await toca('#ruMas');
+        await toca('#ruEmpieza');
+        await mira('11-plaza', 600);
+        await p.evaluate(() => Ruleta._.cae('rana'));
+        await mira('12-rana', 500);
+        await toca('#ruDentro [data-k="termodinamica"]');
+        await p.waitForSelector('#ruPreg .opcion');
+        await mira('13-pregunta', 400);
+        await toca('#ruPreg .opcion');
+        await mira('14-corregida', 400);
+      } else {
+        await mira('15-salto');
+        await toca('#saLibre');
+        await p.waitForSelector('#saTarjeta:not([hidden])');
+        await p.fill('#saTexto', 'a');
+        await mira('16-tarjeta', 500);
+        for (let i = 0; i < 7; i++) {
+          await p.waitForSelector('#saTarjeta:not([hidden])');
+          const x = await p.evaluate(i => Salto.X.c.r.find(x => x.k === [4, 5, 3, 2, 5, 4, 1][i])?.n || Salto.X.c.r[0].n, i);
+          await p.fill('#saTexto', x);
+          await p.press('#saTexto', 'Enter');
+          await p.waitForTimeout(150);
+          if ((await p.$('#saPista .losa')) && (await p.$eval('#saPie', e => e.hidden))) await toca('#saPista .losa');
+          await p.waitForSelector('#saPie:not([hidden]) .losa');
+          if (i === 2) await mira('17-altura');
+          await toca('#saPie .losa');
+          await p.waitForTimeout(150);
+        }
+        await p.waitForSelector('#saFin:not([hidden])');
+        await mira('18-final', 700);
+      }
+    } catch (e) {
+      R[t].push(`se ha cortado en ${grupo}: ${e.message.split('\n')[0]}`);
+      await W.foto(p, `${t}-corte-${grupo}`).catch(() => {});
+    }
+    R[t].push(...p.er);
+    await p.context().close();
+  });
+
+  for (const t of tamanos) ok(!R[t].length && vistas[t] === 19, `${vistas[t]} pantallas a ${t.replace('x', ' × ')}`, [...new Set(R[t])].join('\n          '));
+});

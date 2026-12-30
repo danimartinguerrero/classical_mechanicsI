@@ -133,7 +133,7 @@ const Salto = (() => {
 
   $('saReloj').innerHTML = `<span>${'<i></i>'.repeat(TOPE)}</span><b></b>`; $('saEscala').innerHTML = [['La más común del cielo. Lo que dice todo el mundo.', 0], ['Se ve a simple vista, si te fijas.', 1], ['Para dar con uno hay que saber escuchar.', 2], ['Se conocen unos treinta.', 3], ['Dos estrellas de neutrones que chocan. De ahí sale buena parte del oro.', 4]].reverse().map(([t, k]) => `<li>${astro(k)}<div><b>${ASTRO[k]}</b><span>${t}</span></div><em>${PTS[k]}</em></li>`).join('');
   $('saPoder').onpointerdown = e => e.preventDefault(); $('saPaso').onclick = () => acepta(null, 'paso');
-  $('saForma').onsubmit = e => { e.preventDefault(); lanza(); }; { let r = 0; $('saTexto').oninput = e => { tecla(e); cancelAnimationFrame(r); r = requestAnimationFrame(escribe); }; }
+  { let r = 0; $('saTexto').oninput = e => { tecla(e); cancelAnimationFrame(r); r = requestAnimationFrame(escribe); }; $('saForma').onsubmit = e => { e.preventDefault(); cancelAnimationFrame(r); escribe(); lanza(); }; }   // las propuestas de la última letra, antes de contestar: si llegan después, borran el aviso
   $('saLibre').onclick = () => conDatos(() => empieza('libre')); $('saReposo').onclick = () => { const s = S_(); s.calma = !s.calma; graba(); $('saReposo').setAttribute('aria-checked', s.calma); };
   $('saAtras').onclick = () => fase === 'entrada' ? ve('#') : entrada(); $('saCielo').onclick = e => { if (Subida.toca(e)) Sonido.toca('croa', { dura: .95 }); if (Subida.salta_) Subida.corta(); }; Subida.E.alSubir = p => { $('saAlt').textContent = p > 0 ? Subida.altura(p) : ''; };
   window.visualViewport?.addEventListener('resize', encuadra); addEventListener('resize', () => encuadra());

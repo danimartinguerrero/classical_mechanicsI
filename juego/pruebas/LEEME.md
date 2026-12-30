@@ -1,0 +1,44 @@
+# Las pruebas
+
+Programas que juegan al juego y miran si algo se ha roto. Abren un navegador de verdad, así que hacen falta Node y Playwright con Chromium, que en las sesiones de Claude en la nube ya vienen. No necesitan nada más: el juego lo sirven ellos.
+
+```bash
+node pasa.js
+```
+
+Las pasa todas en unos seis minutos y al final dice cuáles han salido mal. `node pasa.js rapidas` se salta las de sonido y tarda tres. También se puede pasar una sola: `node datos.js`.
+
+| Prueba | Qué comprueba |
+|---|---|
+| `datos.js` | El contenido: cartas, preguntas, respuestas, personajes y fórmulas bien escritos y con todas sus piezas. Tarda un segundo: es la primera que hay que pasar al añadir algo |
+| `cartas.js` | Las 288 cartas, en móvil y en ordenador: la cara, las dos explicaciones, la fórmula y cómo quedan en la mesa |
+| `modelos.js` | El modelo de cada carta, con los mandos como vienen, al mínimo y al máximo |
+| `pantallas.js` | Todas las pantallas en cinco tamaños: lo que se sale, se corta o se pisa, letra pequeña y botones pequeños |
+| `preguntas.js` | Las preguntas de test, tal como se ven |
+| `personajes.js` | Las 48 fichas y lo que enseña cada poder en El gran salto |
+| `poderes.js` | Los 48 poderes en partidas enteras de examen, ruleta y salto |
+| `partidas.js`, `salto.js` | Partidas enteras: notas, códigos, turnos, retomar a medias, rachas, el reloj y el texto para compartir |
+| `rueda.js` | La física de la ruleta: que se pare siempre y que salgan todos los sectores por igual |
+| `buscador.js` | El corrector de El gran salto: erratas y todos los nombres y alias |
+| `teclado.js` | Jugar sin ratón, el botón de volver y las animaciones desactivadas |
+| `app.js` | La web con dirección propia: sin conexión, instalable y sin cortar una partida al cambiar de versión |
+| `relevo.js` | Que quien ya jugaba conserve su partida, sus puntos y su personaje. Compara con el último commit, o con el que se le diga |
+| `sonido.js`, `sonido-partidas.js`, `sonido-poderes.js` | Qué suena, cuándo y qué se descarga. Miden tiempos: tienen que ir solas |
+| `sonido-archivos.js` | Los MP3: duración, costura de los bucles y tiras de efectos |
+| `vivo.js` | La web ya publicada. No va con las demás: se pasa un par de minutos después de publicar |
+
+## Para mirar
+
+Hay cosas que una prueba no sabe juzgar. Estas dejan imágenes en la carpeta donde se ejecutan:
+
+- `mirar/efectos.js examen einstein,wu`: la animación de un poder, congelada en varios momentos.
+- `mirar/modelos.js mecanica`: todos los modelos de una baraja, juntos.
+- `mirar/fluidez.js`: lo que tarda en pintarse cada poder, con el procesador frenado para parecerse a un móvil.
+
+Con `FOTOS=carpeta` delante, `pantallas.js` guarda además una captura de cada pantalla. Con `SITIO=carpeta`, las pruebas usan la web ya montada en vez de `juego/`. Con `GRABA=carpeta`, `sonido-partidas.js` y `sonido-poderes.js` guardan lo que suena.
+
+## Si se añade algo
+
+- Una pantalla nueva se apunta en `pantallas.js`; un sonido, un personaje o una carta los encuentran solas.
+- Si aparece un fallo que ninguna cazaba, primero se escribe la comprobación, se ve que falla y luego se arregla.
+- Lo que miran es el navegador de un ordenador haciéndose pasar por un móvil. Un teléfono de verdad hay que probarlo a mano.

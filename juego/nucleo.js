@@ -16,7 +16,8 @@ const dado = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15
 const baraja = (L, r = Math.random) => { L = [...L]; for (let i = L.length - 1; i > 0; i--) { const j = floor(r() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } return L; };
 
 // ---- fórmulas
-const tex = (f, display = false) => { try { return katex.renderToString(f, { displayMode: display, throwOnError: false, macros: { '\\v': '\\bm{#1}' } }); } catch { return `<code>${esc(f)}</code>`; } };
+const ORDENES = { '\\v': '\\bm{#1}', '\\dddot': '{\\overset{\\raisebox{-0.1ex}{\\normalsize ...}}{#1}}' };                        // vectores en negrita, y la derivada tercera, que esta versión de KaTeX no trae
+const tex = (f, display = false) => { try { return katex.renderToString(f, { displayMode: display, throwOnError: false, macros: { ...ORDENES } }); } catch { return `<code>${esc(f)}</code>`; } };
 const prosa = s => s.split('$').map((p, i) => i % 2 ? tex(p) : esc(p)).join('');
 
 // ---- partida guardada
