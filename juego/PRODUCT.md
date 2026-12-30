@@ -24,9 +24,9 @@ Un juego de Física hecho con los apuntes de la carrera. El nombre junta el «Ep
 
 ## Los tres niveles
 
-El gran salto y el duelo comparten 136 categorías, con unas 44 000 respuestas, y se elige de cuáles salen:
+El gran salto y el duelo comparten 136 categorías, con unas 43 000 respuestas, todas de Física o de Matemáticas, y se elige de cuáles salen:
 
-- **Para todos,** 88: ciencia que le suena a cualquiera. El cielo, inventos, premios Nobel, películas, aparatos de casa.
+- **Para todos,** 88: la Física y las Matemáticas que le suenan a cualquiera. El cielo, imanes y electricidad, calor, lo que sale en los problemas, inventos, premios Nobel, películas.
 - **Para especialistas,** 48: Matemáticas y Física de la carrera.
 - **Mezcla:** las dos. El salto del día lleva cuatro y tres; un duelo a tres asaltos, dos y una.
 

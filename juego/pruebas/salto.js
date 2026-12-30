@@ -130,6 +130,26 @@ corre({}, async (W, ok) => {
       await p.waitForTimeout(500);
       ok((await texto(p, '#saDonde')) === 'Has llegado hasta la galaxia de Andrómeda', 'y lo vuelve a enseñar', await texto(p, '#saDonde'));
     },
+    async retirada() {
+      // una categoría que ya no está: el salto de hoy hecho con ella, otro a medias y dos duelos guardados
+      const p = await abre();
+      await p.evaluate(() => {
+        const n = Salto.hoy(), x = id => ({ id, i: 3, k: 0, p: 10 }), d = L => ({ i: L.join(''), L, A: { n: 'Croac', s: 'einstein', r: L.map(() => [0]) }, B: { n: 'Bufo', s: 'newton', r: L.map(() => [1]) }, de: 'A' });
+        G.salto = { niv: 'todos', ult: n, racha: 4, veces: 9, mejor: 420, todos: { fin: { n, r: ['imanes', 'yanoesta'].map(x), sab: 'einstein' } }, esp: { en: { n, r: [], L: ['yanoesta', 'edo'], cola: [] } } };
+        G.duelo = { m: [d(['yanoesta'])], h: [d(['imanes']), d(['imanes', 'yanoesta', 'edo'])] };
+        graba();
+        Storage.prototype.setItem = () => {};
+      });
+      await p.reload();
+      await p.waitForTimeout(1300);
+      await p.click('#saEmpieza');
+      await p.waitForFunction(() => /Saltar/.test(document.getElementById('saEmpieza').textContent));
+      const s = await guardado(p), h = await p.evaluate(() => [G.duelo.m.length, G.duelo.h.length]);
+      ok(!s.todos.fin && !s.esp.en && s.racha === 4 && s.mejor === 420 && h.join() === '0,1', 'lo guardado con una categoría retirada se olvida sin tocar la racha', [s, h]);
+      await p.click('#saEmpieza');
+      await p.waitForSelector('#saTarjeta:not([hidden])');
+      ok(await p.evaluate(() => Salto.X.L.join() === Salto.delDia(Salto.hoy(), 'todos').join()), 'y se puede saltar el de hoy');
+    },
     async losNiveles() {
       const p = await abre();
       const antes = await p.evaluate(() => {
