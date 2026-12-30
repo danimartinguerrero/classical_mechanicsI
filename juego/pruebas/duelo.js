@@ -43,7 +43,9 @@ corre({}, async (W, ok) => {
       ok(!/Partículas/.test(await a.$eval('#duJuego', e => e.innerText)), 'el tema no se ve hasta que se pulsa');
       await a.click('#duYa');
       ok(await a.evaluate(() => document.activeElement.id === 'duTexto'), 'al empezar ya se puede escribir');
-      await escribe(a, ['electron', 'protón', 'positrom', 'patata', 'electrón']);
+      await escribe(a, ['electron']);
+      ok((await texto(a, '#duNum')) + (await texto(a, '#duCual')) === '1punto', 'con uno, el marcador dice «1 punto»', await texto(a, '#duCual'));
+      await escribe(a, ['protón', 'positrom', 'patata', 'electrón']);
       ok((await texto(a, '#duPista')) === 'Esa ya la has dicho.' && (await a.$$('#duDichas li')).length === 3, 'corrige la errata, no admite la patata y no cuenta dos veces', await texto(a, '#duDichas'));
       const suman = await a.evaluate(() => Duelo._.X.L.reduce((s, i) => s + SALTO.particulas.r[i].k + 1, 0));
       ok(+(await texto(a, '#duNum')) === suman, 'cada una suma lo suyo, y la patata nada', await texto(a, '#duNum'));
