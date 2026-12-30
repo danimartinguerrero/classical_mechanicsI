@@ -31,7 +31,7 @@ const Busca = (() => {
   function indice(c) { if (!hechos.has(c.id)) { const L = []; c.r.forEach((r, i) => r.a.forEach(a => L.push({ i, ...ficha(clave(a, c.q), llano(a)) }))); c.no.forEach((r, i) => [].concat(r.a).forEach(a => L.push({ i, no: true, ...ficha(clave(a, c.q), llano(a)) }))); hechos.set(c.id, L); } return hechos.get(c.id); }
   // las mejores coincidencias, de más a menos: [{ i, no, s, l }], con l = parte de la respuesta que ya está escrita
   function mira(c, texto) {
-    const M = new Map(); for (const [j, k] of claves(texto, c.q).entries()) { if (!k) continue; const Q = ficha(k, llano(texto)); for (const A of indice(c)) { const s = nota(Q, A) - j * .01; if (s < .6) continue; const id = (A.no ? 'n' : '') + A.i, v = M.get(id); if (!v || v.s < s) M.set(id, { i: A.i, no: !!A.no, s, l: k.length / A.k.length }); } }
+    const M = new Map(); for (const [j, k] of claves(texto, c.q).entries()) { if (!k) continue; const Q = ficha(k, llano(texto)); for (const A of indice(c)) { const s = nota(Q, A) - j * .1; if (s < .6) continue; const id = (A.no ? 'n' : '') + A.i, v = M.get(id); if (!v || v.s < s) M.set(id, { i: A.i, no: !!A.no, s, l: k.length / A.k.length }); } }
     return [...M.values()].sort((a, b) => b.s - a.s || a.i - b.i);
   }
   // mientras se escribe: hasta tres, y solo si ya está puesta más de la mitad. Si hay otra que encaja mucho mejor pero le faltan letras, se espera

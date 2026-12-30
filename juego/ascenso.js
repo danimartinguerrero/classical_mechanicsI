@@ -1,7 +1,8 @@
 // El gran salto: siete preguntas al día. Cuanto más rara es la respuesta, más alto salta la rana.
 const Salto = (() => {
   const PTS = [10, 30, 60, 85, 100, 0], ASTRO = ['Enana roja', 'Gigante roja', 'Púlsar', 'Magnetar', 'Kilonova', 'Materia oscura'], BOLA = ['🔴', '🟠', '🔵', '🟣', '🟡', '⚫'], TOPE = 25, DIA1 = Date.UTC(2026, 11, 28), CADA = [0, 0, 1, 0, 1, 0, 1];
-  const DE = { edo: 'Ecuación', matrices: 'Matriz', ondas: 'Onda', energias: 'Energía', fuerzas: 'Fuerza', coordenadas: 'Coordenadas', funciones: 'Función', teoremas: 'Teorema', curvas: 'Curva', metodos: 'Método', efectos: 'Efecto', procesos: 'Proceso', ramas: 'Física', paradojas: 'Paradoja', experimentos: 'Experimento', operadores: 'Operador', simbolos: 'Símbolo' };
+  const PRIMEROS = ['si lunas optica instrumentos metodos particulas em', 'griegas nobel funciones constantes coordenadas misiones componentes', 'cientificos ondas termo mujeres teoremas nosi operadores'];   // los tres días que ya se habían jugado cuando entraron las categorías de primero
+  const DE = { edo: 'Ecuación', matrices: 'Matriz', ondas: 'Onda', energias: 'Energía', fuerzas: 'Fuerza', coordenadas: 'Coordenadas', funciones: 'Función', teoremas: 'Teorema', curvas: 'Curva', metodos: 'Método', efectos: 'Efecto', procesos: 'Proceso', ramas: 'Física', paradojas: 'Paradoja', experimentos: 'Experimento', operadores: 'Operador', simbolos: 'Símbolo', numeros: 'Números', integrales: 'Integral', movimientos: 'Movimiento', transformaciones: 'Transformación', espacios: 'Espacio' };
   const lindo = (c, n) => DE[c.id] && /^(De|Del|A|Al|En|Con|Por|Sin) /.test(n) ? `${DE[c.id]} ${n[0].toLowerCase()}${n.slice(1)}` : n;
   const punto = s => esc(s.trim()).replace(/([^.!?…])$/, '$1.');
   const LADO = matchMedia('(min-width: 960px), (min-width: 640px) and (max-height: 520px)');
@@ -10,10 +11,10 @@ const Salto = (() => {
   const hoy = () => { const d = new Date(); return max(1, round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - DIA1) / 864e5) + 1); };
   const total = r => min(700, r.reduce((a, x) => a + (x.p ?? PTS[x.k]), 0)), S_ = () => G.salto ??= {};
 
-  // las siete del día: ciclos de ocho días sin repetir, y al menos cinco días entre dos veces de la misma
+  // las siete del día: cuatro generales y tres de la carrera. Cada grupo da la vuelta entera antes de repetir, y va por mitades para que pasen más de cinco días entre dos veces de la misma
   function delDia(n) {
-    const c = floor((n - 1) / 8), j = (n - 1) % 8, D = [];
-    for (const [g, m, s] of [['g', 4, 1], ['t', 3, 2]]) { const B = Object.keys(SALTO).filter(k => SALTO[k].g === g), h = B.length / 2, q = j < 4 ? B.slice(0, h) : B.slice(h); D.push(baraja(q, dado(c * 197 + s * 13 + (j < 4 ? 1 : 2))).slice(j % 4 * m, j % 4 * m + m)); }
+    if (n <= PRIMEROS.length) return PRIMEROS[n - 1].split(' ');
+    const d = n - 1 - PRIMEROS.length, D = [['g', 4, 1], ['t', 3, 2]].map(([g, m, s]) => { const B = Object.keys(SALTO).filter(k => SALTO[k].g === g), h = B.length / 2, v = h / m, c = floor(d / v); return baraja(c % 2 ? B.slice(0, h) : B.slice(h), dado(c * 197 + s * 13)).slice(d % v * m, d % v * m + m); });
     return CADA.map(k => D[k].shift());
   }
 

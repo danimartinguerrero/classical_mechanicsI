@@ -174,19 +174,19 @@ corre({}, async (W, ok) => {
         const ultima = {};
         let minimo = 99;
         let raros = 0;
-        for (let n = 1; n <= 400; n++) {
+        for (let n = 1; n <= 363; n++) {
           const L = Salto.delDia(n);
           if (new Set(L).size !== 7 || L.filter(k => SALTO[k].g === 'g').length !== 4) raros++;
           for (const k of L) {
-            veces[k] = (veces[k] || 0) + 1;
+            if (n > 3) veces[k] = (veces[k] || 0) + 1;   // los tres primeros días van aparte, tal como se jugaron
             if (ultima[k]) minimo = Math.min(minimo, n - ultima[k]);
             ultima[k] = n;
           }
         }
-        const V = Object.values(veces);
-        return { raros, minimo, categorias: V.length, todas: Object.keys(SALTO).length, menos: Math.min(...V), mas: Math.max(...V) };
+        const iguales = g => new Set(Object.keys(SALTO).filter(k => SALTO[k].g === g).map(k => veces[k])).size === 1;
+        return { raros, minimo, categorias: Object.keys(veces).length, todas: Object.keys(SALTO).length, generales: iguales('g'), carrera: iguales('t') };
       });
-      ok(!r.raros && r.minimo >= 5 && r.categorias === r.todas && r.mas === r.menos, '400 días: siete distintas (cuatro generales y tres de la carrera), sin repetir en cinco días y todas por igual', r);
+      ok(!r.raros && r.minimo >= 5 && r.categorias === r.todas && r.generales && r.carrera, 'un año: siete distintas (cuatro generales y tres de la carrera), sin repetir en cinco días y todas por igual', r);
     },
   });
 });
