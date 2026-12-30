@@ -1,0 +1,7 @@
+{
+  "FPS": 60,
+  "PULSO": 32,
+  "LETRA": 4,
+  "iphone": { "nav": 3, "escribe": 4.375, "ir": 8, "pagina": 8.25, "maquinita": 12, "puntos": 16, "compartir": 18, "anadir": 22, "listo": 26, "casa": 26.5, "lista": 27, "cae": 27.78125, "avion": 30, "icono": 32, "app": 32.25, "croa": 36, "fin": 41 },
+  "android": { "nav": 3, "escribe": 4.375, "ir": 8, "pagina": 8.25, "maquinita": 12, "instalar": 16, "casa": 18, "lista": 18.5, "cae": 19.78125, "avion": 22, "icono": 24, "app": 24.25, "croa": 28, "fin": 33 }
+}
