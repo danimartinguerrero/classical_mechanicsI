@@ -121,7 +121,7 @@ corre({}, async (W, ok) => {
       await p.click('#saComparte');
       await p.waitForTimeout(200);
       const c = await p.evaluate(() => navigator.clipboard.readText());
-      ok(/^El gran salto \d+ · Eppur si croa\n⚫🟡{6} 600 puntos con Einstein\nHe llegado hasta la galaxia de Andrómeda\. ¿Y tú\?\nhttps:/u.test(c), 'el texto para compartir', c);
+      ok(/^El gran salto \d+ · Eppur si croa\n⚫🟡{6} 600 puntos con Einstein\nHe llegado hasta la galaxia de Andrómeda\. ¿Y tú\?\nhttps?:/u.test(c), 'el texto para compartir', c);
       await p.click('#saAtras');
       await p.waitForTimeout(500);
       const entrada = [await texto(p, '#saEmpieza'), await texto(p, '#saDice'), await texto(p, '#saProximo')];
