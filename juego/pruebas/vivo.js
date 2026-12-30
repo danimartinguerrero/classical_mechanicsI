@@ -34,7 +34,7 @@ const { ok, cierra } = cuenta();
       await p.waitForSelector('.lista-ya');
       await p.waitForTimeout(3000);
       ok(!(await p.evaluate(() => document.getElementById('maquinita').hidden)), 'en el móvil sale la maquinita de instalar');
-      for (const r of ['baraja', 'mecanica-14', 'examen', 'ruleta', 'salto', 'elenco', 'electronica-3']) {
+      for (const r of ['baraja', 'mecanica-14', 'examen', 'ruleta', 'salto', 'elenco', 'cielo', 'perfil', 'electronica-3']) {
         await p.evaluate(h => { location.hash = h; }, r);
         await p.waitForTimeout(900);
       }
