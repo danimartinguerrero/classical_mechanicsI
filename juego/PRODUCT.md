@@ -54,4 +54,6 @@ Cercana y con humor seco, sin perder el rigor. Primero lo entiende cualquiera; d
 
 ## Fuera de Claude
 
-`app/monta.py` prepara la misma versión para subirla a una dirección propia, instalable como app y jugable sin conexión. Los cambios se hacen aquí y luego se vuelve a montar: lo cuenta `app/LEEME.md`.
+`app/monta.py` prepara la misma versión para subirla a una dirección propia, instalable como app y jugable sin conexión. Los cambios se hacen aquí y luego se vuelve a montar: lo cuenta `app/LEEME.md`. Está en https://eppursicroa.github.io.
+
+Desde entonces, en la versión de Claude la rana de la portada dice que se ha mudado y lleva hasta allí (`mudanza.js` y `mudanza.css`), y lo que se comparte desde ella lleva también a la dirección nueva. El montador quita ese aviso. Las dos versiones se actualizan a la vez: los códigos de examen y el salto del día solo coinciden si comparten las mismas preguntas.
