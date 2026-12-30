@@ -157,7 +157,7 @@ corre({}, async (W, ok) => {
     },
     async viaje() {
       const cartas = { mecanica: { 0: 2, 3: 1, 5: 0 }, algebra: { 1: 2 } };
-      const p = await abre('#perfil', { sab: 'curie', cartas, notas: { mecanica: 8.5 }, salto: { veces: 2, racha: 2, ult: 3, mejor: 300 }, cielo: { v: 1, t: { a: 120 }, s: ['galois', 'hooke'], l: { luz: 1 }, c: { no: 8.5, con: { curie: 1 } }, m: { mecanica: 3, algebra: 1 } } });
+      const p = await abre('#perfil', { sab: 'curie', cartas, notas: { mecanica: 8.5 }, salto: { veces: 2, racha: 2, ult: 3, mejor: 300, cob: 2, todos: { cob: 3 } }, cielo: { v: 1, t: { a: 120 }, s: ['galois', 'hooke'], l: { luz: 1 }, c: { no: 8.5, con: { curie: 1 } }, m: { mecanica: 3, algebra: 1 } } });
       await p.evaluate(() => Cielo.cobra());
       await p.fill('#peNombre', 'Ada <b>');
       ok((await guardada(p)).nombre === 'Ada <b>', 'el nombre se guarda al escribirlo');
@@ -176,6 +176,7 @@ corre({}, async (W, ok) => {
       const G2 = await guardada(q);
       const igual = JSON.stringify([G2.cartas.mecanica, G2.cartas.algebra, G2.notas, G2.sab, G2.nombre, [...G2.cielo.s].sort(), G2.salto.mejor, G2.salto.racha]);
       ok(igual === JSON.stringify([cartas.mecanica, cartas.algebra, { mecanica: 8.5 }, 'curie', 'Ada <b>', ['galois', 'hooke'], 300, 2]) && (await saldo(q)) === suyo, 'llega entera', [igual, await saldo(q), suyo]);
+      ok(G2.salto.cob === 2 && G2.salto.todos?.cob === 3 && !G2.salto.esp?.cob, 'y con qué niveles del salto ya están pagados', G2.salto);
       ok((await texto(q, '#peDatos')).includes('8,5') && !(await q.$('#peDatos b b')), 'y el perfil la enseña', await texto(q, '#peDatos'));
       // se juega aquí y se vuelve a juntar: nada se cuenta dos veces
       await q.evaluate(() => { G.cartas.mecanica[9] = 2; Cielo.gana.carta(); });

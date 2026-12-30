@@ -3,14 +3,14 @@ const Perfil = (() => {
   const nombre_ = () => (G.nombre || '').trim(), NOTAS_ = [...BARAJAS.map(b => b.id), 'primero', 'segundo', 'azar'], ent = (x, a, b) => Number.isFinite(+x) ? round(lim(+x, a, b)) : a, esId = x => /^[a-z0-9]{1,8}$/.test(x);
 
   // ---- la partida en un enlace: lo justo, comprimido. Va detrás de la almohadilla, así que el navegador no se lo manda a nadie
-  const resumen = () => ({ v: 1, n: nombre_(), s: G.sab, c: Object.fromEntries(BARAJAS.map(b => [b.id, rango(MAZOS[b.id].length, i => G.cartas[b.id]?.[i] ?? '-').join('').replace(/-+$/, '')]).filter(x => x[1])), no: G.notas || {}, sa: G.salto ? { ult: G.salto.ult, racha: G.salto.racha, mejor: G.salto.mejor, veces: G.salto.veces, cob: G.salto.cob } : null, ci: G.cielo });
+  const resumen = () => ({ v: 1, n: nombre_(), s: G.sab, c: Object.fromEntries(BARAJAS.map(b => [b.id, rango(MAZOS[b.id].length, i => G.cartas[b.id]?.[i] ?? '-').join('').replace(/-+$/, '')]).filter(x => x[1])), no: G.notas || {}, sa: G.salto ? { ult: G.salto.ult, racha: G.salto.racha, mejor: G.salto.mejor, veces: G.salto.veces, cob: G.salto.cob, co: [G.salto.todos?.cob || 0, G.salto.esp?.cob || 0] } : null, ci: G.cielo });
   const empaqueta = () => Paquete.mete(resumen());
   // al leerla no se da nada por bueno: solo entra lo que tiene sentido
   async function lee(s) {
     const d = await Paquete.saca(String(s).trim().replace(/^.*#partida=/s, '')); if (d?.v !== 1) return null; try {
       const P = { nombre: String(d.n || '').slice(0, 20), sab: Object.hasOwn(SABIOS, d.s) ? d.s : 'einstein', cartas: {}, notas: {}, salto: null, cielo: { t: {}, s: [], l: {}, c: {}, m: {} } }, x = d.ci || {}, K = P.cielo, L = Cielo._.TODOS_.map(q => q[0]);
       for (const q of BARAJAS) { P.cartas[q.id] = {}; [...String(d.c?.[q.id] || '')].slice(0, MAZOS[q.id].length).forEach((r, i) => { if ('012'.includes(r)) P.cartas[q.id][i] = +r; }); }
-      for (const k of NOTAS_) if (k in (d.no || {})) P.notas[k] = lim(+d.no[k] || 0, 0, 10); if (d.sa) { const v = ent(d.sa.veces, 0, 9999); P.salto = { ult: ent(d.sa.ult, 0, 99999), racha: ent(d.sa.racha, 0, max(1, v)), mejor: ent(d.sa.mejor, 0, 700), veces: v, cob: ent(d.sa.cob, 0, 99999) }; }
+      for (const k of NOTAS_) if (k in (d.no || {})) P.notas[k] = lim(+d.no[k] || 0, 0, 10); if (d.sa) { const v = ent(d.sa.veces, 0, 9999); P.salto = { ult: ent(d.sa.ult, 0, 99999), racha: ent(d.sa.racha, 0, max(1, v)), mejor: ent(d.sa.mejor, 0, 700), veces: v, cob: ent(d.sa.cob, 0, 99999), co: [0, 1].map(i => ent(d.sa.co?.[i], 0, 99999)) }; }
       for (const [k, v] of Object.entries(x.t || {}).slice(0, 40)) if (esId(k)) K.t[k] = ent(v, 0, 20000); K.s = Cielo.LLEGAN.filter(k => (x.s || []).includes(k)); for (const k of L) if (x.l?.[k]) K.l[k] = 1; for (const b of BARAJAS) K.m[b.id] = ent(x.m?.[b.id], 0, MAZOS[b.id].length);
       for (const [k, v] of Object.entries(x.c || {}).slice(0, 40)) if (k === 'con') K.c.con = Object.fromEntries(Object.keys(SABIOS).filter(i => v?.[i]).map(i => [i, 1])); else if (/^[a-z0-9]{1,4}$/.test(k)) K.c[k] = lim(+v || 0, 0, 1e6); return P;
     } catch { return null; }
@@ -19,7 +19,7 @@ const Perfil = (() => {
   // de cada cosa se queda la mejor de las dos
   function junta(P) {
     if (vacia()) G.sab = P.sab; G.nombre = nombre_() || P.nombre; G.notas ??= {}; for (const k in P.notas) G.notas[k] = max(G.notas[k] ?? 0, P.notas[k]); for (const b in P.cartas) { G.cartas[b] ??= {}; for (const i in P.cartas[b]) G.cartas[b][i] = max(G.cartas[b][i] ?? 0, P.cartas[b][i]); }
-    if (P.salto) { const a = G.salto ??= {}, b = P.salto; if ((b.ult || 0) > (a.ult || 0)) { a.ult = b.ult; a.racha = b.racha; delete a.fin; } else if (a.ult === b.ult) a.racha = max(a.racha || 0, b.racha); a.mejor = max(a.mejor || 0, b.mejor); a.veces = max(a.veces || 0, b.veces); a.cob = max(a.cob || 0, b.cob); }
+    if (P.salto) { const a = G.salto ??= {}, b = P.salto; if ((b.ult || 0) > (a.ult || 0)) { a.ult = b.ult; a.racha = b.racha; delete a.fin; } else if (a.ult === b.ult) a.racha = max(a.racha || 0, b.racha); a.mejor = max(a.mejor || 0, b.mejor); a.veces = max(a.veces || 0, b.veces); a.cob = max(a.cob || 0, b.cob); ['todos', 'esp'].forEach((v, i) => { if (b.co[i]) { const z = a[v] ??= {}; z.cob = max(z.cob || 0, b.co[i]); } }); }
     const c = G.cielo = Cielo.junta(Cielo._.C(), P.cielo); for (const b of BARAJAS) c.m[b.id] = max(c.m[b.id] || 0, Object.keys(G.cartas[b.id] || {}).length); const debe = Cielo.PRECIO * c.s.length - Cielo.ganado(); if (debe > 0) c.t[G.yo ??= 'aqui'] = (c.t[G.yo] || 0) + debe; graba(); miSabio(); Cielo.cobra();
   }
   let trae = null; async function llega(s) {

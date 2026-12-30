@@ -62,6 +62,7 @@
   <section id="saEntrada" class="saCol">
     <div id="saPrimera"><div id="saPresenta" data-p="noche">
       <p class="rot" id="saDia"></p>
+      <div class="niveles" id="saNivel" role="group" aria-label="Nivel"></div><p class="nota" id="saNivelD"></p>
       <p class="entrada" id="saDice"></p>
       <div class="saBotones"><button type="button" class="losa grandota" data-p="losa:elegida" id="saEmpieza">Saltar</button><button type="button" class="losa grandota" data-p="losa:noche" id="saLibre">Vuelo libre</button></div>
       <a href="#elenco" class="conquien" data-q="s"></a>
@@ -115,6 +116,7 @@
       <div id="duComo" role="group" aria-label="Contra quién"></div><p class="nota" id="duRegla"></p>
       <div id="duOtro" class="jugador" hidden><button type="button" class="quien" id="duOtroCara"></button><span class="campo" data-p="hueco"><input id="duOtroNom" type="text" maxlength="12" aria-label="Nombre de tu rival" autocomplete="off" spellcheck="false" enterkeyhint="done"></span></div>
       <div id="duAsaltos" role="group" aria-label="Cuántos asaltos"></div>
+      <div class="niveles" id="duNivel" role="group" aria-label="Nivel de los temas"></div><p class="nota" id="duNivelD"></p>
       <button type="button" class="losa" data-p="losa:noche" id="duTema"></button>
       <label for="duYo">Firmas como</label><span class="campo" data-p="hueco"><input id="duYo" maxlength="20" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="Pon un nombre"></span>
       <a href="#elenco" class="conquien" data-q="remate"></a>
@@ -235,7 +237,7 @@
 <dialog id="ruPanel" aria-label="Pregunta de la ruleta"><div class="hoja" id="ruFondo"><div id="ruDentro"></div><div class="pie dentro" id="ruPie" hidden></div></div></dialog>
 <dialog id="revela" aria-labelledby="reNombre"><div id="reFondo" aria-hidden="true"><canvas id="reLuz"></canvas></div><div id="rePapel"><div id="reHueco"></div><div id="reTexto"><h2 id="reNombre"></h2><p id="reFechas"></p><p id="reFrase"></p><p id="reDon"></p><p id="reHace"></p><div class="acciones"><button type="button" class="losa" data-p="losa:elegida" id="reJuega"></button><button type="button" class="losa" data-p="losa:noche" id="rePoder">Ver su poder</button><button type="button" class="plano" id="reCierra">Volver a la máquina</button></div></div></div></dialog>
 <dialog id="peTrae" aria-labelledby="peTraeT"><div class="hoja" data-p="noche:viva"><h2 id="peTraeT"></h2><p id="peTraeQ"></p><div class="acciones"><button type="button" class="losa" data-p="losa:elegida" id="peJunta"></button><button type="button" class="losa" data-p="losa:noche" id="peNo">Ahora no</button></div></div></dialog>
-<dialog id="duTemas" aria-labelledby="duTemasT"><div class="hoja" data-p="noche"><header class="quienes"><h2 id="duTemasT" tabindex="-1" autofocus>¿De qué va el duelo?</h2><button type="button" class="losa cuadra" data-p="losa:noche" id="duTemasYa" aria-label="Cerrar"><span data-i="no"></span></button></header><p id="duTemasQ"></p><button type="button" class="losa" data-p="losa:elegida" id="duToro">Que lo elija el toro</button><h3>De todo un poco</h3><div class="duTemario" id="duGen"></div><h3>De la carrera</h3><div class="duTemario" id="duCar"></div></div></dialog>
+<dialog id="duTemas" aria-labelledby="duTemasT"><div class="hoja" data-p="noche"><header class="quienes"><h2 id="duTemasT" tabindex="-1" autofocus>¿De qué va el duelo?</h2><button type="button" class="losa cuadra" data-p="losa:noche" id="duTemasYa" aria-label="Cerrar"><span data-i="no"></span></button></header><p id="duTemasQ"></p><button type="button" class="losa" data-p="losa:elegida" id="duToro">Que lo elija el toro</button><h3 id="hGen">Para todos</h3><div class="duTemario" id="duGen"></div><h3 id="hCar">Para especialistas</h3><div class="duTemario" id="duCar"></div></div></dialog>
 <dialog id="ruEscoge" aria-labelledby="ruPara"><div class="hoja" id="ruSala" data-p="noche"><header class="quienes"><h2 id="ruPara" tabindex="-1" autofocus></h2><button type="button" class="losa cuadra" data-p="losa:noche" id="ruCierra" aria-label="Cerrar"><span data-i="no"></span></button></header><div class="estadio"><div class="gradas" id="ruElenco"></div><div class="carnet" id="ruCarnet" data-p="noche:viva"></div></div></div></dialog>
 
 <dialog id="carta" aria-labelledby="termino">

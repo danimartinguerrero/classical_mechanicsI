@@ -19,14 +19,26 @@ Un juego de Física hecho con los apuntes de la carrera. El nombre junta el «Ep
 | La baraja | Casa de las Conchas | 526 cartas boca abajo en catorce barajas y cinco niveles: siete de primero y siete de segundo, con las ecuaciones aparte. Se dice qué es, se toca y se comprueba, con explicación divulgativa, otra especializada y un modelo que se mueve |
 | El examen | Fachada de la Universidad | De 5 a 40 preguntas con cuatro o cinco opciones, de una baraja, de un curso entero o de todo. La rana escondida deja solo dos opciones, una vez. Un código permite que otro haga el mismo examen |
 | La ruleta | Plaza Mayor | De una a seis personas por turnos: unos contra otros, o todos contra la calavera. En la rueda caben siete barajas: las de primero, las de segundo o una mezcla que se sortea |
-| El gran salto | De la catedral al borde del universo | Reto diario de siete preguntas abiertas. Cuanto más rara la respuesta, más sube la rana |
+| El gran salto | De la catedral al borde del universo | Reto diario de siete preguntas abiertas, en tres niveles. Cuanto más rara la respuesta, más sube la rana |
 | El duelo | El Puente Romano, al alba | Un tema, un minuto y todas las respuestas que salgan. Cuanto más rara, más fuerte pega. Contra un amigo, por enlace o en el mismo móvil, o contra un científico |
+
+## Los tres niveles
+
+El gran salto y el duelo comparten 136 categorías, con unas 44 000 respuestas, y se elige de cuáles salen:
+
+- **Para todos,** 88: ciencia que le suena a cualquiera. El cielo, inventos, premios Nobel, películas, aparatos de casa.
+- **Para especialistas,** 48: Matemáticas y Física de la carrera.
+- **Mezcla:** las dos. El salto del día lleva cuatro y tres; un duelo a tres asaltos, dos y una.
+
+Cada nivel tiene su salto del día, distinto e igual para todo el mundo. La racha y las diez perseidas del salto diario cuentan una vez al día, con el primero que se haga; los demás pagan por puntos.
+
+El corrector solo arregla erratas: hay que escribir la respuesta entera. Con «teorema», «efecto» u «onda» a secas avisa de que falta algo, sin decir qué. Si duda entre varias, las propone. Sobra decir «teorema de», y de una persona basta el apellido.
 
 ## El duelo
 
 El juez es el toro de piedra del Lazarillo. Los temas y las respuestas son los de El gran salto, y cada una vale según lo rara que sea: enana roja, 1; gigante roja, 2; púlsar, 3; magnetar, 4; kilonova, 5. Fallar no resta y repetir no cuenta.
 
-- **Un asalto o tres,** de un minuto. Los temas los elige quien reta o los sortea el toro, que con tres pone al menos uno de la carrera y no repite los últimos. El reloj no se para al cerrar el juego.
+- **Un asalto o tres,** de un minuto. Los temas los elige quien reta o los sortea el toro, que con tres de la mezcla pone uno para especialistas, y no repite los últimos. El reloj no se para al cerrar el juego.
 - **Por enlace:** quien reta juega primero y manda su parte dentro del enlace, sin servidor. A quien lo recibe se le dice quién le reta, pero no el tema ni los puntos. Al acabar ve el combate y devuelve otro enlace con el resultado. Abrirlo otra vez lo enseña de nuevo, sin contarlo dos veces.
 - **En el mismo móvil:** se juega por turnos y no cuenta para nadie.
 - **Contra la ciencia:** sale un personaje al azar, que apunta a más puntos con cada duelo ganado y a menos con cada uno perdido.
@@ -85,7 +97,7 @@ Después de añadir algo, `node pruebas/datos.js` dice en un segundo si está bi
 - **Cartas** (`cartas/*.js`): `[nivel, término, modelo, parámetros, valores, divulgativa, especializada, fórmula]`. El modelo es el nombre de una función de `sims/`. Las nuevas van al final de su baraja: los puntos de quien ya jugaba se guardan por su puesto en la lista.
 - **Barajas** (`BARAJAS`, en `nucleo.js`): nombre, nombre corto, maestro, una frase y sus colores. Se añaden siempre al final, porque el orden decide los códigos de examen y la casilla del emblema. `CURSOS` dice de qué curso es cada una. El dorso sale de `fuente-arte/naipes.py` y el emblema, de `emblemas.py`.
 - **Preguntas** (`datos/preguntas.js` y, las de primero, `datos/preguntas-1.js`): una por línea, `nivel | pregunta | buena | cuatro malas | por qué`. La buena va siempre la primera; el juego las baraja. También se añaden al final.
-- **El gran salto** (`datos/salto.js`): cada categoría lleva cinco líneas, de la respuesta que dice todo el mundo (10 puntos) a la que no dice nadie (100). Las respuestas se separan con `;`, los sinónimos con `|` y la explicación con `~`. La línea que empieza por `!` recoge las que no valen y por qué. El corrector usa esa misma lista, no hay que tocarlo. Lo que se añade a una categoría ya publicada va en la lista del final del archivo, que lo pone detrás: las partidas guardan cada respuesta por su número. El número de categorías generales tiene que ser múltiplo de 8 y el de las de carrera, de 6: así el reparto de cada día (`ascenso.js`) sale exacto. El duelo usa estas mismas listas. Una categoría nueva cambia el salto de los días siguientes; para no cambiar el del día en que se publica, los ya jugados se apuntan en `PRIMEROS`.
+- **El gran salto** (`datos/salto.js`): cada categoría lleva cinco líneas, de la respuesta que dice todo el mundo (10 puntos) a la que no dice nadie (100). Las respuestas se separan con `;`, los sinónimos con `|` y la explicación con `~`. La línea que empieza por `!` recoge las que no valen y por qué. El enunciado tiene que decir sin dudas qué vale y qué no. El corrector (`busca.js`) usa esa misma lista. Al final del archivo, `NOMBRES` son los nombres de pila que se pueden escribir delante de un apellido, y `PALABRAS`, las corrientes que no son erratas de nada («tierra» no es «sierra» mal escrita): esa lista la hace `fuente-temas/`. Lo que se añade a una categoría ya publicada va en la lista del final del archivo, que lo pone detrás: las partidas guardan cada respuesta por su número. La `g` es «Para todos» y la `t`, «Para especialistas». El número de las primeras tiene que ser múltiplo de 8 y el de las segundas, de 6: así el reparto de cada día (`NIVELES`, en `ascenso.js`) sale exacto. También hay que poner al día `CUANTOS`, en `duelo.js`. El duelo usa estas mismas listas. Una categoría nueva cambia el salto de los días siguientes; para no cambiar el del día en que se publica, los ya jugados se apuntan en `PRIMEROS`.
 - **Personajes:** nombre, fechas y nombre corto en `SABIOS` (`nucleo.js`); su frase en `DICEN` y su gremio en `GREMIOS` (`elenco.js`); el dibujo en `fuente-arte/cabezas.txt` y `cientificos.py`; el sonido en `fuente-sonido/poderes.py`.
 - **Poderes:** el nombre, el color, la fórmula y los textos en `poderes.js`; lo que hace en una pregunta, en `poderes-pregunta.js`; lo que hace en el salto, en `poderes-salto.js`; y la animación, en `efectos-mec.js`, `efectos-cal.js`, `efectos-cua.js` o `efectos-mat.js`.
 - **Un personaje que salga de la máquina:** además de todo lo anterior, su pista en `PISTAS` (`elenco.js`). Los que no están en esa lista son de todos desde el principio.

@@ -111,8 +111,8 @@
   S.hawking = async Z => { await Z.fx(); Z.y.pasado = true; Z.don('Después de este salto volverás al peor que lleves.'); };
 
   // ---- otras categorías
-  const FACILES = ['cientificos', 'particulas', 'griegas', 'elementos', 'instrumentos', 'ramas', 'cuerpos', 'solar', 'pelis', 'musica', 'naturaleza', 'magnitudes', 'aparatos', 'energias', 'maquinas', 'materia'];
-  S.laplace = async Z => { const L = Z.libres().filter(k => FACILES.includes(k)), id = L[0] || Z.libres('g')[0]; await Z.fx(); Z.categoria(id); Z.don('Transformada en una más fácil.'); };
+  const FACILES = ['cientificos', 'particulas', 'griegas', 'elementos', 'instrumentos', 'ramas', 'cuerpos', 'solar', 'pelis', 'musica', 'naturaleza', 'magnitudes', 'aparatos', 'energias', 'maquinas', 'materia', 'mates', 'geometria', 'sonido', 'mecanica', 'algebra', 'analisis', 'em', 'termo', 'cineticas', 'electronica', 'libros'];
+  S.laplace = async Z => { const L = Z.libres(), id = L.find(k => FACILES.includes(k)) || L[0]; await Z.fx(); Z.categoria(id); Z.don('Transformada en una más fácil.'); };
   S.hamilton = async Z => { const id = Z.libres()[0]; await Z.fx(); Z.categoria(Z.c.id.split('+')[0], id); };
   S.copernico = async Z => { const L = Z.libres().slice(0, 3); await Z.fx(); const id = await elige(Z, '¿Qué ponemos en el centro?', L.map(k => ({ t: SALTO[k].t, v: k, p: 'losa:noche' }))); Z.categoria(id); Z.don(); Z.suelta(); };
 })();
