@@ -33,7 +33,8 @@ Vive en dos sitios y se ponen al día a la vez, porque los códigos de examen y 
 - **El duelo viaja en su enlace,** con la parte de quien reta dentro. Las respuestas van por su número en la lista de `datos/salto.js`, así que ahí solo se añade al final.
 - **El perfil no es una cuenta.** El juego no tiene servidor ni guarda datos de nadie: la partida se lleva a otro aparato en un enlace.
 - **Contenido:** en las cartas y en las preguntas, solo lo que se da en la carrera, primero y segundo. Los puntos de Lagrange y Noether se quedan. En El gran salto y el duelo, cuantas más respuestas válidas, mejor.
-- **Tres niveles en El gran salto y el duelo:** «Para todos», «Para especialistas» y «Mezcla». **Todas las categorías son de Física o de Matemáticas.** La mayoría sale de los apuntes; para ficción, científicos, Nobel, inventos, instrumentos, máquinas y experimentos se puede tirar de fuentes externas. Dinosaurios, animales, plantas, geografía, cocina, colores y parecidas se probaron y no gustaron.
+- **Tres niveles en El gran salto y el duelo:** «Para todos», «Para especialistas» y «Mezcla». **Todas las categorías son de Física o de Matemáticas.** La mayoría sale de los apuntes; para ficción, científicos, Nobel, inventos, instrumentos, máquinas y experimentos se puede tirar de fuentes externas. Dinosaurios, animales, plantas, geografía, cocina, colores y parecidas se probaron y no gustaron. Tampoco las que son demasiado infantiles: cosas redondas, transparentes, que resbalan o que hacen ruido.
+- **Vale la cosa y vale su clase:** en lo que atrae un imán, «hierro» y también «ferromagnéticos». Y una respuesta vale en todas las categorías donde tenga sentido, aunque ya esté en otra.
 - **El corrector arregla erratas y no completa.** Con «teorema» o «efecto» a secas no propone nada. Cada enunciado dice sin dudas qué vale.
 - **Transiciones que casi no se noten** y simulaciones a su ritmo natural, sin un pulso artificial.
 

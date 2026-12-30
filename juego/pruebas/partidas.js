@@ -260,13 +260,14 @@ corre({}, async (W, ok) => {
     async aMedias() {
       const p = await abre('#examen', 1280, 800);
       await p.click('#exEmpieza');
-      await p.waitForTimeout(700);
       for (const k of ['a', 'b']) {
+        await p.waitForSelector('#exPregunta .opcion:not([disabled])');
         await p.keyboard.press(k);
-        await p.waitForTimeout(300);
+        await p.waitForFunction(() => document.activeElement?.closest('#exPie')); // el foco salta solo a «Siguiente»
         await p.keyboard.press('Enter');
-        await p.waitForTimeout(500);
+        await p.waitForFunction(() => document.getElementById('exPie').hidden);
       }
+      await p.waitForSelector('#exPregunta .opcion:not([disabled])');
       ok(/^3 de/.test(await texto(p, '#exLleva')), 'se contesta con el teclado', await texto(p, '#exLleva'));
       await p.focus('#exRana');
       await p.keyboard.press('Enter');

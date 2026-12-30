@@ -44,6 +44,24 @@ async function main() {
   const inventadas = [['edo', 'patata'], ['edo', 'pepito'], ['cientificos', 'cristiano ronaldo'], ['optica', 'tortilla de patatas']].filter(([k, t]) => B.juzga(S[k], t).vale !== undefined);
   ok(!inventadas.length, 'lo inventado no cuela', inventadas);
 
+  // El plural de una respuesta es la misma respuesta: «asteroides» es Asteroide, y «satélites», Satélite
+  const plurales = [];
+  let cuantos = 0;
+  for (const k of K)
+    S[k].r.forEach((x, i) => {
+      const w = B.llano(x.n);
+      if (/[ \d]/.test(w) || w.length < 5) return;
+      const p = /[aeio]$/.test(w) ? w + 's' : /[dlnrz]$/.test(w) ? w.replace(/z$/, 'c') + 'es' : w;
+      if (p === w) return;
+      cuantos++;
+      const j = B.juzga(S[k], p);
+      if (j.vale === undefined && !j.duda) plurales.push(`${k}: «${p}» no es ${x.n}`);
+    });
+  ok(plurales.length < 4, `${cuantos} plurales, y ${plurales.length} no salen`, plurales.slice(0, 12).join('\n          '));
+  const clases = { astronomia: ['asteroides', 'satélites', 'cuásar'], imanes: ['ferromagnéticos', 'materiales ferromagnéticos', 'imanes', 'paramagnético', 'polos opuestos'], conductores: ['semiconductores'], aislan: ['dieléctricos'] };
+  const fuera = Object.entries(clases).flatMap(([k, L]) => L.filter(w => B.juzga(S[k], w).vale === undefined).map(w => `${k}: ${w}`));
+  ok(!fuera.length, 'también valen las clases: ferromagnéticos, semiconductores, dieléctricos', fuera);
+
   // Una palabra a medias o demasiado general no se completa sola: o vale tal cual, o se avisa
   const GENERALES = 'teorema efecto onda lineal energia fuerza ley principio ecuacion campo magnetico electrica momento funcion numero sistema movimiento serie integral regla metodo punto circuito radiacion constante cuantica relatividad'.split(' ');
   const listas = [];

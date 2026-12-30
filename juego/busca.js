@@ -11,7 +11,7 @@ const Busca = (() => {
   // las palabras que existen: todas las de las respuestas y, además, las corrientes que se parecen a alguna (PALABRAS, al final de datos/salto.js)
   let voc = null, com = null; const corrientes = () => com ??= new Set(typeof PALABRAS === 'undefined' ? [] : PALABRAS.split(' ')), existe = x => { voc ??= new Set([...pule((typeof SALTO === 'undefined' ? [] : Object.values(SALTO)).flatMap(c => [c.t, ...c.q, ...c.r.map(r => r.n)]).join(' ')).split(/[^a-z]+/).filter(x => x.length > 2), ...corrientes()]); return voc.has(x); };
   // singular y plural, y los adjetivos en masculino y en femenino, son la misma palabra
-  const raiz = s => { const x = s.replace(/ces$/, 'z').replace(/([^aeiou])es$/, '$1').replace(/s$/, ''); return x.length > 6 ? x.replace(/(ic|iv|os|ari|ori|[a-z]{4}[ai]d)[oa]$/, '$1') : x; };
+  const raiz = s => { const x = s.replace(/ces?$/, 'z').replace(/([^aeiou])es?$/, '$1').replace(/s$/, ''); return x.length > 6 ? x.replace(/(ic|iv|os|ari|ori|[a-z]{4}[ai]d)[oa]$/, '$1') : x; };
   let p2 = new Uint8Array(48), p1 = new Uint8Array(48), p0 = new Uint8Array(48);                // letras que hay que poner, quitar, cambiar o cruzar para ir de a hasta b
   function dista(a, b) {
     const n = a.length, m = b.length; if (max(n, m) > 46) return a === b ? 0 : 99; for (let j = 0; j <= m; j++) p1[j] = j;
@@ -36,7 +36,7 @@ const Busca = (() => {
   }
   const nota = (Q, A) => Q.k === A.k ? 0 : min(Q.W.length === A.W.length ? casa(Q, A) : NO, pegado(Q, A));
   // un apellido que solo sale en una respuesta ya dice cuál es: «rolle» es el teorema de Rolle. Donde las mayúsculas no son apellidos (lunas, películas, cultura general) no se aplica
-  const TITULOS = new Set('lunas constelaciones misiones universo estrellas galaxias pelis solar vuelan astronomia lluvias observatorios conductores imanes luz ficcion siglas inventos metales gases laboratorio colegio cantidades tiempos redondas derriten arden calor suenan transparentes electricidad pilas resbalan vientos ondasradio motor centrales aislan presion atomica lanzan rozan palancas helices liquidos problemas caseros aparatosf'.split(' '));
+  const TITULOS = new Set('lunas constelaciones misiones universo estrellas galaxias pelis solar vuelan astronomia lluvias observatorios conductores imanes luz ficcion siglas inventos metales gases laboratorio colegio derriten arden calor electricidad pilas vientos ondasradio motor centrales aislan presion atomica lanzan rozan palancas helices liquidos problemas caseros aparatosf cohetes dentro lentes'.split(' '));
   // y donde se piden personas, el nombre de pila se puede poner o no: «Albert Einstein» es Einstein. Pero «Pierre Curie» no es Marie Curie
   const PERSONAS = new Set('cientificos matematicos nobel nobelqm astronautas'.split(' ')), ids = c => (c.id + '').split('+'); let pila = null; const depila = x => (pila ??= new Set(typeof NOMBRES === 'undefined' ? [] : NOMBRES.split(' '))).has(x) || x.length > 4 && !existe(x) && [...pila].some(y => y.length > 4 && dista(x, y) < 2);
   function indice(c) {
