@@ -1,6 +1,6 @@
 # Cómo está hecho el tráiler
 
-Son 2300 fotogramas a 60 por segundo. La música va a un pulso cada 28 fotogramas, y todos los cambios de escena caen en un pulso (`guion.json`).
+Son 2428 fotogramas a 60 por segundo. La música va a un pulso cada 28 fotogramas, y todos los cambios de escena caen en un pulso (`guion.json`).
 
 La fachada, el vuelo, la subida, el agujero negro y el final se pintan aparte, con los mismos dibujos del juego. Las cartas, el examen, la ruleta, El gran salto y los poderes salen del propio juego, grabados fotograma a fotograma.
 
@@ -14,6 +14,7 @@ La fachada, el vuelo, la subida, el agujero negro y el final se pintan aparte, c
 | `subida.py` | El ascenso, de la catedral a la luz más antigua |
 | `elenco.py` | El muro de los 48 y el agujero negro que se lo traga |
 | `final.py` | La última noche: estrellas, lámpara, título y croar |
+| `direccion.py` | El buscador del final, donde se escribe la dirección |
 | `tomas.js` y `escena.js` | Lo que se graba del juego |
 | `letras.js` | Los rótulos, con las letras del juego |
 | `monta.py` y `monta.sh` | El montaje: qué se ve en cada fotograma |

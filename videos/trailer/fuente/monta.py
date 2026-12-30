@@ -3,7 +3,7 @@
 import sys, os, math, numpy as np, cv2
 from cine import *
 from pincel import RNG
-import fachada, vuelo, cartas, subida, elenco, final
+import fachada, vuelo, cartas, subida, elenco, final, direccion
 TOMA = os.environ.get('TOMAS_', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tomas/')); _pi = {}
 def pista(n, k):                                                              # un cuadro de una toma, a 1080 × 1920
     if n not in _pi: _pi[n] = cartas.Pista(n)
@@ -81,7 +81,7 @@ ROT = [('ley1', 9, 258, 205, 'v'), ('ley2', 57, 258, 312, 'v'), ('ley3', 135, 25
        ('vue1', 330, 424, 128, 'p'), ('vue2', 344, 424, 282, 'p'), ('vue3', 430, 486, 190, 'p'),
        ('bar1', 538, 626, 150, 'p'), ('bar2', 566, 626, 345, 'p'), ('exa1', 756, 824, 140, 'p'), ('exa2', 836, 926, 168, 'p'),
        ('rul1', 980, 1042, 122, 'p'), ('rul2', 1050, 1152, 188, 'p'), ('sal1', 1204, 1304, 185, 'p'), ('sal2', 1322, 1402, 150, 'p'), ('sal3', 1350, 1418, 285, 'p'),
-       ('ele1', 1542, 1600, 0, 'b'), ('ele2', 1651, 1734, 150, 'p'), ('fin1', 2022, 2105, 330, 'p'), ('fin2', 2036, 2105, 482, 'p'), ('fin3', 2192, 9999, 500, 'p')]
+       ('ele1', 1542, 1600, 0, 'b'), ('ele2', 1651, 1734, 150, 'p'), ('fin1', 2022, 2105, 330, 'p'), ('fin2', 2036, 2105, 482, 'p'), ('fin3', 2192, 9999, 350, 'p')]
 def sombra(D, a, hasta=700):                                                   # oscurece un poco el cielo para que se lea
     if a <= 0: return
     y = np.clip(np.arange(hasta) / hasta, 0, 1).astype(np.float32); D[:hasta] *= (1 - a * (1 - y * y * (3 - 2 * y)))[:, None, None]
@@ -125,7 +125,7 @@ def imagen(f):
     elif f < g('agujero'): D = poder(f); sombra(D, .5 * (f < 1744), 520)
     elif f < g('final'): D = elenco.agujero(f - 1868)
     else: D = final.cuadro(f - 1980)
-    rotulos(D, f)
+    rotulos(D, f); direccion.pinta(D, f)
     if f > G['final'][1] - 11: D *= 1 - suave((f - (G['final'][1] - 11)) / 10)     # y vuelta a la oscuridad del principio: el bucle no se nota
     return D
 if __name__ == '__main__':

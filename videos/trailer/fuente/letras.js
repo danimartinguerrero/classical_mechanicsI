@@ -14,7 +14,7 @@ jersey('rul1', 'Una ruleta', 180); jersey('rul2', 'para picarte con tus amigos.'
 jersey('sal1', 'Un salto al día.', 150); jersey('sal2', 'Cuanto más raro,', 128, '#ffb84a'); jersey('sal3', 'más alto.', 170, '#ffb84a');
 jersey('ele1', '48 personajes', 160); jersey('ele2', '48 poderes', 190, '#ff8a6b');
 // el final
-jersey('fin1', '¿Cuánta Física', 140); jersey('fin2', 'te cabe en la calavera?', 100, '#ffb84a'); jersey('fin3', 'Gratis, en el navegador', 84, '#8fa6ff');
+jersey('fin1', '¿Cuánta Física', 140); jersey('fin2', 'te cabe en la calavera?', 100, '#ffb84a'); jersey('fin3', 'Gratis, en tu navegador:', 70, '#8fa6ff');
 // por dónde va pasando la rana: los mismos nombres y distancias que en el juego
 [['Estación Espacial', '400 km'], ['La Luna', '384 400 km'], ['Saturno', '1400 millones de km'], ['Nebulosa de Orión', '1300 años luz'], ['Centro de la Vía Láctea', '26 700 años luz'], ['Andrómeda', '2,5 millones de años luz'], ['La luz más antigua', '46 000 millones de años luz']].forEach(([n, d], i) => { jersey(`hito${i}n`, n, 74, '#ffb84a', '#ffe9b0'); jersey(`hito${i}d`, d.replace(/(\d) (\d)/g, '$1\u202f$2'), i === 6 ? 78 : 92); });
 // nombres de las cartas en grande: 54 × 16 casillas, a 20 píxeles
@@ -31,5 +31,8 @@ for (const [k, t] of [['pd', 'Péndulo doble'], ['kam', 'Sistema integrable'], [
     const c = x.caja ? { x: 0, y: 0, width: x.caja[0], height: x.caja[1] } : await p.evaluate(() => { const r = document.getElementById('r').getBoundingClientRect(); return { x: 0, y: 0, width: Math.ceil(r.right + 60), height: Math.ceil(r.bottom + 60) }; });
     await p.screenshot({ path: path.join(dir, x.id + '.png'), omitBackground: true, clip: c }); if (c.width - 120 > 960) console.log('ANCHO', x.id, c.width - 120);
   }
+  // la dirección, en tinta, con el sitio en el que acaba cada letra
+  const dir_ = await p.evaluate(() => { const r = document.getElementById('r'); r.innerHTML = ''; r.textContent = 'eppursicroa.github.io'; r.style.cssText = 'position:absolute;left:60px;top:60px;white-space:nowrap;font:400 97px/1 "Jersey 25";color:#2a1b4e'; const t = r.firstChild, g = document.createRange(), x = []; for (let i = 0; i < t.length; i++) { g.setStart(t, i); g.setEnd(t, i + 1); x.push(g.getBoundingClientRect().right - 60); } return x; });
+  await p.screenshot({ path: path.join(dir, 'dir.png'), omitBackground: true, clip: { x: 0, y: 0, width: Math.ceil(dir_[20]) + 120, height: 221 } }); fs.writeFileSync(path.join(dir, 'dir.json'), JSON.stringify({ x: dir_ })); console.log('la dirección mide', Math.round(dir_[20]));
   console.log(L.length + ' rótulos'); await b.close(); S.close();
 })();

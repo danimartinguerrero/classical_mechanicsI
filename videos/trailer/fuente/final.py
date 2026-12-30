@@ -35,7 +35,7 @@ def globo(M, x, y):
     for i in range(4):
         for j in range(4):
             f = LETRAS[i * 5 + j]; [rect(M, x + 4 + i * 8 + q * 2, y + 5 + j * 2, 2, 2, rgb('#2a1b4e')) for q in range(3) if f[q:q + 1] == '#']
-T_LUZ, T_PLANO, T_TIT, T_CROA = 112 / FPS, 196 / FPS, 190 / FPS, 224 / FPS      # empieza a alejarse · se ve todo · cae el título · croa
+T_LUZ, T_PLANO, T_TIT, T_CROA, T_OTRA = 112 / FPS, 196 / FPS, 190 / FPS, 224 / FPS, 392 / FPS      # empieza a alejarse · se ve todo · cae el título · croa · y vuelve a croar
 def mundo(t, f):
     M = CIELO.copy()
     for x, y, p, v, c, g in EST:
@@ -61,14 +61,15 @@ def mundo(t, f):
     sobre(M, ORILLA)
     for i, (id_, x, y) in enumerate(GENTE):
         q = t - T_CROA - .06 * i; al = round(9 * max(0, math.sin(q * 9.5))) if 0 < q < .66 else 0; c = cual('celebra', q) if 0 < q < 1.6 else cual('', t, i * 2.1 + .4); rect(M, x - 9, GR + y - 1, 18, 2, rgb('#05060f'), .5); estampa(M, ELE[DONDE[id_]['i'] * 32:DONDE[id_]['i'] * 32 + 32, c * 41:c * 41 + 41], x - 20, GR + y - 32 - al)
-    b = boca(t - T_CROA); k = 'acd'[b] if b else 'b' if (t + 1.3) % 4.6 < .13 or .5 < t - T_PLANO < .62 else 'a'; estampa(M, R62[k], RX, RY)
+    b = boca(t - T_CROA) or boca(t - T_OTRA); k = 'acd'[b] if b else 'b' if (t + 1.3) % 4.6 < .13 or .5 < t - T_PLANO < .62 else 'a'; estampa(M, R62[k], RX, RY)
     dentro(M, t)
     estampa(M, A['encina'], -62, -46)
     for x, y, p, v, w in LUC:
         m = math.sin(t * v * 1.6 + p); X, Y = x + 9 * math.sin(t * .5 * v + w), y + 5 * math.sin(t * .8 * v + p)
         if m > .1: a = .22 if m > .7 else .1; rect(M, X - 2, Y - 1, 6, 4, (214, 255, 140), a); rect(M, X - 1, Y - 2, 4, 6, (214, 255, 140), a); rect(M, X, Y, 2, 2, rgb('#f4ffb8' if m > .5 else '#a8d86a'))
     if t > T_TIT: titulo(M, t - T_TIT, t)
-    if 0 < t - T_CROA < 1.9: globo(M, RX + 44, RY - 15 - (0 if t - T_CROA < .12 else 2))
+    for q in (t - T_CROA, t - T_OTRA):
+        if 0 < q < 1.9: globo(M, RX + 44, RY - 15 - (0 if q < .12 else 2))
     return M
 def dentro(M, t):                                                             # las estrellas de dentro de la calavera
     for n, i in enumerate(ORDEN):
@@ -78,7 +79,7 @@ def dentro(M, t):                                                             # 
 def enciende(n): return (22 + 14 * n) / FPS                                    # cada estrella, a su nota
 TIT = (10, 36)
 def titulo(M, u, t):                                                          # cae en ola, letra tras letra, con un brillo que lo recorre
-    S = A['rotulo']; w = S.shape[1]; b = boca(t - T_CROA - .05); S = S.copy()
+    S = A['rotulo']; w = S.shape[1]; b = boca(t - T_CROA - .05) or boca(t - T_OTRA - .05); S = S.copy()
     if b:
         q = R26['acd'[b]]; m = q[..., 3] > 0; S[4:46, 199:227][m] = q[m]
     for x in range(0, w, 1):

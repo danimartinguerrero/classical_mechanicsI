@@ -236,7 +236,15 @@ def final(e):                                                               # a 
     [una(e, h, 'chelos_s' if midi(w) < 55 else 'violas' if midi(w) < 67 else 'violines_s', w, .46, 2.4 * q, -.6 + .2 * i, 1., pista='colchón', atq=.02, rel=1.2, brillo=4200, nave=.5) for i, w in enumerate('D3 A3 D4 F#4 A4 D5 E5'.split())]; coros(e, h, 'D4 F#4 A4', 2.2 * q, .54, 'aves', .03, 1.2, 2800)
     for i, w in enumerate('D3 A3 D4 F#4 A4 D5 F#5 A5 D6 F#6'.split()): una(e, h + .028 * i, 'arpa', w, .66, 1.2, -.6 + .13 * i, 1.2, pista='brillos', nave=.45)
     for i, w in enumerate('A5 D6 F#6 A6 D7'.split()): e.pon(h + .42 + .12 * i, S.cajita(w, v=.6), .20, .6 - .3 * i, nave=.6, eco=.3, pista='brillos')
-    e.pon(f_(2230), web('fugaz', dura=1.1), .45, .3, pista='brillos'); e.pon(h, web('croa'), 1.5, -.35, pista='rana')
+    e.pon(f_(2230), web('fugaz', dura=1.1), .40, .3, pista='brillos'); e.pon(h, web('croa'), 1.5, -.35, pista='rana')
+    # la dirección: como en El gran salto, cada letra tiene su nota. Suenan a fusas, con la tecla debajo; al pulsar «intro» se resuelve, y la rana contesta
+    for i, c in enumerate('eppursicroa.github.io'):
+        t = T(5 + i / 8); w = 'D5 E5 F#5 A5 B5'.split()[ord(c) % 5]; x = -.55 + 1.1 * i / 20; v = .62 if i % 8 == 0 else .5
+        e.pon(t, S.cajita(w, v=.9), v, x, nave=.35, eco=.12, pista='teclas'); una(e, t, 'celesta', nubes(w, 12), v * .7, .5, x, .8, pista='teclas', nave=.35); e.pon(t, web('tecla', tono=[1, 1.122, 1.26, 1.498, 1.682][ord(c) % 5], dura=.10), .30, x, pista='pulsa')
+    for a, d, L, v in ((6, 2, 'D3 G3 B3 D4 A4', .30), (8, 2.9, 'D3 A3 D4 F#4 E5', .34)): [una(e, T(a), 'chelos_s' if midi(w) < 55 else 'violas' if midi(w) < 67 else 'violines_s', w, v, d * q, -.5 + .25 * i, 1., pista='colchón', atq=.22 if a == 6 else .05, rel=1.0, brillo=2600, nave=.6) for i, w in enumerate(L.split())]
+    for i, w in enumerate('D4 A4 D5 F#5 A5 D6'.split()): una(e, T(8) + .022 * i, 'arpa', w, .60, 1.4, -.5 + .2 * i, 1.1, pista='brillos', nave=.5); una(e, T(8) + .022 * i, 'vibrafono', w, .42, 1.6, .5 - .2 * i, .8, pista='brillos', nave=.6, brillo=3000)
+    for i, w in enumerate('D6 F#6 A6 D7'.split()): e.pon(T(9) + .11 * i, S.cajita(w, v=.6), .20, -.5 + .33 * i, nave=.6, eco=.3, pista='brillos')
+    e.pon(T(10), web('croa'), 1.05, -.35, pista='rana')
 
 
 def suma2(*L): n = max(x.shape[1] for x in L); y = np.zeros((2, n)); [y.__setitem__((slice(None), slice(0, x.shape[1])), y[:, :x.shape[1]] + x) for x in L]; return y
@@ -244,7 +252,7 @@ EQ = [(30, -6), (55, -2), (120, 0), (260, -2), (480, -2), (900, 0), (1600, 3), (
 EP = [(30, -5), (55, -1), (120, 1), (260, -1), (600, 0), (1500, 3), (4000, 5), (9000, 4), (16000, 0)]
 CANTA = {'leyenda': -4, 'tema': 0, 'consola': -5, 'arcos': -4, 'cuerdas': -12, 'coro': -8, 'arpegios': -7, 'ola': -6, 'péndulos': -4, 'escolar': 0, 'reloj': -11, 'tuna': 1, 'pandereta': -11, 'letras': -6, 'campana': -9}
 PEGA = {'latido': -8, 'umbral': -6, 'tambores': 2, 'bronces': -2, 'grave': -5, 'platos': -9, 'redoble': -10, 'aire': -9, 'grietas': -8, 'zum': -7, 'naipes': -10, 'guiño': -5}
-ENCIMA = {'web': -8, 'rana': -1, 'firmas': -5, 'trueno': -2, 'abismo': -5, 'anillo': -17, 'estrellas': -6, 'velo': -12, 'himno': 0, 'colchón': -6, 'hondo': -5, 'aves': -7, 'brillos': -8, 'timbal': -2, 'platos': -10, 'metal': -6, 'grave': -7, 'aire': -12}
+ENCIMA = {'web': -8, 'rana': -1, 'firmas': -5, 'trueno': -2, 'abismo': -5, 'anillo': -17, 'estrellas': -6, 'velo': -12, 'himno': 0, 'colchón': -6, 'hondo': -5, 'aves': -7, 'brillos': -8, 'teclas': -5, 'pulsa': -12, 'timbal': -2, 'platos': -10, 'metal': -6, 'grave': -7, 'aire': -12}
 GOLPES = [(U, 1), *((U + b * Q, k) for b, k in ((8, 1), (16, .9), (24, .9), (29.5, .7), (32, .4), (36.5, .9), (38.25, .45), (39, .45), (39.75, .45), (40.5, .45), (41.25, .45), (42, .5), (43, .5), (44, 1), (46, .3), (47, .3), (48, 1), (48.5, .7), (49.5, .75), (50, .75), (51, .8), (52, .85), (53, .7), (53.5, .65), (54, .65), (54.5, .65), (55, .6), (55.25, .4), (55.5, .4), (55.75, .4), (56, 1)))]
 PARTES = {}
 
@@ -254,7 +262,7 @@ _MESAS = {}
 def monta():
     from multiprocessing import get_context
     C = get_context('fork')
-    with C.Pool(4) as P: R = P.map(_hace, sorted(ESCENAS, key=lambda x: x[1] - x[2]) + [('juego', 700, 1980), ('final', 1980, 2300)], 1)
+    with C.Pool(4) as P: R = P.map(_hace, sorted(ESCENAS, key=lambda x: x[1] - x[2]) + [('juego', 700, 1980), ('final', *GU['final'])], 1)
     p = junta([r for r in R if r[0] not in ('juego', 'final')]); e = junta([r for r in R if r[0] in ('juego', 'final')]); del R
     for q, L in ((p, {**CANTA, **PEGA}), (e, ENCIMA)): falta = set(q.pistas) - set(L); assert not falta, falta
     _MESAS.update(p=p, e=e)
@@ -270,5 +278,5 @@ def monta():
 if __name__ == '__main__':
     y, p, e = monta(); guarda(y, sys.argv[1]); print(f'{y.shape[1] / SR:.3f} s, {sonoridad(y):.1f} LUFS, pico {20 * np.log10(np.abs(y).max()):.1f} dB')
     if os.environ.get('MIDE'):
-        E = [('leyenda', 0, 250), ('piedra', 262, 299), ('boom', 300, 356), ('sin peso', 380, 480), ('caída', 485, 523), ('cartas', 524, 636), ('zum', 636, 747), ('examen menor', 748, 846), ('examen mayor', 846, 942), ('ruleta', 972, 1041), ('en vilo', 1041, 1126), ('rana', 1127, 1190), ('torre', 1196, 1308), ('subida 1', 1322, 1413), ('subida 2', 1413, 1531), ('elenco', 1532, 1643), ('poderes 1', 1644, 1755), ('poderes 2', 1756, 1867), ('agujero', 1868, 1968), ('nada', 1978, 2001), ('estrellas', 2002, 2091), ('luz', 2092, 2203), ('croa', 2204, 2290)]
+        E = [('leyenda', 0, 250), ('piedra', 262, 299), ('boom', 300, 356), ('sin peso', 380, 480), ('caída', 485, 523), ('cartas', 524, 636), ('zum', 636, 747), ('examen menor', 748, 846), ('examen mayor', 846, 942), ('ruleta', 972, 1041), ('en vilo', 1041, 1126), ('rana', 1127, 1190), ('torre', 1196, 1308), ('subida 1', 1322, 1413), ('subida 2', 1413, 1531), ('elenco', 1532, 1643), ('poderes 1', 1644, 1755), ('poderes 2', 1756, 1867), ('agujero', 1868, 1968), ('nada', 1978, 2001), ('estrellas', 2002, 2091), ('luz', 2092, 2203), ('croa', 2204, 2231), ('escribe', 2232, 2315), ('intro', 2316, 2371), ('croa 2', 2372, 2410)]
         for k, a, b in E: i, j = int(f_(a) * SR), int(f_(b) * SR); print(f'{k:14s}', ' '.join(f'{nm} {sonoridad(x[:, i:j]):6.1f}' for nm, x in (('total', y), *PARTES.items())))
