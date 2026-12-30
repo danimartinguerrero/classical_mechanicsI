@@ -59,7 +59,7 @@ const JUEGAN = {
             continue;
           }
           if (P.B.find(x => x.dataset.k === '0').disabled && !P.hecha) mal.push('ha quitado la respuesta buena');
-          if (!P.B.some(x => !x.disabled)) mal.push('no queda ninguna opción');
+          if (!P.B.some(x => !x.disabled) && !P.hecha) mal.push('no queda ninguna opción');
           for (let n = 0; Pregunta.viva === P && !P.hecha && n < 12; n++) {
             const L = P.B.filter(x => !x.disabled && !(P.marca && P.M.includes(+x.dataset.k)));
             const buena = L.find(x => x.dataset.k === '0');
@@ -175,7 +175,7 @@ const JUEGAN = {
             mal.push('se queda sin pregunta después del poder');
             break;
           }
-          if (P.B.find(x => x.dataset.k === '0').disabled) mal.push('ha quitado la respuesta buena');
+          if (P.B.find(x => x.dataset.k === '0').disabled && !P.hecha) mal.push('ha quitado la respuesta buena');
           const tiene = () => (como === 'equipo' ? _.S.med : j.med).length;
           const tenia = tiene();
           for (let n = 0; Pregunta.viva === P && !P.hecha && n < 12; n++) {

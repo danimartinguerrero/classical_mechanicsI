@@ -91,19 +91,19 @@ const Salto = (() => {
   const escribe = () => { if (!X || X.hecha) return; const t = $('saTexto').value, p = X.y.propone; if (p) return pista('', p(t), true); const L = Busca.sugiere(X.c, t).map(x => x.i), q = L.join(); if (q === (dudas ?? '')) { if (!L.length && $('saPista').querySelector('p')) pista(); return; } dudas = q; pista('', L); };
   function lanza() {
     const t = $('saTexto').value.trim(); if (!X || X.hecha || X.quieto || !t) return; const z = Busca.juzga(X.c, t); if (z.vale !== undefined) return acepta(z.vale); $('saTexto').select();
-    if (z.no !== undefined) pista(X.c.no[z.no].e.trim().replace(/([^.!?…])$/, '$1.')); else if (z.duda) { pista(z.duda.length > 1 ? '¿Cuál de estas?' : '¿Querías decir esta?', z.duda); dudas = z.duda.join(); } else pista('No me suena esa respuesta. Prueba con otra.'); if (!z.duda) dudas = '';
+    if (z.no !== undefined && X.y.absurdo) return X.y.absurdo(X.c.no[z.no]); if (z.no !== undefined) pista(X.c.no[z.no].e.trim().replace(/([^.!?…])$/, '$1.')); else if (z.duda) { pista(z.duda.length > 1 ? '¿Cuál de estas?' : '¿Querías decir esta?', z.duda); dudas = z.duda.join(); } else pista('No me suena esa respuesta. Prueba con otra.'); if (!z.duda) dudas = '';
   }
   // cuánto vale una respuesta, con lo que haya puesto el poder
   function registro(i) {
     const c = X.c, a = i === null ? null : c.r[i], y = X.y, pod = X.pod; let k = a ? a.k : 5, p = 0;
-    if (a) { if (y.reves) k = 4 - k; k = min(4, k + (y.sube || 0)); p = max(PTS[k], y.minimo || 0); p = round(p * (y.por ? y.por(i, p) : 1)); p += (typeof y.mas === 'function' ? y.mas(i) : y.mas || 0) + (y.masa ? min(60, 2 * a.n.replace(/[^\p{L}]/gu, '').length) : 0) + (y.prisa ? 2 * floor(X.q) : 0) + (y.lento ? min(50, 2 * floor(TOPE - X.q)) : 0) + (pod.kep > 0 ? 15 : 0) + (pod.vel ? 5 * pod.vel ** 2 : 0); }
+    if (a) { if (y.reves) k = 4 - k; k = min(4, k + (y.sube || 0)); p = max(PTS[k], y.minimo || 0); p = round(p * (y.por ? y.por(i, p) : 1)); p += (typeof y.mas === 'function' ? y.mas(i) : y.mas || 0) + (y.masa ? min(60, 2 * a.n.replace(/[^\p{L}]/gu, '').length) : 0) + (y.prisa ? 2 * floor(X.q) : 0) + (y.lento ? min(50, 2 * floor(TOPE - X.q)) : 0) + (pod.kep > 0 ? 15 : 0) + (pod.vel ? 5 * pod.vel ** 2 : 0) + (pod.eco || 0); if (pod.mol === 2 && p >= 60) p += 60; }
     return { id: a?._c || c.id.split('+')[0], i: a ? a._i ?? i : null, k, p: max(p, y.suelo || 0), de: PTS[a ? a.k : 5] };
   }
   function acepta(i, por) { if (!X || X.hecha || X.quieto) return; if (X.y.antes?.(i, por)) return; cierra(registro(i), por); }
   function cierra(x, por) {
     const V = X, y = V.y, c = V.c, a = x.i === null ? null : SALTO[x.id].r[x.i], de0 = x.de ?? PTS[x.k]; delete x.de; x.p ??= PTS[x.k]; V.hecha = true; clearInterval(tic); V.antes = y.deshace ? { r: V.r.map(q => ({ ...q })), pod: { ...V.pod }, cola: [...V.cola], par: V.par } : null; if (y.usado) x.s = V.sab;
     // energía, órbitas y velocidad
-    if (V.pod.kep > 0) V.pod.kep--; if (V.pod.vel) V.pod.vel = V.pod.vel < 3 ? V.pod.vel + 1 : 0; if (x.k < 5) Poder.carga(V.sab, 'salto', V.pod);
+    if (V.pod.kep > 0) V.pod.kep--; if (V.pod.vel) V.pod.vel = V.pod.vel < 3 ? V.pod.vel + 1 : 0; if (V.pod.mol) V.pod.mol = V.pod.mol < 2 && x.p >= 60 ? 2 : 0; V.pod.eco = y.eco ? round(x.p / 2) : 0; if (x.k < 5) Poder.carga(V.sab, 'salto', V.pod);
     const antes = total(V.r); if (V.rep !== undefined) { V.cola = V.cola.filter(q => q !== V.cual); if (x.p > pts(V.r[V.j])) V.r[V.j] = x; else x.igual = true; } else V.r.push(x);
     // parejas de Noether, el cometa de Clairaut y el viaje de Hawking
     const iguala = i => { const p = V.r[i], q = V.r[i + 1]; if (!p || !q) return; p.p = q.p = max(pts(p), pts(q)); simetria = `Por simetría, este salto y el anterior valen lo mismo: ${q.p}.`; }; let simetria = '';

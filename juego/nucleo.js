@@ -93,7 +93,23 @@ gibbs|Josiah Willard Gibbs|1839–1903
 coulomb|Charles-Augustin de Coulomb|1736–1806
 poincare|Henri Poincaré|1854–1912
 wu|Chien-Shiung Wu|1912–1997
-payne|Cecilia Payne-Gaposchkin|1900–1979`.trim().split('\n').map((l, i) => { const [k, n, f] = l.split('|'); return [k, { i, n, f, corto: { chatelet: 'Du Châtelet', galileo: 'Galileo', payne: 'Payne' }[k] || n.split(' ').pop() }]; }));
+payne|Cecilia Payne-Gaposchkin|1900–1979
+leibniz|Gottfried Leibniz|1646–1716
+cauchy|Augustin-Louis Cauchy|1789–1857
+riemann|Bernhard Riemann|1826–1866
+cantor|Georg Cantor|1845–1918
+fourier|Joseph Fourier|1768–1830
+taylor|Brook Taylor|1685–1731
+agnesi|Maria Gaetana Agnesi|1718–1799
+green|George Green|1793–1841
+stokes|George Gabriel Stokes|1819–1903
+euclides|Euclides|h. 300 a. C.
+hipatia|Hipatia de Alejandría|h. 360–415
+grassmann|Hermann Grassmann|1809–1877
+galois|Évariste Galois|1811–1832
+hooke|Robert Hooke|1635–1703
+germain|Sophie Germain|1776–1831
+avogadro|Amedeo Avogadro|1776–1856`.trim().split('\n').map((l, i) => { const [k, n, f] = l.split('|'); return [k, { i, n, f, corto: { chatelet: 'Du Châtelet', galileo: 'Galileo', payne: 'Payne', hipatia: 'Hipatia' }[k] || n.split(' ').pop() }]; }));
 
 // ---- dibujos
 const Arte = (() => {

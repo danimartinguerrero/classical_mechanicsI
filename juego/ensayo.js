@@ -7,6 +7,7 @@ const Ensayo = (() => {
   const mesa = q => ({
     modo: 'prueba', sab, pod, otra: ({ id, n }) => una(id, n, q.p), cambia: (x, e) => pon({ ...x, ...e }), puesta: () => 3, frio: () => '',
     repone() { sale = () => pon(una(q.id, q.p.n, q.p)); }, vuelve() { sale = () => { avisa = 'Ha vuelto el cometa: es la misma de antes.'; pon(q); }; }, mas() { sale = () => { avisa = 'Esta es la de regalo: solo cuenta si la aciertas.'; pon(una(q.id, q.p.n, q.p)); }; },
+    parte() { sale = () => { avisa = 'Y la otra mitad.'; pon({ ...una(q.id, 1, q.p), v: .5 }); }; avisa = 'La primera mitad.'; pon({ ...una(q.id, 1, q.p), v: .5 }); },
     viento() { avisa = 'Ha vuelto, con una falsa menos.'; pon({ ...q, quita: 1 }); }, traga() { avisa = 'Se la ha tragado. Esta es otra.'; pon(una(q.id, q.p.n, q.p)); }, calienta: () => 'Y tu último fallo contaría medio acierto.',
   });
   function pon(q) {

@@ -105,6 +105,64 @@
   A.clausius.no = (P, H) => H.frio();
   A.hilbert = async (P, H) => { H.mas(); di(P, 'Cabe una más: después de esta sale otra de regalo.'); await obra(P, 'hilbert'); };
 
+  // ---- los de primero: mirar, seguir con la vista y arriesgar
+  A.leibniz = async (P, H) => { const n = H.puesta(), R = H.modo === 'ruleta'; P.v *= R ? 2 : min(2, 1 + n / 5); di(P, R ? 'Se juegan dos medallones.' : `Con ${num_(n, 'acierto', 'aciertos')}, esta cuenta ${coma(P.v, 2)}.`); await obra(P, 'leibniz', { n }); };
+  A.leibniz.no = (P, H) => H.modo === 'ruleta' ? H.puesta() < 2 ? 'Necesitas al menos dos medallones. Guárdalo.' : '' : H.puesta() ? '' : 'Aún no llevas ningún acierto que sumar. Guárdalo.';
+  A.cauchy = async P => {
+    await obra(P, 'cauchy'); di(P, 'Contesta. Si está mal, levantará la ceja. Si está bien, a veces también.'); P.sonda = (q, k) => {
+      P.sonda = null; if (es(q) && Math.random() > 1 / 3) return Pregunta.responde(k); Sonido.toca('madera', { tono: .8 }); brilla(q); const otra = () => Pincel.pinta(q, 'losa'); P.sonda = (x, j) => { P.sonda = null; otra(); Pregunta.responde(j); };
+      di(P, `Ha levantado la ceja. ¿Seguro que es la ${letra(q)}? Si no, toca otra.`, [{ t: `Sí, la ${letra(q)}`, f: () => { P.sonda = null; Pregunta.responde(k); } }]);
+    };
+  };
+  A.riemann = async (P, H) => { await obra(P, 'riemann'); H.parte(); };
+  A.cantor = async P => { const L = libres(P), F = baraja(L).slice(0, L.length > 3 ? 2 : 1), hay = !F.some(es); await obra(P, 'cantor', { T: F, da: i => F[i] && fuera(F[i]) }); F.forEach(fuera); if (hay) return di(P, `La buena sigue en la lista. Ya ${libres(P).length > 1 ? `solo son ${libres(P).length}` : 'solo queda ella'}.`); P.dicho = 'No estaba en la lista: la has encontrado tú.'; P.ocupada = false; Pregunta.responde(0); };
+  // cada falsa lleva la onda contraria de otra. Si son impares, una sobra y se va
+  A.fourier = async P => {
+    let F = falsas(P); if (F.length % 2) { const x = F.pop(); await obra(P, 'fourier', { T: [x], da: () => fuera(x) }); } else await obra(P, 'fourier'); if (!F.length) return di(P, 'Se ha anulado la que quedaba.'); di(P, 'Busca las parejas que se anulan: donde una sube, la otra baja. La buena no tiene pareja.');
+    const r = dado(floor(Math.random() * 1e6)), onda = () => { const A_ = rango(4, i => [(.45 + r() * .55) / (1 + i * .35), r() * TAU]); return u => A_.reduce((a, [m, f], i) => a + m * sin((i + 1) * u * TAU + f), 0) / 2.1; }, W = rango(F.length / 2, onda), pinta = (q, f) => { const { g, W: w, H: h } = cinta(P, q, 15), m = (h - 1) / 2; g.fillStyle = '#1a0f33'; g.fillRect(0, 0, w, h); g.fillStyle = '#4a3a78'; for (let x = 0; x < w; x += 5) g.fillRect(x, m, 3, 1); let a; for (let x = 0; x < w; x++) { const y = round(m - lim(f(x / w), -1, 1) * (m - 1)), y0 = min(y, a ?? y), y1 = max(y, a ?? y); g.fillStyle = '#b0482a'; g.fillRect(x, y0 + 1, 1, y1 - y0 + 1); g.fillStyle = y < m ? '#ffd08a' : '#ff8f5a'; g.fillRect(x, y0, 1, max(1, y1 - y0)); a = y; } };
+    F.forEach((q, i) => { const f = W[i >> 1]; pinta(q, i % 2 ? u => -f(u) : f); }); pinta(buena(P), onda());
+  };
+  A.taylor = async (P, H) => { P.cerca = H.modo === 'ruleta' ? .5 : .75; di(P, H.modo === 'ruleta' ? 'Si te quedas a un puesto de la buena, medallón. Pero luego pasa el turno.' : 'Si te quedas a un puesto de la buena, cuenta tres cuartos.'); await obra(P, 'taylor'); };
+  A.agnesi = async (P, H) => {
+    await Efecto.corte('agnesi'); const R = H.modo === 'ruleta', B_ = baraja(['quita', 'doble', 'rana']), x = await elige(P, 'Tres frascos. ¿Cuál destapas?', ['El verde', 'El violeta', 'El dorado'].map((t, v) => ({ t, v }))), que = B_[x], F = que === 'quita' ? falsas(P).slice(1) : [], dentro = { quita: 'uno que deja solo una falsa', doble: R ? 'uno de dos medallones' : 'uno que cuenta doble', rana: 'una rana' };
+    await obra(P, 'agnesi', { T: F, frasco: x, que, corte: false, da: i => F[i] && fuera(F[i]) }); if (que === 'doble') P.v *= 2; if (que === 'rana') { H.pod.c++; Sonido.toca('croa', { dura: .95 }); P.pinta(); }
+    di(P, `${{ quita: 'Solo queda una falsa.', doble: R ? 'Se juegan dos medallones.' : 'Si aciertas, cuenta doble.', rana: 'Croac. Era una rana, y te recarga un poco.' }[que]} En los otros había ${B_.filter(b => b !== que).map(b => dentro[b]).join(' y ')}.`);
+  };
+  A.green = async (P, H) => { H.pod.molino = 1; await quita(P, 'green', 1); di(P, 'El molino sigue girando: ahora también se recarga si fallas.'); };
+  // la carrera de bolas: la de la buena llega antes, y no por mucho
+  A.stokes = async P => {
+    const L = libres(P); if (calma.matches) { const E = baraja([buena(P), ...falsas(P, 1)]); E.forEach(brilla); return di(P, E.length > 1 ? 'Estas dos han llegado las primeras. Una es la buena.' : 'Ha llegado la primera.'); }
+    await obra(P, 'stokes'); di(P, 'Preparadas… Mira bien cuál llega primero.'); const T = L.map(q => cinta(P, q, 9)), v = baraja([.93, .89, .85, .8]), V = L.map(q => es(q) ? 1 : v.pop()), C = ['#ff8a6a', '#ffd06a', '#8fe08a', '#7fc8ff', '#d8a0ff'], D_ = 2.5; await new Promise(ok => {
+      let t0 = 0; const f = ms => {
+        if (P.hecha || !P.caja.isConnected) return ok(); t0 ||= ms; const t = (ms - t0) / 1000 - .9; T.forEach(({ g, W: w, H: h }, i) => { const x = lim(t * V[i] / D_, 0, 1) * (w - 10) + 4; g.fillStyle = '#123a58'; g.fillRect(0, 0, w, h); g.fillStyle = '#1c5274'; for (let k = 0; k < 7; k++) g.fillRect((k * 37 + i * 11) % w, 1 + (k * 5 + i) % (h - 2), 7, 1); g.fillStyle = '#ffe9a0'; for (let y = 0; y < h; y += 2) g.fillRect(w - 5, y, 1, 1); if (x >= w - 6) return; g.fillStyle = 'rgba(190,235,255,.35)'; if (t > 0) g.fillRect(max(0, x - 14), h / 2, 11, 1); g.fillStyle = '#071a2c'; g.fillRect(x - 3, 2, 6, 6); g.fillStyle = C[i % 5]; g.fillRect(x - 2, 1, 4, 6); g.fillRect(x - 3, 2, 6, 4); g.fillStyle = '#ffffff'; g.fillRect(x - 1, 2, 1, 1); });
+        if (t > 0 && !f.ya) { f.ya = 1; Sonido.toca('listo', { vol: .5 }); } if (t > D_ / min(...V) + .2) return ok(); requestAnimationFrame(f);
+      }; requestAnimationFrame(f);
+    }); T.forEach(x => x.c.remove()); if (!P.hecha) di(P, 'Ya han llegado todas. ¿Cuál ha sido la primera?');
+  };
+  // apretar la suerte: cada falsa que se descarta suma, y descartar la buena lo acaba todo
+  A.euclides = async (P, H) => {
+    await obra(P, 'euclides'); const R = H.modo === 'ruleta', v0 = P.v, para = t => { P.sonda = null; P.caja.classList.remove('apunta'); di(P, t); }, cuanto = () => R ? '' : ` Ahora cuenta ${coma(P.v, 2)}.`, pide = t => di(P, t, P.v > v0 || R && P._d ? [{ t: 'Ya está, contesto', f: () => para(R ? 'Contesta entre las que quedan.' : `Contesta entre las que quedan.${cuanto()}`) }] : []);
+    P.caja.classList.add('apunta'); P._d = 0; P.tras.push(() => P.caja.classList.remove('apunta')); P.sonda = q => { if (es(q)) { P.sonda = null; P.dicho = 'Has descartado la buena, y de ahí sale el absurdo.'; return Pregunta.responde(null); } fuera(q); P._d++; Sonido.toca('taco', { tono: .9 + P._d * .1 }); if (!R) P.v += .25; if (libres(P).length > 1) return pide(`Fuera.${cuanto()} ¿Alguna más?`); if (R) P.v = max(P.v, 2); para(`Solo queda una: queda demostrado.${R ? ' Y se juegan dos medallones.' : cuanto()}`); }; pide('Toca una que sepas que es falsa.');
+  };
+  A.hipatia = async (P, H) => { const n = min(4, H.pod.usos || 1); await quita(P, 'hipatia', n, { n }); di(P, ['Corte recto: sale un círculo. La próxima vez quitará dos.', 'Más inclinado: sale una elipse. La próxima vez quitará tres.', 'Como la generatriz: sale una parábola.', 'Casi vertical: sale una hipérbola.'][n - 1]); };
+  A.grassmann = async P => {
+    const M = ['numeros', 'calculo', 'varias', 'algebra', 'geometria', 'ecuaciones-diferenciales', 'ecuaciones'], K = BARAJAS.map(b => b.id).filter(k => PREGUNTAS[k] && k !== P.o.id && M.includes(k) !== M.includes(P.o.id) && k !== 'ecuaciones'), F = falsas(P, 2), T = []; for (let i = 0; T.length < F.length && i < 200; i++) { const L = PREGUNTAS[K[floor(Math.random() * K.length)]], t = L[floor(Math.random() * L.length)].o[0]; if (t.length < 70 && !T.includes(t)) T.push(t); }
+    await obra(P, 'grassmann', { T: F, da: i => { const e = F[i]?.querySelector(':scope > span'); if (e && T[i]) { e.innerHTML = prosa(T[i]); Pregunta.encaja(); } } }); di(P, F.length > 1 ? 'Dos falsas vienen ahora de otra asignatura.' : 'La falsa viene ahora de otra asignatura.');
+  };
+  // los trileros: la buena se ve un momento, se tapan todas y se cambian de sitio
+  A.galois = async P => {
+    const L = libres(P), b = buena(P), h = max(...L.map(q => q.offsetHeight)), dia = calma.matches; await obra(P, 'galois', { E: [b] }); brilla(b); di(P, 'Es esta. No la pierdas de vista.'); await new Promise(ok => setTimeout(ok, dia ? 0 : 900)); if (P.hecha) return; L.forEach(q => { q.style.height = h + 'px'; q.classList.add('tapada'); Pincel.pinta(q, 'losa'); });
+    const era = letra(b), C = await Poder.trile(L, 4); if (Pregunta.viva !== P || P.hecha) return; const Z = P.caja.querySelector('.opciones'); P.B = [...Z.querySelectorAll('.opcion')]; P.L = P.B.map(q => +q.dataset.k); P.B.forEach((q, i) => { q.querySelector('b').textContent = 'abcde'[i]; q.setAttribute('aria-label', `Opción ${'abcde'[i]}, tapada`); }); const pos = L.map(q => letra(q));
+    P.tras.push(() => L.forEach(q => { q.classList.remove('tapada'); q.style.height = ''; q.removeAttribute('aria-label'); })); di(P, dia ? `La buena era la ${era}. Luego se han cambiado: ${C.map(([i, j]) => `${pos[i]} con ${pos[j]}`).join(', ')}.` : '¿Dónde está?');
+  };
+  A.hooke = async (P, H) => { P.tras.push((b, k) => { if (!b && k !== null) { H.pod.muelle = 1; P.dicho = 'Pero el muelle se queda estirado.'; } }); di(P, H.modo === 'ruleta' ? 'Si fallas, en la siguiente que aciertes habrá dos medallones.' : 'Si fallas, la siguiente que aciertes contará doble.'); await obra(P, 'hooke'); };
+  // la arena se junta donde la placa no se mueve. La figura de la buena es igual por los dos lados
+  A.germain = async P => {
+    di(P, 'Busca la figura simétrica: igual por la izquierda que por la derecha.'); const L = libres(P), T = L.map(q => cinta(P, q, 19)), r = dado(floor(Math.random() * 1e6)), M = baraja([[1, 4], [2, 5], [3, 5], [2, 3], [1, 6], [4, 6], [3, 6]], r); await obra(P, 'germain');
+    L.forEach((q, i) => { const { g, W: w, H: h } = T[i], [n, m] = M[i], a = min(w, 57), x0 = floor((w - a) / 2), s = r() < .5 ? 1 : -1, d = es(q) ? 0 : (.16 + r() * .12) * (r() < .5 ? 1 : -1), f = (x, y) => cos(n * PI * x / 2) * cos(m * PI * y / 2) + s * cos(m * PI * x / 2) * cos(n * PI * y / 2); g.fillStyle = '#2a1a3e'; g.fillRect(x0, 0, a, h); g.fillStyle = '#3a2756'; for (let k = 0; k < 26; k++) g.fillRect(x0 + floor(r() * (a - 6)), floor(r() * h), 6, 1); for (let y = 0; y < h; y++) for (let x = 0; x < a; x++) { let u = (x - (a - 1) / 2) / (a / 2); const v = (y - (h - 1) / 2) / (h / 2) * .8; if (u > .04) u += d; const z = abs(f(u, v)); if (z < .2) { g.fillStyle = z < .1 ? '#ffe6a8' : '#d8a05a'; g.fillRect(x0 + x, y, 1, 1); } } });
+  };
+  A.avogadro = async (P, H) => { P.tras.push(b => { H.pod.mol = b ? 1 : 0; if (b) P.dicho = 'Llevas una de tres para el mol.'; }); await quita(P, 'avogadro', 1); di(P, H.modo === 'ruleta' ? 'Acierta esta y las dos siguientes, y habrá un medallón de regalo.' : 'Acierta esta y las dos siguientes, y tendrás un acierto de regalo.'); };
+
   // ---- cambiar de pregunta
   const nivel = P => P.o.p.n || 1;
   A.pauli = async (P, H) => { await obra(P, 'pauli'); H.cambia(H.otra({ id: P.o.id, n: nivel(P) })); };
@@ -126,6 +184,8 @@
   function arrastra(P, { pod }) {
     const F = []; if (pod.hielo) { pod.hielo--; P.mal = null; F.push(() => di(P, 'El marcador sigue congelado.')); }
     if (pod.vel) { const v = pod.vel; pod.vel = 0; P.v *= v; P.tras.push(b => { if (b && v < 3) pod.vel = v + 1; }); F.push(() => di(P, P.o.H.modo === 'ruleta' ? `Con la velocidad que llevas, hay ${v === 2 ? 'dos' : 'tres'} medallones.` : `Con la velocidad que llevas, esta cuenta ${v === 2 ? 'doble' : 'triple'}.`)); }
+    if (pod.muelle) { P.v *= 2; P.tras.push(b => { if (b) pod.muelle = 0; }); F.push(() => di(P, P.o.H.modo === 'ruleta' ? 'El muelle sigue estirado: hay dos medallones.' : 'El muelle sigue estirado: esta cuenta doble.')); }
+    if (pod.mol) { const n = pod.mol, R = P.o.H.modo === 'ruleta'; if (n === 2) P.v += 1; P.tras.push(b => { pod.mol = b && n < 2 ? n + 1 : 0; if (b) P.dicho = n < 2 ? 'Llevas dos de tres para el mol.' : '¡Un mol!'; }); F.push(() => di(P, n < 2 ? 'Llevas una de tres para el mol.' : R ? 'Si aciertas esta, se junta el mol: un medallón más.' : 'Si aciertas esta, se junta el mol: un acierto más.')); }
     if (pod.orbita !== undefined && --pod.orbita <= 0) { pod.orbita = 3; F.push(() => quita(P, 'kepler', 1, { corte: false, breve: true })); }
     const c = pod.cola; if (c) { let n = c.n.shift(); if (!c.n.length) delete pod.cola; if (n === '?') { n = Math.random() < .5 ? 1 : 0; if (!n) F.push(() => di(P, 'Ha salido cruz: ya no queda actividad.')); } if (c.de === 'fermi') P.tras.push(b => { if (b && n === 2) pod.cola = { de: 'fermi', n: [3] }; }); if (n) F.push(() => quita(P, c.de, n, { corte: false, breve: true })); }
     return F;
@@ -134,6 +194,6 @@
     const H = P.o.H, b = crea('button', 'losa poder'); P.caja.querySelector('.fuerza').append(b); P.boton = b; P.pinta = () => Poder.boton(b, H.sab, H.modo, H.pod, { no: P.hecha || !!P.usado }); P.pinta(); b.onclick = () => usa(P);
     const F = arrastra(P, H); if (F.length) { P.ocupada = true; setTimeout(async () => { for (const f of F) if (Pregunta.viva === P && !P.hecha) await f(); P.ocupada = false; }, calma.matches ? 0 : 480); }
   };
-  Poder.trasPregunta = (P, bien) => { const { sab, modo, pod } = P.o.H, a = pod.c; if (bien) { if (P.conserva) pod.c = Poder.tope(sab, modo); else pod.c = min(Poder.tope(sab, modo), pod.c + 1); } pod.c = min(pod.c, Poder.tope(sab, modo)); P.pinta(); if (pod.c > a && Poder.listo(sab, modo, pod)) { P.boton.classList.add('recien'); Sonido.toca('listo', { en: .7 }); } };
+  Poder.trasPregunta = (P, bien) => { const { sab, modo, pod } = P.o.H, a = pod.c; if (bien) { if (P.conserva) pod.c = Poder.tope(sab, modo); else pod.c = min(Poder.tope(sab, modo), pod.c + 1); } else if (pod.molino) pod.c++; if (pod.c >= Poder.tope(sab, modo)) pod.molino = 0; pod.c = min(pod.c, Poder.tope(sab, modo)); P.pinta(); if (pod.c > a && Poder.listo(sab, modo, pod)) { P.boton.classList.add('recien'); Sonido.toca('listo', { en: .7 }); } };
   Poder.usa = usa;
 })();

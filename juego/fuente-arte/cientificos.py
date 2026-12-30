@@ -1,4 +1,4 @@
-# Cuarenta y ocho científicos de cuerpo entero, casilla a casilla: pelazo, cara pequeña, cuerpo delgado, colores lisos y contorno.
+# Sesenta y cuatro científicos de cuerpo entero, casilla a casilla: pelazo, cara pequeña, cuerpo delgado, colores lisos y contorno.
 # Cada figura ocupa 41 × 32 casillas (centro en x = 20). Doce cuadros:
 # 0-1 respira, 2 parpadea, 3-8 su número, 9-10 celebra, 11 le explota el experimento.
 import math, sys
@@ -219,6 +219,64 @@ def n_wu(k, p, s):
 def n_payne(k, p, s):
     X, Y = CX + 13, y0 - 7; r = 1 + (k % 2); p.p([(X + i, Y + j) for i in range(-4, 5) for j in range(-4, 5) if abs(i) + abs(j) < 3 or (i * j == 0 and abs(i + j) < 4 + r - 1)], ORO); p.p([(X, Y), (X - 1, Y)], '#fff8d8'); C = ['#8a5bd6', '#5b6cf0', '#3f9cff', '#35c9d6', '#5fd77c', '#b8e05a', '#ffd84d', '#ffab45', '#ff7a45', '#f04f52', '#c23a5a']
     [p.r(X - 5 + i, Y + 6, X - 5 + i, Y + 9, c) for i, c in enumerate(C)]; [p.r(X - 5 + i, Y + 6, X - 5 + i, Y + 9, '#141a3c') for i in (1, 3, 8)[:max(0, k - 1)]]; return SU, dict(boca='sonrisa', cejas='altas') if k > 3 else dict(ojos='pestana')
+def n_leibniz(k, p, s):
+    X, Y = CX + 15, y0 - 4                                      # las barras se juntan hasta que la suma se vuelve una S muy larga
+    if k < 4: [p.r(X - 5 + 11 * i // (2 * k + 2), Y + 5 - round(9 * math.sin(math.pi * (i + .7) / (2 * k + 2.4))), X - 5 + 11 * (i + 1) // (2 * k + 2) - (2 if k < 3 else 1), Y + 5, ORO if i % 2 else NA) for i in range(2 * k + 2)]
+    else: P = [(4, -8), (3, -9), (2, -9), (1, -8), (1, -7), (1, -6), (0, -5), (0, -4), (0, -3), (0, -2), (0, -1), (0, 0), (0, 1), (0, 2), (0, 3), (-1, 4), (-1, 5), (-1, 6), (-2, 7), (-3, 7), (-4, 6)]; p.p([(X + a, Y + b) for a, b in P] + [(X + a + 1, Y + b) for a, b in P[3:18]], ORO); s([(X - 5, Y - 6 + k), (X + 5, Y - 2 + k), (X + 6, Y - 8 + k)], '#ffffff')
+    return SU, dict(boca='sonrisa', cejas='altas') if k > 3 else dict(ojos='lado')
+def n_cauchy(k, p, s):
+    X, Y = CX + 7, y0 - 3; e = (6, 5, 4, 3, 2, 1)[k]; p.r(X, Y, X + 12, Y, '#8f98b8'); [s([(X + i, Y - e), (X + i, Y + e)], AZ) for i in range(0, 13, 2)]          # la franja se cierra y los términos no se salen
+    [p.r(X + 1 + 2 * i, Y + round((-1) ** i * 6 * .66 ** i), X + 1 + 2 * i, Y + round((-1) ** i * 6 * .66 ** i), ORO if i <= k else '#8a6a3a') for i in range(6)]; return SU, dict(cejas='enfado', boca='linea') if k > 3 else dict(ojos='lado')
+def n_riemann(k, p, s):
+    X, Y = CX + 7, y0 + 3; n = (2, 3, 4, 6, 12, 12)[k]; f = lambda x: 4 + 5 * math.sin(math.pi * (x / 12) ** .8) + 2 * x / 12
+    for i in range(n): a, b = 12 * i // n, 12 * (i + 1) // n - 1; p.r(X + a, Y - round(f((a + b + 1) / 2)), X + b, Y, ('#5fc8a8' if i % 2 else '#3f9f86') if k < 5 else '#7fe0c0')
+    s([(X + x, Y - round(f(x + .5)) - 1) for x in range(12)], '#ffffff'); return SU, dict(brillo=k + 1, boca='sonrisa') if k > 3 else dict(brillo=k + 1)
+def n_cantor(k, p, s):
+    X, Y = CX + 7, y0 - 9; p.r(X - 1, Y - 1, X + 12, Y + 12, '#2b2350'); [p.r(X + 3 * i - (i > 3), Y + 3 * j - (j > 3), X + 3 * i + 1 - (i > 3), Y + 3 * j + 1 - (j > 3), (ORO if i <= k else '#8a6a3a') if i == j else ('#8f80d8' if (i * 7 + j * 3) % 4 < 2 else '#5a4d9a')) for i in range(5) for j in range(5)]
+    k == 5 and s([(X + 13, Y + 13), (X + 14, Y + 14), (X + 13, Y - 2), (X - 2, Y + 13)], '#fff1b5'); return SU, dict(boca='sonrisita', cejas='altas') if k > 3 else dict(ojos='lado')
+def n_fourier(k, p, s):
+    X, Y = CX + 8, y0 - 4; n = (1, 1, 2, 3, 5, 9)[k]; f = lambda x: sum(math.sin((2 * j + 1) * 2 * math.pi * x / 13) / (2 * j + 1) for j in range(n)) * 5; v = [Y - round(f(x + .5)) for x in range(13)]
+    s([(X + i, Y) for i in range(0, 13, 2)], '#8f9ef0'); [p.r(X + i, min(v[i], v[i - 1] if i else v[i]), X + i, max(v[i], v[i - 1] if i else v[i]), NA if i % 13 < 7 else AZ) for i in range(13)]; return SU, dict(boca='risa', cejas='altas') if k > 3 else dict(boca='sonrisita')
+def n_taylor(k, p, s):
+    X, Y = CX + 15, y0 - 4; S = lambda x: 5 * math.sin(x * .7); g = (0, 1, 1, 3, 5, 7)[k]; T = lambda x: 5 * sum((-1) ** ((j - 1) // 2) * (x * .7) ** j / math.factorial(j) for j in range(1, g + 1, 2))
+    s([(X + x, Y - round(S(x))) for x in range(-5, 6)], '#8f9ef0'); [p.p([(X + x, Y - round(T(x)))], ORO) for x in range(-5, 6) if abs(T(x)) < 7]; p.r(X, Y, X, Y, RJ); return SU, dict(boca='sonrisa', cejas='altas') if k > 3 else dict(ojos='lado')
+def n_agnesi(k, p, s):
+    X, Y = CX + 13, y0 + 4; p.r(X - 4, Y, X + 4, Y + 4, '#3a3558'); p.r(X - 5, Y + 1, X + 5, Y + 3, '#3a3558'); p.r(X - 5, Y - 1, X + 5, Y - 1, '#6a6290'); p.r(X - 4, Y, X + 4, Y, VE); p.r(X - 4, Y + 2, X - 4, Y + 3, '#7d74a8'); p.r(X - 4, Y + 5, X - 3, Y + 5, '#25213f'); p.r(X + 3, Y + 5, X + 4, Y + 5, '#25213f')
+    n = (2, 5, 8, 11, 13, 13)[k]; [s([(X - 6 + i, Y - 3 - round(9 / (1 + ((i - 6) / 2.2) ** 2)))], ['#c9b0ff', '#b98cff', '#ffffff'][(i + k) % 3]) for i in range(n)]; s([((X - 2, Y - 2), (X + 2, Y - 3), (X, Y - 2))[k % 3]], VE); return SU, dict(boca='sonrisita', cejas='altas') if k > 3 else {}
+def n_green(k, p, s):
+    X, Y = CX + 13, y0 - 3; [p.r(X - 2 - j // 4, Y + j, X + 2 + j // 4, Y + j, '#e9dcc3' if j % 3 else '#cdb98f') for j in range(1, 11)]; p.r(X - 2, Y - 1, X + 2, Y, '#a3543a'); p.r(X - 1, Y - 2, X + 1, Y - 2, '#a3543a'); p.r(X, Y + 7, X + 1, Y + 10, '#6b4a2a'); a = math.pi / 2 * k / 6
+    for t in range(4): u, v = math.cos(a + t * math.pi / 2), math.sin(a + t * math.pi / 2); linea(p, X, Y, X + 7 * u, Y + 7 * v, '#8a4b2a'); [p.p([(round(X + r * u - v), round(Y + r * v + u))], '#ffffff') for r in (3, 4, 5, 6, 7)]
+    p.p([(X, Y)], ORO); return SU, dict(boca='dientes', ojos='feliz') if k in (3, 4) else {}
+def n_stokes(k, p, s):
+    X, Y = CX + 11, y0 - 10; p.r(X - 2, Y, X + 3, Y + 17, '#bfe6f2'); p.r(X - 1, Y + 2, X + 2, Y + 16, '#4fb0c8'); p.r(X - 1, Y + 2, X - 1, Y + 16, '#8fdcec'); p.r(X - 3, Y + 18, X + 4, Y + 18, '#8f98b8'); [p.p([(X + 3, Y + 4 + 3 * j)], '#ffffff') for j in range(4)]; y = Y + (0, 4, 6, 8, 10, 12)[k]; p.r(X, y, X + 1, y + 1, RJ); p.p([(X, y)], '#ffd0c4'); k and s([(X, y - 2), (X + 1, y - 3)], '#ffffff')
+    return SU, dict(ojos='lado', boca='linea') if k < 5 else dict(boca='sonrisita', cejas='altas')
+def n_euclides(k, p, s):
+    X, Y = CX + 13, y0 - 3; a = 2 * math.pi * (k + 1) / 6; n = 4 * (k + 1); [p.p([(round(X + 6 * math.cos(2 * math.pi * i / 24)), round(Y + 6 * math.sin(2 * math.pi * i / 24)))], AZ) for i in range(n)]; x, y = round(X + 6 * math.cos(a)), round(Y + 6 * math.sin(a)); u, v = round((X + x) / 2), min(Y, y) - 7
+    linea(p, u, v, X, Y, ORO); linea(p, u, v, x, y, '#c98a2b'); p.r(u - 1, v - 1, u, v, '#dfe5f3'); p.p([(X, Y)], RJ); return SU, dict(boca='sonrisa', cejas='altas') if k > 3 else dict(ojos='lado')
+def n_hipatia(k, p, s):
+    X, Y = CX + 13, y0 - 10; [p.r(X - j // 2, Y + j, X + j // 2, Y + j, '#f0c48a') for j in range(15)]; [p.r(X - j // 2, Y + j, X - j // 2 + j // 5, Y + j, '#ffe6b8') for j in range(3, 15)]; t = (0, .25, .5, .9, 1.6, 2.6)[k]; c = (AZ, VE, VE, ORO, '#ff8fb0', '#ff8fb0')[k]
+    linea(p, X - 6 / max(1, t), Y + 9 + 6 * t / max(1, t), X + 6 / max(1, t), Y + 9 - 6 * t / max(1, t), c); linea(p, X - 6 / max(1, t), Y + 10 + 6 * t / max(1, t), X + 6 / max(1, t), Y + 10 - 6 * t / max(1, t), '#ffffff', 2); return SU, dict(boca='sonrisa', cejas='altas') if k in (3, 4) else {}
+def n_grassmann(k, p, s):
+    X, Y = CX + 9, y0 + 2; a = math.radians((8, 14, 22, 30, 22, 14)[k]); b = math.radians((94, 80, 66, 58, 66, 80)[k]); U, V = (8 * math.cos(a), -8 * math.sin(a)), (9 * math.cos(b), -9 * math.sin(b))
+    [p.p([(round(X + i / 12 * U[0] + j / 12 * V[0]), round(Y + i / 12 * U[1] + j / 12 * V[1]))], '#4f6fd0' if (i // 4 + j // 4) % 2 else '#6f8fe8') for i in range(13) for j in range(13)]; linea(p, X, Y, X + U[0], Y + U[1], RJ); linea(p, X, Y, X + V[0], Y + V[1], ORO); p.r(round(X + U[0]), round(Y + U[1]) - 1, round(X + U[0]), round(Y + U[1]) + 1, RJ); p.r(round(X + V[0]) - 1, round(Y + V[1]), round(X + V[0]) + 1, round(Y + V[1]), ORO); p.p([(X, Y)], '#ffffff')
+    return SU, dict(brillo=k + 1, boca='sonrisa', cejas='altas') if k in (2, 3, 4) else dict(brillo=k + 1)
+def n_galois(k, p, s):
+    X, Y = CX + 13, y0 - 4; V = [(0, -6), (6, 4), (-6, 4)]; u = (k % 2) / 2; t = k // 2; [linea(p, X + V[i][0], Y + V[i][1], X + V[(i + 1) % 3][0], Y + V[(i + 1) % 3][1], '#8f98b8') for i in range(3)]
+    for i, c in enumerate((RJ, AZ, ORO)): a, b = V[(i + t) % 3], V[(i + t + 1) % 3]; x, y = round(X + a[0] + (b[0] - a[0]) * u), round(Y + a[1] + (b[1] - a[1]) * u); p.r(x - 1, y - 1, x + 1, y + 1, c); p.p([(x - 1, y - 1)], '#ffffff')
+    return SU, dict(boca='abierta', cejas='altas') if k % 2 else dict(boca='media')
+def n_hooke(k, p, s):
+    X, Y = CX + 11, y0 - 11; h = (6, 8, 11, 13, 11, 8)[k]; p.r(X - 4, Y, X + 4, Y, '#b86f35'); [p.p([(X + round(2 * math.sin(j * math.pi / 2 * 6 / h * 1.7)), Y + 1 + j), (X + round(2 * math.sin(j * math.pi / 2 * 6 / h * 1.7)) + 1, Y + 1 + j)], '#dfe5f3' if j % 2 else '#aab4d0') for j in range(h)]; p.r(X - 2, Y + h + 1, X + 3, Y + h + 4, ORO); p.r(X - 2, Y + h + 1, X + 3, Y + h + 1, '#fff1b5'); return ('abajo', 'alto'), dict(boca='o', cejas='altas') if k in (2, 3, 4) else dict(ojos='lado')
+def n_germain(k, p, s):
+    X, Y = CX + 13, y0 - 5; p.r(X - 5, Y - 5, X + 5, Y + 5, '#3f3a6a'); p.r(X, Y + 6, X, Y + 11, '#8f98b8'); p.r(X - 2, Y + 11, X + 2, Y + 11, '#8f98b8'); n, m = ((1, 2), (1, 2), (1, 3), (1, 3), (2, 3), (2, 3))[k]; r = _g if False else np.random.default_rng(k + 3)
+    for i in range(-5, 6):
+        for j in range(-5, 6):
+            x, y = i / 5, j / 5; z = abs(math.cos(n * math.pi * x) * math.cos(m * math.pi * y) - math.cos(m * math.pi * x) * math.cos(n * math.pi * y))
+            if z < (.34 if k % 2 else .8) and (k % 2 or r.random() < .55): p.p([(X + i, Y + j)], '#ffe6a8' if (i + j) % 2 else '#f0c068')
+    k % 2 == 0 and s([(X - 7, Y - 2), (X - 7, Y + 2), (X + 7, Y - 2), (X + 7, Y + 2), (X - 8, Y), (X + 8, Y)], LI); return SU, dict(boca='sonrisa', cejas='altas') if k % 2 else {}
+def n_avogadro(k, p, s):
+    X, Y = CX + 13, y0 + 5; [p.r(X - w, Y - 12 + j, X + w, Y - 12 + j, '#dff3fb') for j, w in enumerate((3, 2, 2, 2, 3, 4, 5, 5, 6, 6, 6, 6, 5))]; [p.r(X - w + 1, Y - 12 + j, X + w - 1, Y - 12 + j, '#2f6f7a') for j, w in enumerate((3, 2, 2, 2, 3, 4, 5, 5, 6, 6, 6, 6)) if j > 3]
+    G = [(-3, -2), (2, -3), (0, -5), (-4, -4), (4, -2), (1, -1), (-1, -7), (-2, -1), (3, -5), (-1, -3)]; [p.r(X + x, Y + y + (i + k) % 2 * -1, X + x + 1, Y + y + (i + k) % 2 * -1, (ORO if k == 5 else (AZ, RJ, VE)[i % 3])) for i, (x, y) in enumerate(G[:2 * k + 1 if k < 5 else 10])]
+    k == 5 and s([(X - 8, Y - 9), (X + 8, Y - 10), (X + 5, Y - 14), (X - 5, Y - 14)], ORO); return SU, dict(boca='risa', cejas='altas') if k > 3 else dict(ojos='lado')
 NUM = {f[2:]: g for f, g in list(globals().items()) if f.startswith('n_')}
 def num(n, k):
     global SB
@@ -342,6 +400,22 @@ D = {
  'poincare': C(n='Henri Poincaré', H='#6a5142', h='#8c705c', B='#7d6250', piel='claro', gafas=('#fff8dc', '#d9a23a'), cejas='pena', boca='punto', cuello='pajarita', co='#8a4fc0', pant='#4b4f63'),
  'wu': C(n='Chien-Shiung Wu', H='#25212e', h='#464056', piel='claro', ojos='pestana', cejas=None, boca='labios', labios='#d0384f', cuello='broche', co='#c8324a', ropa='#c8324a', pant='#93203a', falda=1),
  'payne': C(n='Cecilia Payne-Gaposchkin', H='#a57d4e', h='#7d5a34', piel='palido', ojos='arriba', pecas=1, boca='sonrisa', cuello='broche', co='#4a4fb0', ropa='#4a4fb0', pant='#34388a', falda=1),
+ 'leibniz': C(n='Gottfried Leibniz', H='#2b2533', h='#554a62', piel='rosado', ojos='punto', cejas='altas', ceja='#2b2533', nariz='larga', boca='sonrisita', cuello='chorrera', ropa='#b8862f', pant='#7a5a24', medias=1),
+ 'cauchy': C(n='Augustin-Louis Cauchy', H='#8b8794', h='#b9b5c2', piel='claro', ojos='ladoi', cejas='una', ceja='#6f6b79', nariz='larga', boca='linea', bata='#2f3352', solapas='#454b74', ropa='#f8f7f5', cuello='alto', co='#f8f7f5', pant='#5a5f7a'),
+ 'riemann': C(n='Bernhard Riemann', H='#45332e', h='#5f4840', B='#553f38', b='#3a2a26', piel='palido', gafas=('#dff6ff', '#7f89ab'), cejas='pena', ceja='#45332e', boca='labios', labios='#b8565c', cuello='pajarita', co='#2a8a68', pant='#34415f'),
+ 'cantor': C(n='Georg Cantor', H='#7d6a5e', h='#5f4f46', B='#9a8576', b='#7d6a5e', piel='rosado', ojos='iris', iris='#3f8cff', cejas='gordas', ceja='#7d6a5e', boca='punto', cuello='cuello', co='#5a3390', pant='#3d2f63'),
+ 'fourier': C(n='Joseph Fourier', H='#d9cfc2', h='#b0a392', piel='rosado', ojos='punto', cejas=None, col=1, nariz='punta', boca='sonrisita', cuello='bufanda', co='#e8703a', pant='#7a4a34', medias=1),
+ 'taylor': C(n='Brook Taylor', H='#b0592f', h='#d98350', piel='claro', ojos='medio', cejas='planas', ceja='#8a4222', boca='sonrisita', cuello='chorrera', ropa='#3f8fc4', pant='#2a6a96', medias=1),
+ 'agnesi': C(n='Maria Gaetana Agnesi', H='#4a3128', h='#6b493c', T='#f4f1ea', t='#cfc6d8', R='#b98cff', piel='claro', ojos='pestana', cejas=None, boca='labios', labios='#c2455f', cuello='broche', co='#7a4fb0', ropa='#7a4fb0', pant='#58368a', falda=1),
+ 'green': C(n='George Green', H='#b98a52', T='#efe6d2', t='#cbb994', piel='rosado', ojos='gordo', cejas='gordas', ceja='#b98a52', pecas=1, boca='sonrisa', cuello='pajarita', co='#4f9a4a', bata='#e9dcc3', solapas='#b89a68', ropa='#7fae6a', pant='#6b4a2a'),
+ 'stokes': C(n='George Gabriel Stokes', H='#dfe3ec', h='#b4bbcc', B='#f2f4f9', b='#c3cad9', piel='rosado', ojos='feliz', cejas='planas', ceja='#aab2c4', nariz='larga', boca='linea', bata='#3a4668', solapas='#56648f', ropa='#f8f7f5', cuello='pajarita', co='#1f8fa8', pant='#2f3856'),
+ 'euclides': C(n='Euclides', H='#4a332c', h='#6b4a3f', B='#5a3f35', b='#7a5a4a', T='#f0ead8', t='#c9bb98', piel='medio', ojos='arriba', cejas='gordas', ceja='#4a332c', boca='punto', bata='#e9dfc8', cuello='no', banda=1, co='#c9913a', pant=PI['medio'], zapato='#8a5528'),
+ 'hipatia': C(n='Hipatia de Alejandría', H='#3a2622', h='#5e4038', R=ORO, piel='medio', ojos='pestana', cejas=None, boca='labios', labios='#c2455f', bata='#f6efdf', cuello='no', banda=1, co='#8a4fc0', pant='#e4d8c0', falda=1),
+ 'grassmann': C(n='Hermann Grassmann', H='#b39f84', h='#8c7a62', B='#a08c72', piel='claro', gafas=('#e8f7ff', '#5a5f7a'), cejas='altas', ceja='#8c7a62', boca='sonrisita', cuello='corbata', co='#3f63c9', pant='#4b4f63'),
+ 'galois': C(n='Évariste Galois', H='#33211d', h='#5a3b32', piel='palido', ojos='gordo', cejas='una', ceja='#33211d', boca='media', bata='#34354f', solapas='#50527a', ropa='#f8f7f5', cuello='alto', co='#d8404f', pant='#5a5f7a'),
+ 'hooke': C(n='Robert Hooke', H='#9a7d62', h='#75593f', ancha=7, piel='palido', ojos='iris', iris='#93a0b8', cejas='pena', ceja='#75593f', nariz='punta', boca='triste', cuello='valona', ropa='#5e6a4a', pant='#454f36', medias=1),
+ 'germain': C(n='Sophie Germain', H='#8a5232', h='#b87a4a', R='#5fa8ff', piel='rosado', ojos='pestana', pecas=1, boca='sonrisa', cuello='broche', co='#3a8a72', ropa='#3a8a72', pant='#256352', falda=1),
+ 'avogadro': C(n='Amedeo Avogadro', H='#3b2f2c', h='#5c4a44', piel='medio', ojos='punto', cejas='gordas', ceja='#3b2f2c', nariz='gancho', boca='media', cuello='alto', co='#f8f7f5', bata='#5a3a3a', solapas='#7a5450', ropa='#2f9a8c', pant='#3f3a46'),
 }
 def cuadros(i, d):
     d = {**d, 'id': i}

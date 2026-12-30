@@ -164,14 +164,69 @@ p Te dice si la buena está en un puesto par o impar.
 s Te enseña una respuesta rara en un espejo, durante tres segundos.
 = payne | Espectro estelar | #ff9f6a | \dfrac1\lambda=R\left(\dfrac1{2^2}-\dfrac1{n^2}\right)
 p Cada opción tiene un espectro. La buena tiene las mismas líneas que la estrella.
-s Una respuesta rara a la que le han absorbido las vocales.`.trim().split(/\n(?== )/).map(b => { const [a, ...L] = b.split('\n'), [k, n, c, f] = a.slice(2).split(' | '), d = Object.fromEntries(L.map(l => [l[0], l.slice(2)])); return [k, { n, c, f, ...d, r: d.r || d.p }]; }));
+s Una respuesta rara a la que le han absorbido las vocales.
+= leibniz | Suma de infinitésimos | #ffb06a | \int u\,dv=uv-\int v\,du
+p Suma lo que llevas: la pregunta cuenta una quinta parte más por cada acierto, hasta el doble.
+r Suma lo que llevas: si ya tienes dos medallones o más, se juegan otros dos.
+s Diez puntos más por cada salto que lleves, contando este.
+= cauchy | Épsilon y delta | #8f9bff | |x-a|<\delta\Rightarrow|f(x)-L|<\varepsilon
+p Contestas y él te mira: si está mal, levanta la ceja y puedes cambiarla. Si está bien, a veces también la levanta.
+s Una sucesión creciente: da una respuesta y luego otra que valga más, y otra. Cada subida suma 20.
+= riemann | Suma de Riemann | #5fc8a8 | \int_a^b f=\lim_{n\to\infty}\sum_{i=1}^n f(x_i)\,\Delta x
+p Parte la pregunta en dos más fáciles. Cada una cuenta medio acierto.
+r Parte la pregunta en dos más fáciles: si fallas la primera, te queda la segunda.
+s Da tres respuestas y se suma la mitad de cada una.
+= cantor | Argumento diagonal | #c78bff | |\mathbb N|<|\mathbb R|
+p Borra dos opciones al azar. Si la buena ya no está en la lista, la has encontrado tú: acierto.
+s Cinco o seis respuestas, una debajo de otra. En la diagonal pone otra más rara.
+= fourier | Serie de Fourier | #ff8f5a | f(x)=\sum_{n=0}^{\infty}a_n\cos nx+b_n\operatorname{sen}nx
+p Cada opción es una onda. Las falsas van por parejas y se anulan entre sí. La buena no tiene pareja.
+s Descompone una respuesta rara en trozos. Tú los vuelves a sumar.
+= taylor | Polinomio de Taylor | #6fd0ff | f(x)=\sum_{n=0}^{\infty}\dfrac{f^{(n)}(a)}{n!}(x-a)^n
+p Vale con aproximarse: si te quedas a un puesto de la buena, cuenta tres cuartos.
+r Vale con aproximarse: si te quedas a un puesto de la buena, te llevas el medallón y pasa el turno.
+s Redondea hacia arriba: tu salto sube hasta 50 o hasta 100.
+= agnesi | La bruja de Agnesi | #b98cff | y=\dfrac{8a^3}{x^2+4a^2}
+p Tres frascos tapados: uno deja solo una falsa, otro hace que cuente doble y otro croa.
+r Tres frascos tapados: uno deja solo una falsa, otro pone dos medallones en juego y otro croa.
+s Tres frascos tapados: suman 10, 40 o 70 puntos. Elige uno.
+= green | El molino de Green | #7fd06a | \oint_{\partial D}\!P\,dx+Q\,dy=\iint_D(Q_x-P_y)\,dA
+p Quita una falsa. Y el molino sigue girando: hasta que se llene otra vez, también se recarga con los fallos.
+s Lo que valga este salto se propaga: la mitad se suma también al siguiente.
+= stokes | Ley de Stokes | #63c6d8 | F=6\pi\,\eta\,r\,v
+p Cada opción suelta una bola en glicerina. La de la buena llega la primera, por poco. No parpadees.
+s El reloj cae en glicerina: cada segundo tarda más que el anterior.
+= euclides | Reducción al absurdo | #f0c86a | p_1p_2\cdots p_n+1
+p Ve descartando las que veas falsas. Cada una suma un cuarto de acierto. Pero si descartas la buena, se acabó.
+r Ve descartando las que veas falsas. Si las quitas todas, dos medallones. Pero si descartas la buena, se acabó.
+s Di un disparate que hayamos previsto y vale 85. Y si dices una que sí vale, suma 15.
+= hipatia | Secciones cónicas | #ff9fb0 | r=\dfrac{p}{1+e\cos\theta}
+p Corta el cono, cada vez más inclinado: la primera vez quita una falsa; la segunda, dos; la tercera, tres.
+s Corta el cono, cada vez más inclinado: la primera vez suma 15 puntos; la segunda, 35; la tercera, 60.
+= grassmann | Cambio de base | #7fa8ff | \dim(U+V)=\dim U+\dim V-\dim(U\cap V)
+p Cambia dos falsas por respuestas de otra asignatura. Se tiene que notar.
+s Cada palabra es una dimensión: quince puntos por cada una que tenga tu respuesta, hasta 60.
+= galois | Permutaciones | #ff6f7f | |S_n|=n!
+p Te señala la buena, tapa las opciones y las cambia de sitio. No la pierdas de vista.
+s Tres respuestas y lo que valen. Las tapa, las cambia de sitio y eliges una.
+= hooke | Ut tensio, sic vis | #d8b05a | F=-k\,x
+p El muelle guarda la energía: si fallas, la siguiente que aciertes cuenta doble.
+r El muelle guarda la energía: si fallas, en la siguiente que aciertes hay dos medallones.
+s Cuanto más corto fue el salto anterior, más se estira: suma la mitad de lo que le faltó para llegar a 100.
+= germain | Primos y vibraciones | #e8a0ff | p\ \text{y}\ 2p+1
+p Echa arena y hace vibrar las opciones. La figura de la buena es la única simétrica.
+s Si tu respuesta tiene un número primo de letras, vale el doble.
+= avogadro | Un mol | #6fe0d0 | N_A=6{,}022\cdot10^{23}\ \text{mol}^{-1}
+p Quita una falsa. Y si aciertas esta y las dos siguientes, se junta un mol: un acierto de regalo.
+r Quita una falsa. Y si aciertas esta y las dos siguientes, se junta un mol: un medallón de regalo.
+s Si este salto y el siguiente llegan a 60 puntos, se junta un mol: 60 más.`.trim().split(/\n(?== )/).map(b => { const [a, ...L] = b.split('\n'), [k, n, c, f] = a.slice(2).split(' | '), d = Object.fromEntries(L.map(l => [l[0], l.slice(2)])); return [k, { n, c, f, ...d, r: d.r || d.p }]; }));
 
 // La energía: se empieza con el poder cargado y cada acierto llena una celda. Vive en la partida como { c: celdas llenas, … }.
 const Poder = (() => {
   const LLENO = { examen: 4, ruleta: 3, salto: 3, prueba: 4 }, P = {}, S = {};                          // P y S: qué hace cada uno (poderes-pregunta.js y poderes-salto.js)
   const tope = (sab, modo) => sab === 'joule' ? 2 : LLENO[modo], nuevo = (sab, modo) => ({ c: tope(sab, modo) }), listo = (sab, modo, d) => d.c >= tope(sab, modo);
   const carga = (sab, modo, d, n = 1) => { const a = listo(sab, modo, d); d.c = min(tope(sab, modo), d.c + n); return !a && listo(sab, modo, d); };
-  const DE_RELOJ = ['einstein', 'lorentz', 'faraday', 'pauli', 'planck', 'kelvin', 'joule', 'clausius'];                                    // los que no tienen sentido sin reloj
+  const DE_RELOJ = ['einstein', 'lorentz', 'faraday', 'pauli', 'planck', 'kelvin', 'joule', 'clausius', 'stokes'];                                    // los que no tienen sentido sin reloj
   const otro = modo => { const L = Object.keys(PODERES).filter(k => k !== 'poincare'); return L[floor(Math.random() * L.length)]; };
   // la cara asomada, el nombre y la batería. Se vuelve a llamar cada vez que cambia algo
   function boton(b, sab, modo, d, o = {}) {
@@ -180,5 +235,12 @@ const Poder = (() => {
     b.setAttribute('aria-label', `${q.n}, el poder de ${SABIOS[sab].corto}. ${ok ? 'Está listo.' : `Le faltan ${num_(n - d.c, 'acierto', 'aciertos')}.`}`); Pincel.pinta(b, 'losa:' + (ok && !o.no ? q.c : 'noche')); return ok;
   }
   const falta = (sab, modo, d) => { const n = tope(sab, modo) - d.c; return `Se recarga con los aciertos. ${n === 1 ? 'Te falta uno.' : `Te faltan ${n}.`}`; };
-  return { P, S, tope, nuevo, listo, carga, boton, falta, otro, DE_RELOJ };
+  // los trileros: cambia de sitio las piezas de L, de dos en dos y cada vez más deprisa. Devuelve los cambios, para poder contarlos cuando no hay animación
+  async function trile(L, n) {
+    const C = []; for (let k = 0, u; k < n; k++) {
+      let i, j; do { i = floor(Math.random() * L.length); j = floor(Math.random() * L.length); } while (i === j || L.length > 2 && [i, j].sort().join() === u); u = [i, j].sort().join(); const a = L[i], b = L[j], A = a.getBoundingClientRect(), B = b.getBoundingClientRect(), m = document.createTextNode(''); a.before(m); b.before(a); m.replaceWith(b); L[i] = b; L[j] = a; C.push([min(i, j), max(i, j)]);
+      if (!calma.matches) { const ms = 620 - 70 * k, va = (e, R, s) => { const r = e.getBoundingClientRect(), x = R.left - r.left, y = R.top - r.top; e.style.zIndex = s > 0 ? 2 : 1; return e.animate([{ transform: `translate(${x}px,${y}px)` }, { transform: `translate(${x / 2 + (abs(y) > abs(x) ? s * 16 : 0)}px,${y / 2 + (abs(y) > abs(x) ? 0 : s * 16)}px) scale(${1 + s * .03})` }, { transform: 'none' }], { duration: ms, easing: 'ease-in-out' }).finished.catch(() => {}); }; Sonido.toca('madera', { tono: .9 + k * .08, vol: .6 }); await Promise.all([va(a, A, 1), va(b, B, -1)]); a.style.zIndex = b.style.zIndex = ''; }
+    } return C;
+  }
+  return { P, S, trile, tope, nuevo, listo, carga, boton, falta, otro, DE_RELOJ };
 })();

@@ -1,4 +1,4 @@
-// El elenco: los cuarenta y ocho posan en las gradas, por gremios, y el que se toca pasa al carnet.
+// El elenco: los sesenta y cuatro posan en las gradas, por gremios, y el que se toca pasa al carnet.
 const DICEN = {
   einstein: 'Se preguntó qué vería si persiguiera un rayo de luz, y el tiempo dejó de ser igual para todos.',
   newton: 'La historia de la manzana la contó él mismo. Que le diera en la cabeza ya es cosa nuestra.',
@@ -48,13 +48,49 @@ const DICEN = {
   poincare: 'Ganó un premio con un trabajo que tenía un error. Al arreglarlo encontró el caos, y reimprimirlo le costó más que el premio.',
   wu: 'Demostró que la naturaleza distingue la izquierda de la derecha. El Nobel fue para los dos que lo habían propuesto.',
   payne: 'Descubrió de qué están hechas las estrellas: de hidrógeno, casi todo. Le hicieron escribir que seguramente no era verdad.',
+  leibniz: 'Newton lo acusó de copiarle el cálculo. La ∫ que escribes tú es la suya: una S de «suma», estirada.',
+  cauchy: 'Quiso que en matemáticas todo se demostrara, y lo hizo. Escribía tanto que la Academia de París acabó limitando las páginas.',
+  riemann: 'De números primos publicó un solo artículo, de ocho páginas. Llevamos más de siglo y medio atascados en una frase.',
+  cantor: 'Descubrió que en un segmento hay tantos puntos como en un cuadrado. Se lo escribió a un amigo: «Lo veo, pero no lo creo».',
+  fourier: 'Volvió de Egipto convencido de que el calor curaba. Vivía abrigado hasta las cejas y con la casa como un horno.',
+  taylor: 'Publicó su serie en 1715 y casi nadie se enteró. Medio siglo después, Lagrange explicó a los demás lo que tenían delante.',
+  agnesi: 'A su curva la llaman «la bruja» por una mala traducción del italiano. Dejó las matemáticas para cuidar a los pobres de Milán.',
+  green: 'Era molinero y solo fue a la escuela poco más de un año. Su gran trabajo lo compraron cincuenta y una personas.',
+  stokes: 'El teorema que lleva su nombre se lo contó Kelvin en una carta. Él lo puso de pregunta en un examen.',
+  euclides: 'Cuentan que un rey le pidió un atajo para aprender geometría. Le contestó que no había camino real.',
+  hipatia: 'Enseñó matemáticas y astronomía en Alejandría y comentó las cónicas de Apolonio. Venían de lejos a escucharla.',
+  grassmann: 'Profesor de instituto. Casi nadie leyó su libro de álgebra lineal, así que se pasó al sánscrito, y ahí sí triunfó.',
+  galois: 'Suspendió dos veces el examen de ingreso a la Politécnica. A los veinte años dejó sus ideas en una carta y se fue a un duelo.',
+  hooke: 'Publicó la ley del muelle en un anagrama, «ceiiinosssttuv», para que nadie se la pisara. De él no queda ni un retrato.',
+  germain: 'Firmaba sus cartas como «señor Le Blanc» para que la tomaran en serio. Gauss tardó años en enterarse.',
+  avogadro: 'Dijo que volúmenes iguales de gas tienen las mismas moléculas. Cuántas son no lo supo nunca, y el número lleva su nombre.',
+};
+// Los que hay que sacar de «El cielo de Salamanca» (cielo.js), con la pista que se enseña mientras tanto. Los demás se tienen desde el principio
+const PISTAS = {
+  leibniz: 'Estiró una S y ya nadie ha vuelto a escribirla corta.',
+  cauchy: 'Nunca te cree a la primera.',
+  riemann: 'Todo lo corta en tiras. Y luego, en más tiras.',
+  cantor: 'Cuenta infinitos, y no le salen todos iguales.',
+  fourier: 'Siempre tiene frío y siempre hace ondas.',
+  taylor: 'Se acerca. Luego se acerca un poco más. Y otro poco.',
+  agnesi: 'La llaman bruja por culpa de un traductor.',
+  green: 'Huele a harina recién molida.',
+  stokes: 'Tira bolitas en glicerina y saca el cronómetro.',
+  euclides: 'Regla, compás y cinco postulados. No necesita más.',
+  hipatia: 'Corta conos en Alejandría.',
+  grassmann: 'Cambió los vectores por el sánscrito.',
+  galois: 'Veinte años, una carta y un duelo.',
+  hooke: 'Estira muelles y se lleva mal con Newton.',
+  germain: 'Firmaba las cartas con nombre de señor.',
+  avogadro: 'Compra los huevos por moles.',
 };
 const GREMIOS = [
-  ['Mecánica', 'arquimedes galileo newton chatelet bernoulli lagrange hamilton kovalevskaya'],
+  ['Mecánica', 'arquimedes galileo hooke newton chatelet bernoulli lagrange hamilton kovalevskaya'],
   ['Cielo y relatividad', 'copernico kepler poincare lorentz einstein payne rubin hawking'],
-  ['Calor y energía', 'pascal carnot joule clausius kelvin boltzmann gibbs planck'],
+  ['Calor, gases y líquidos', 'pascal avogadro carnot joule stokes clausius kelvin boltzmann gibbs planck'],
   ['Electricidad y magnetismo', 'coulomb faraday maxwell tesla'],
-  ['Matemáticas', 'euler clairaut gauss laplace hilbert noether'],
+  ['Análisis', 'leibniz taylor clairaut agnesi euler laplace fourier cauchy green riemann'],
+  ['Números, álgebra y geometría', 'euclides hipatia gauss germain galois grassmann cantor hilbert noether'],
   ['Cuántica', 'bohr born schrodinger heisenberg dirac pauli feynman higgs'],
   ['Núcleo y partículas', 'curie rutherford meitner fermi oppenheimer wu'],
 ].map(([n, l]) => [n, l.split(' ')]);

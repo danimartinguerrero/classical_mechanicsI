@@ -1,5 +1,5 @@
 # Junta todo el arte en juego/arte/ y escribe las coordenadas en juego/arte.js.   python3 arma.py carpeta-de-trabajo/
-import sys, os, json, math, subprocess; from pincel import *
+import sys, os, json, math, shutil, subprocess; from pincel import *
 R = sys.argv[1]; D = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'arte') + '/'; os.makedirs(D, exist_ok=True); abre = lambda f: Image.open(f).convert('RGBA'); PZ = {}
 def guarda(im, n, c=128): q = im.quantize(c, method=Image.Quantize.FASTOCTREE, dither=0) if c else im; q.save(D + n + '.png', optimize=True)
 def hoja(n, L, ancho=512, c=200):                              # estantes, de más alto a más bajo
@@ -41,7 +41,7 @@ for y, x in zip(*np.nonzero(luz)):
 F = [[int(x), int(y)] for y, x in zip(*np.nonzero(np.abs(u[..., :3].astype(int) - 255).sum(-1) == 0)) if y > 100 and abs(int(u[y - 2 if y > 1 else 0, x, 0]) - 0x4b) < 3]
 # ranas, elenco, naipes, emblemas, lugares, cosmos, rótulo
 S = R + 'svg/'; hoja('rana', [(f'rana{z}{k}', abre(f'{S}{k}-{z}.png')) for z in (62, 40, 26) for k in 'abcde'], 330, None)
-suelta('elenco', abre(R + 'hoja.png'), 220); B = ['mecanica', 'ecuaciones-diferenciales', 'electromagnetismo', 'laboratorio', 'termodinamica', 'electronica', 'ecuaciones', 'numeros', 'calculo', 'varias', 'algebra', 'geometria', 'fisica1', 'fisica2', 'primero', 'segundo', 'azar']
+shutil.copy(R + 'hoja.png', D + 'elenco.png'); PZ['elenco'] = ['elenco', 0, 0, *Image.open(D + 'elenco.png').size]; B = ['mecanica', 'ecuaciones-diferenciales', 'electromagnetismo', 'laboratorio', 'termodinamica', 'electronica', 'ecuaciones', 'numeros', 'calculo', 'varias', 'algebra', 'geometria', 'fisica1', 'fisica2', 'primero', 'segundo', 'azar']
 for n in B: guarda(abre(R + 'nai/' + n + '.png'), 'naipe-' + n, 64)
 suelta('emblemas', abre(R + 'nai/emblemas.png'), 192)
 import lugares as L, relieve; guarda(L.conchas().img(), 'conchas', 32)
