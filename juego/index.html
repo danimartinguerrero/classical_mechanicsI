@@ -22,6 +22,7 @@
   <h1 class="solo">Eppur si croa</h1>
   <a id="miSabio" href="#elenco"><span id="miNombre"></span></a>
   <button type="button" id="gramola" data-son></button>
+  <div id="fugaces"><a href="#cielo" class="monedas" data-saldo="1.5" data-dice="El cielo de Salamanca, la máquina de los deseos. Tienes"></a><a href="#perfil" aria-label="Tu perfil y tus logros"><span data-i="persona"></span></a></div>
   <nav id="letrero" aria-label="Modos de juego">
     <a href="#baraja" data-p="cartel:der"><b>La baraja</b><span>526 cartas boca abajo</span></a>
     <a href="#examen" data-p="cartel:der"><b>El examen</b><span>Tipo test, a tu medida</span></a>
@@ -95,10 +96,36 @@
     </div>
   </section>
 </main>
+<main class="pag" id="cielo" hidden>
+  <header class="alto pegado" data-p="noche"><a href="#" class="losa cuadra" data-p="losa:noche" aria-label="Volver a la portada"><span data-i="atras"></span></a><h1 tabindex="-1">El cielo</h1><a href="#perfil" class="monedas" data-saldo="2" data-dice="Ver los logros. Tienes"></a></header>
+  <canvas id="vCielo" role="img" aria-label="Una máquina de cápsulas con el cielo de Salamanca pintado, llena de cápsulas de colores"></canvas>
+  <div class="cuerpoPag">
+    <div id="ciMando"><button type="button" class="losa" data-p="losa:elegida" id="ciPide"></button><p id="ciDice" aria-live="polite"></p></div>
+    <section><h2>Quién hay dentro</h2><p id="ciVan"></p><p id="ciPista" aria-live="polite" hidden></p><div class="gradas" id="ciGradas"></div></section>
+    <section><h2>Cómo caen las perseidas</h2>
+      <p class="entrada">Las perseidas son las estrellas fugaces de agosto, y a una estrella fugaz se le pide un deseo. Aquí caen todo el año, pero hay que jugar.</p>
+      <ul id="ciCaen"><li><b>La baraja</b><span>Una por cada carta que levantes por primera vez.</span></li><li><b>El examen</b><span>Una por acierto, y hasta diez de propina si la nota es buena.</span></li><li><b>La ruleta</b><span>Dos por cada medallón que se gane en la partida.</span></li><li><b>El gran salto</b><span>Una por cada 50 puntos, y diez más con el salto del día.</span></li><li><b>Los logros</b><span>De 10 a 100 cada uno, según lo que cueste.</span></li></ul>
+      <a href="#perfil" class="losa" data-p="losa:noche" id="ciLogros">Ver los logros</a></section>
+    <p class="nota">Las perseidas no se compran: ni con dinero ni con nada. Los 48 personajes de siempre siguen siendo de todos.</p>
+  </div>
+</main>
+
+<main class="pag" id="perfil" hidden>
+  <header class="alto pegado" data-p="noche"><a href="#" class="losa cuadra" data-p="losa:noche" aria-label="Volver a la portada"><span data-i="atras"></span></a><h1 tabindex="-1">Tu perfil</h1><a href="#cielo" class="monedas" data-saldo="2" data-dice="Ir a la máquina de los deseos. Tienes"></a></header>
+  <div class="cuerpoPag">
+    <div id="peQuien"><div class="retrato"><canvas class="med" id="peMed" aria-hidden="true"></canvas><canvas class="sab" width="41" height="32" id="peCara" data-sab="einstein" data-modo="numero" aria-hidden="true"></canvas></div><div><label for="peNombre">¿Cómo te llamas?</label><span class="campo" data-p="hueco"><input id="peNombre" maxlength="20" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="Pon un nombre"></span><p id="peCon"></p></div></div>
+    <ul id="peDatos"></ul>
+    <section id="peViaje"><h2>Llévate la partida</h2><p class="entrada">Todo esto vive en este navegador. No hay cuentas ni contraseñas, y nadie más puede verlo. Para seguir en otro aparato, copia tu enlace y ábrelo allí: la partida va dentro.</p>
+      <button type="button" class="losa" data-p="losa:elegida" id="peLleva"><span class="tx">Copiar mi enlace</span></button><textarea id="peEnlace" readonly hidden rows="3" aria-label="El enlace con tu partida"></textarea>
+      <form id="peForma" autocomplete="off"><label for="pePega">¿Traes una partida de otro sitio? Pega aquí su enlace</label><div><span class="campo" data-p="hueco"><input id="pePega" autocomplete="off" autocapitalize="off" spellcheck="false"></span><button type="submit" class="losa" data-p="losa:noche">Traerla</button></div><p id="peAviso" role="alert"></p></form></section>
+    <section><h2>Logros <small id="peVan"></small></h2><div id="peLogros"></div></section>
+  </div>
+</main>
+
 <main class="pag" id="elenco" hidden>
   <header class="alto pegado" data-p="noche"><a href="#" class="losa cuadra" data-p="losa:noche" id="eAtras" aria-label="Volver"><span data-i="atras"></span></a><h1 tabindex="-1">Elige personaje</h1></header>
   <div class="estadio">
-    <p class="entrada">Cada personaje tiene un poder, y no hay dos iguales. Empiezas con él cargado, se gasta de una vez y se recarga acertando.</p>
+    <p class="entrada">Cada personaje tiene un poder, y no hay dos iguales. Empiezas con él cargado, se gasta de una vez y se recarga acertando. Los que están en sombra salen de <a href="#cielo">El cielo de Salamanca</a>.</p>
     <div class="gradas" id="gradas"></div>
     <aside class="carnet" id="carnet" data-p="noche:viva" aria-label="Tu personaje"></aside>
   </div>
@@ -162,6 +189,8 @@
 </main>
 
 <dialog id="ruPanel" aria-label="Pregunta de la ruleta"><div class="hoja" id="ruFondo"><div id="ruDentro"></div><div class="pie dentro" id="ruPie" hidden></div></div></dialog>
+<dialog id="revela" aria-labelledby="reNombre"><canvas id="reLuz" aria-hidden="true"></canvas><div id="rePapel"><div id="reHueco"></div><div id="reTexto"><h2 id="reNombre"></h2><p id="reFechas"></p><p id="reFrase"></p><p id="reDon"></p><p id="reHace"></p><div class="acciones"><button type="button" class="losa" data-p="losa:elegida" id="reJuega"></button><button type="button" class="losa" data-p="losa:noche" id="rePoder">Ver su poder</button><button type="button" class="plano" id="reCierra">Volver a la máquina</button></div></div></div></dialog>
+<dialog id="peTrae" aria-labelledby="peTraeT"><div class="hoja" data-p="noche:viva"><h2 id="peTraeT"></h2><p id="peTraeQ"></p><div class="acciones"><button type="button" class="losa" data-p="losa:elegida" id="peJunta"></button><button type="button" class="losa" data-p="losa:noche" id="peNo">Ahora no</button></div></div></dialog>
 <dialog id="ruEscoge" aria-labelledby="ruPara"><div class="hoja" id="ruSala" data-p="noche"><header class="quienes"><h2 id="ruPara" tabindex="-1" autofocus></h2><button type="button" class="losa cuadra" data-p="losa:noche" id="ruCierra" aria-label="Cerrar"><span data-i="no"></span></button></header><div class="estadio"><div class="gradas" id="ruElenco"></div><div class="carnet" id="ruCarnet" data-p="noche:viva"></div></div></div></dialog>
 
 <dialog id="carta" aria-labelledby="termino">
@@ -243,6 +272,7 @@
 <script src="vistas.js"></script>
 <script src="baraja.js"></script>
 <script src="elenco.js"></script>
+<script src="cielo.js"></script>
 <script src="efecto.js"></script>
 <script src="efectos-mec.js"></script>
 <script src="efectos-cal.js"></script>
@@ -257,6 +287,7 @@
 <script src="poderes-salto.js"></script>
 <script src="subida.js"></script>
 <script src="ascenso.js"></script>
+<script src="perfil.js"></script>
 <script src="mudanza.js"></script>
 <script src="app.js"></script>
 </body>

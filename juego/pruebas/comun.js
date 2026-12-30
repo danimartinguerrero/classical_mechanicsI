@@ -22,6 +22,9 @@ const TIPO = {
 };
 
 exports.JUEGO = JUEGO;
+// Los que salen de la máquina de cápsulas, y una partida con todos fuera
+exports.LLEGAN = [...fs.readFileSync(path.join(JUEGO, 'elenco.js'), 'utf8').match(/const PISTAS = \{([^}]*)\}/)[1].matchAll(/^ {2}(\w+):/gm)].map(x => x[1]);
+exports.CON_TODOS = { v: 1, s: exports.LLEGAN };
 exports.IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
 exports.ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Mobile Safari/537.36';
 exports.navegador = () => chromium.launch();

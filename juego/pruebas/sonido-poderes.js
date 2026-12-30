@@ -1,7 +1,7 @@
-// Los 48 poderes en el examen, a su velocidad y con el sonido puesto: que cada uno suene, y que suene todo lo que lanza.
-//   node sonido-poderes.js [parte de 0 a 3]           sin parte, los 48 (dos minutos y medio). Mide tiempos: mejor sin nada más a la vez
+// Los 64 poderes en el examen, a su velocidad y con el sonido puesto: que cada uno suene, y que suene todo lo que lanza.
+//   node sonido-poderes.js [parte de 0 a 3]           sin parte, los 64 (tres minutos y medio). Mide tiempos: mejor sin nada más a la vez
 //   GRABA=/tmp/sonido node sonido-poderes.js wu       además, un .wav de los que se nombren
-const { corre, reparte } = require('./comun.js');
+const { corre, reparte, CON_TODOS } = require('./comun.js');
 const { espia, graba } = require('./espia.js');
 
 corre({ isMobile: true, hasTouch: true }, async (W, ok) => {
@@ -17,10 +17,10 @@ corre({ isMobile: true, hasTouch: true }, async (W, ok) => {
     p.setDefaultTimeout(12000);
     try {
       await p.addInitScript(espia);
-      await p.addInitScript(([sab, g]) => {
+      await p.addInitScript(([sab, g, cielo]) => {
         ESPIA.graba = g;
-        localStorage.setItem('eppur-1', JSON.stringify({ sab }));
-      }, [sab, !!process.env.GRABA]);
+        localStorage.setItem('eppur-1', JSON.stringify({ sab, cielo }));
+      }, [sab, !!process.env.GRABA, CON_TODOS]);
       await p.goto(W.u + '#examen');
       await p.waitForTimeout(700);
       await p.evaluate(() => document.querySelector('main:not([hidden]) .alto').dispatchEvent(new PointerEvent('pointerup', { bubbles: true })));

@@ -1,6 +1,6 @@
-// Las 48 fichas, tal como se ven al elegir personaje, y lo que enseña cada poder en El gran salto: que nada se corte y que siempre se pueda escribir la respuesta.
+// Las 64 fichas, tal como se ven al elegir personaje, y lo que enseña cada poder en El gran salto: que nada se corte y que siempre se pueda escribir la respuesta.
 //   node personajes.js
-const { corre, reparte } = require('./comun.js');
+const { corre, reparte, CON_TODOS } = require('./comun.js');
 
 const FICHAS = async () => {
   const mal = [];
@@ -57,7 +57,7 @@ corre({ reducedMotion: 'reduce' }, async (W, ok) => {
   const movil = a => ({ hasTouch: a < 900, isMobile: a < 900 });
   const abre = async (h, a, b) => {
     const p = await W.nueva(a, b, movil(a));
-    await p.addInitScript(() => localStorage.setItem('eppur-1', JSON.stringify({ sab: 'einstein', sonido: false })));
+    await p.addInitScript(cielo => localStorage.setItem('eppur-1', JSON.stringify({ sab: 'einstein', sonido: false, cielo })), CON_TODOS);
     await p.goto(W.u + h);
     await p.waitForTimeout(900);
     return p;

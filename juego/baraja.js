@@ -82,7 +82,7 @@ const Baraja = (() => {
   $('mDiv').onclick = () => modo(false); $('mEsp').onclick = () => modo(true);
   const J = [...document.querySelectorAll('.juicio button')];
   const juicio = () => { const r = est(sec)[abierta], n = MAZOS[sec][abierta].n; $('jLabel').textContent = r === undefined ? `¿Se ha acertado? Vale ${pts(n)}.` : 'Resultado (puedes cambiarlo)'; J.forEach(b => { const k = +b.dataset.r; b.setAttribute('aria-pressed', String(k === r)); Pincel.pinta(b, 'losa:' + (r === undefined || k === r ? ['mal', '', 'ok'][k] : 'noche')); }); };
-  J.forEach(b => b.onclick = () => { Sonido.toca(['mal', 'medias', 'bien'][b.dataset.r]); est(sec)[abierta] = +b.dataset.r; graba(); marcador(); juicio(); cierra(); });
+  J.forEach(b => b.onclick = () => { Sonido.toca(['mal', 'medias', 'bien'][b.dataset.r]); est(sec)[abierta] = +b.dataset.r; Cielo.gana.carta(b); marcador(); juicio(); cierra(); });
   $('grande').onclick = () => explica(false); $('deja').onclick = () => cierra(); $('cierra').onclick = () => cierra();
   D.addEventListener('cancel', e => { e.preventDefault(); cierra(); }); D.addEventListener('click', e => { if (e.target === D || e.target === $('escena')) cierra(); });
   const cierra = () => ve('#' + sec);

@@ -16,6 +16,7 @@ const Portada = (() => {
     const borde = apa ? P.xS - 5 / E : W - 6 / E, medio = P.sab[0] + 20.5, largo = 136 / E, izq = min(medio - largo / 2, borde - largo); P.gra = [round(apa ? lim(P.sab[0] - 46, P.rana[0] + 64, max(P.rana[0] + 64, izq - 35)) : (P.rana[0] + 58 + P.sab[0]) / 2 - 17), P.sab[1] - 3];
     { const a = max(44, round(42 * E)); $('gramola').style.cssText = `left:${round((P.gra[0] + 17) * E - a / 2)}px;top:${round((P.gra[1] - 8) * E)}px;width:${a}px;height:${max(44, round(44 * E))}px`; }
     P.maq = typeof Instala === 'undefined' ? null : Instala.pon(P, E);                     // la maquinita solo sale donde el juego se puede instalar
+    { const F = $('fugaces'), [x, y] = P.rot; const a = round((y + 71) * E); F.style.cssText = `top:${a}px;right:${max(10, round(iw - (a + 44 > yS * E ? min(x + 247, xS - 5 / E) : x + 247) * E))}px`; }      // lo que se ha ganado, al pie del rótulo
     if (typeof Mudanza !== 'undefined') Mudanza.pon(P, E);
     M.style.cssText = `left:${round((P.sab[0] - 4) * E)}px;top:${round((P.sab[1] - 2) * E)}px;width:${round(49 * E)}px;height:${round(34 * E)}px;--tope:${floor((borde - medio) * E)}px`;
     capa.cielo = hoja(W, H, k => { k.fillStyle = '#0a1030'; k.fillRect(0, ag, W, H); for (let y = ag - 400; y > 0; y -= 320) for (let x = 0; x < W; x += 640) Arte.pon(k, 'espacio', x, y - 320); ancho(k, 'cielo', ag - 400); Arte.pon(k, 'galaxia', ...P.gal); });

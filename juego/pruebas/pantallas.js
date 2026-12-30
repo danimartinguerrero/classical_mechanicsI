@@ -86,7 +86,7 @@ corre({ reducedMotion: 'reduce' }, async (W, ok) => {
   const R = Object.fromEntries(tamanos.map(t => [t, []]));
   const vistas = Object.fromEntries(tamanos.map(t => [t, 0]));
 
-  await reparte(4, tamanos.flatMap(t => ['baraja', 'examen y ruleta', 'salto'].map(g => [t, g])), async ([t, grupo]) => {
+  await reparte(4, tamanos.flatMap(t => ['baraja', 'examen y ruleta', 'salto', 'cielo'].map(g => [t, g])), async ([t, grupo]) => {
     const [ancho, alto] = t.split('x').map(Number);
     const tactil = ancho < 1100;
     const p = await W.nueva(ancho, alto, { hasTouch: tactil, isMobile: tactil });
@@ -104,7 +104,7 @@ corre({ reducedMotion: 'reduce' }, async (W, ok) => {
     const toca = s => p.evaluate(s => document.querySelector(s).click(), s);
     const pon = (s, v) => p.$eval(s, (e, v) => { e.value = v; e.dispatchEvent(new Event('input')); }, v);
     try {
-      await p.goto(W.u + { baraja: '#', 'examen y ruleta': '#examen', salto: '#salto' }[grupo]);
+      await p.goto(W.u + { baraja: '#', 'examen y ruleta': '#examen', salto: '#salto', cielo: '#cielo' }[grupo]);
       await p.waitForTimeout(1100);
       if (grupo === 'baraja') {
         await mira('00-portada');
@@ -154,6 +154,25 @@ corre({ reducedMotion: 'reduce' }, async (W, ok) => {
         await mira('13-pregunta', 400);
         await toca('#ruPreg .opcion');
         await mira('14-corregida', 400);
+      } else if (grupo === 'cielo') {
+        await mira('19-cielo');
+        await p.evaluate(() => $('ciGradas').scrollIntoView());
+        await mira('20-quien-hay-dentro');
+        await p.evaluate(() => $('ciCaen').scrollIntoView());
+        await mira('21-como-caen');
+        await p.evaluate(() => { scrollTo(0, 0); Cielo._.C().s.push('riemann'); Cielo._.revela('riemann', 0); });
+        await mira('22-capsula-abierta', 500);
+        await p.evaluate(() => $('revela').close());
+        await va('#perfil');
+        await mira('23-perfil');
+        await p.evaluate(() => $('peLogros').scrollIntoView());
+        await mira('24-logros');
+        await p.evaluate(async () => Perfil.llega(await Perfil._.empaqueta()));
+        await mira('25-llega-una-partida');
+        await p.evaluate(() => $('peTrae').close());
+        await va('#elenco');
+        await toca('#gradas [data-id="leibniz"]');
+        await mira('26-en-sombra');
       } else {
         await mira('15-salto');
         await toca('#saLibre');
@@ -183,5 +202,5 @@ corre({ reducedMotion: 'reduce' }, async (W, ok) => {
     await p.context().close();
   });
 
-  for (const t of tamanos) ok(!R[t].length && vistas[t] === 21, `${vistas[t]} pantallas a ${t.replace('x', ' × ')}`, [...new Set(R[t])].join('\n          '));
+  for (const t of tamanos) ok(!R[t].length && vistas[t] === 29, `${vistas[t]} pantallas a ${t.replace('x', ' × ')}`, [...new Set(R[t])].join('\n          '));
 });

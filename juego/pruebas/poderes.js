@@ -1,7 +1,7 @@
 // Los 48 poderes, usados de verdad en partidas enteras: que ayuden, que no quiten la respuesta buena, que se gasten y que nada se quede colgado.
 //   node poderes.js examen | ruleta | salto [parte de 0 a 3]     sin parte, las cuatro a la vez
 //   DETALLE=1 node poderes.js salto 0                            además, lo que dice cada poder
-const { corre, reparte } = require('./comun.js');
+const { corre, reparte, CON_TODOS } = require('./comun.js');
 
 const [modo = 'examen', parte] = process.argv.slice(2);
 
@@ -316,6 +316,7 @@ corre({ reducedMotion: 'reduce' }, async (W, ok) => {
   const partes = parte === undefined ? [0, 1, 2, 3] : [+parte];
   await reparte(4, partes, async q => {
     const p = await W.nueva(390, 844);
+    await p.addInitScript(cielo => localStorage.setItem('eppur-1', JSON.stringify({ cielo })), CON_TODOS);
     await p.goto(`${W.u}#${modo}`);
     await p.waitForTimeout(1000);
     const quienes = todos.filter((_, i) => i % 4 === q);

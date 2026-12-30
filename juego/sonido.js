@@ -2,10 +2,10 @@
 // La música y los efectos los compone fuente-sonido/; aquí solo se cargan, se mezclan y se callan.
 const Sonido = (() => {
   const VUELTA = { portada: 64, baraja: 64, examen: 60, ruleta: 60, salto: 64, elenco: 48 }, MARGEN = .1;            // segundos de cada bucle; el archivo trae un poco más por cada lado, para que la costura no se note
-  const DE = { casa: 'baraja', seccion: 'baraja' }, HZ = 48000;
+  const DE = { casa: 'baraja', seccion: 'baraja', cielo: 'elenco', perfil: 'elenco' }, HZ = 48000;
   // a cuánto baja la música mientras suena un efecto largo, y durante cuántos segundos
   const CEDE = { salta: [.42, 3.4], cae0: [.6, 1.1], cae1: [.55, 1.3], cae2: [.45, 1.9], cae3: [.38, 2.6], cae4: [.28, 3.6], nada: [.5, 1.6], cumbre: [.1, 4.5], vitor: [.06, 4.8], aprueba: [.08, 3.1], suspende: [.08, 3.6], victoria: [.05, 5.4], rayo: [.5, 1.5], para: [.6, .9], rana: [.6, 1.3], despierta: [.5, 1.2],
-    poder: [.14, 3.1], abismo: [.35, 2.2], cadena: [.4, 1.6], cristal: [.45, .9], viento: [.45, 1.6], zumbe: [.45, 1.6], hielo: [.45, 1.6], vapor: [.45, 1.8], brasa: [.45, 1.8], polvo: [.5, 1.6], contador: [.45, 1.8], granos: [.5, 1.5], mecanismo: [.45, 1.9], destello: [.6, .7], listo: [.7, .7] };
+    poder: [.14, 3.1], abismo: [.35, 2.2], cadena: [.4, 1.6], cristal: [.45, .9], viento: [.45, 1.6], zumbe: [.45, 1.6], hielo: [.45, 1.6], vapor: [.45, 1.8], brasa: [.45, 1.8], polvo: [.5, 1.6], contador: [.45, 1.8], granos: [.5, 1.5], mecanismo: [.45, 1.9], destello: [.6, .7], listo: [.7, .7], pide: [.6, 1.4], manivela: [.55, 1.6], desvela: [.2, 2.7] };
   const CADA = { taco: .02, tecla: .04, silba: .1, estalla: .1, rayo: 2.2, madera: .05 }, MUDO = { para() {} };                  // lo mínimo entre dos iguales
   let ctx = null, N = {}, tabla = null, quiero = 'portada', voz = null, pos = {}, falla = false, fin = 0, hondo = 1, espera = null, abriendo = null, callando = 0, leyendo = false, antes = {};
   const crudo = {}, pcm = {}, desvio = {}, largos = new Set(); let avisa = null;
@@ -40,15 +40,16 @@ const Sonido = (() => {
     if (v) { pos[v.k] = max(0, donde(v) - 1.2); va(v.g.gain, 0, t, .42); v.s.stop(t + 3.2); v.s.onended = () => v.g.disconnect(); }
   }
   const donde = v => (ctx.currentTime - v.t) % VUELTA[v.k];
+  let sitio = 'portada';
   function lugar(id) {
-    quiero = DE[id] || id; for (const x of largos) x.para(.4); if (leyendo) baja(false); guardarropa(id); if (!quiere()) { if (voz && voz.k !== quiero) { pos[voz.k] = donde(voz); voz.s.stop(); voz.g.disconnect(); voz = null; } return; }
+    sitio = id; quiero = DE[id] || id; for (const x of largos) x.para(.4); if (leyendo) baja(false); guardarropa(id); if (!quiere()) { if (voz && voz.k !== quiero) { pos[voz.k] = donde(voz); voz.s.stop(); voz.g.disconnect(); voz = null; } return; }
     if (ctx) entra(); else if (listo) trae(quiero + '.mp3').catch(() => {});
   }
   // qué personajes hacen falta en cada sitio: todos al elegir, y en un juego los que juegan. Los demás se sueltan, que abiertos ocupan mucho
   let hoy = [];
   async function guardarropa(id, ids) {
-    hoy = id === 'elenco' ? Object.keys(SABIOS) : ['examen', 'ruleta', 'salto'].includes(id) ? ids || [quien()] : []; if (!quiere() || !ctx && !listo) return; const L = hoy; let T; try { T = await indice(); } catch { return; } if (L !== hoy) return;
-    const Q = hoy.length ? ['poderes', ...new Set(hoy.map(k => donde_[k]))] : []; for (const f in T) if (f !== 'efectos' && !Q.includes(f)) delete pcm[f]; const mio = donde_[quien()]; Q.sort((a, b) => (b === mio) - (a === mio)); for (const f of Q) { if (L !== hoy) return; await tira(f).catch(() => {}); }
+    hoy = id === 'elenco' ? Object.keys(SABIOS) : id === 'cielo' ? Object.keys(PISTAS) : ['examen', 'ruleta', 'salto'].includes(id) ? ids || [quien()] : []; if (!quiere() || !ctx && !listo) return; const L = hoy; let T; try { T = await indice(); } catch { return; } if (L !== hoy) return;
+    const Q = hoy.length ? [...id === 'cielo' ? ['cielo'] : [], 'poderes', ...new Set(hoy.map(k => donde_[k]))] : []; for (const f in T) if (f !== 'efectos' && !Q.includes(f)) delete pcm[f]; const mio = donde_[quien()]; if (id !== 'cielo') Q.sort((a, b) => (b === mio) - (a === mio)); for (const f of Q) { if (L !== hoy) return; await tira(f).catch(() => {}); }
   }
   const baja = si => { leyendo = si; if (!ctx) return; const t = ctx.currentTime; va(N.lejos.gain, si ? .6 : 1, t, si ? .2 : .4); va(N.filtro.frequency, si ? 1500 : 19000, t, si ? .16 : .5); };   // con una carta en la mano, la música se oye como desde otra sala
   function cede(x, d) { const t = ctx.currentTime, p = N.musica.gain; hondo = t < fin ? min(hondo, x) : x; fin = max(fin, t + d); va(p, hondo, t, .07); p.setTargetAtTime(1, fin, .8); }
@@ -68,7 +69,7 @@ const Sonido = (() => {
   // ---- encender y apagar. El navegador solo deja empezar dentro de un toque o una tecla
   function arranca() {
     if (!ctx) try { monta(); } catch { ctx = null; falla = true; return rotula(); }
-    falla = false; clearTimeout(callando); ctx.resume().catch(() => {}); va(N.maestro.gain, 1, ctx.currentTime, .06); entra(); tira('efectos').then(() => guardarropa(quiero, hoy.length ? hoy : null)).catch(() => {}); rotula();
+    falla = false; clearTimeout(callando); ctx.resume().catch(() => {}); va(N.maestro.gain, 1, ctx.currentTime, .06); entra(); tira('efectos').then(() => guardarropa(sitio, hoy.length ? hoy : null)).catch(() => {}); rotula();
   }
   function alterna() {
     if (suena()) { G.sonido = false; graba(); va(N.maestro.gain, 0, ctx.currentTime, .05); callando = setTimeout(() => { if (!quiere()) ctx.suspend(); }, 320); return rotula(); }
