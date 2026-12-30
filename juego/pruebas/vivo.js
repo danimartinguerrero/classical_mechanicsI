@@ -34,7 +34,7 @@ const { ok, cierra } = cuenta();
       await p.waitForSelector('.lista-ya');
       await p.waitForTimeout(3000);
       ok(!(await p.evaluate(() => document.getElementById('maquinita').hidden)), 'en el móvil sale la maquinita de instalar');
-      for (const r of ['baraja', 'mecanica-14', 'examen', 'ruleta', 'salto', 'elenco', 'cielo', 'perfil', 'electronica-3']) {
+      for (const r of ['baraja', 'mecanica-14', 'examen', 'ruleta', 'salto', 'duelo', 'elenco', 'cielo', 'perfil', 'electronica-3']) {
         await p.evaluate(h => { location.hash = h; }, r);
         await p.waitForTimeout(900);
       }
@@ -44,7 +44,7 @@ const { ok, cierra } = cuenta();
       await p.waitForFunction(() => navigator.serviceWorker.controller?.state === 'activated', null, { timeout: 60000 });
       await p.context().setOffline(true);
       p.er.length = 0;
-      for (const r of ['', '#mecanica-14', '#examen', '#ruleta', '#salto', '#elenco']) {
+      for (const r of ['', '#mecanica-14', '#examen', '#ruleta', '#salto', '#duelo', '#elenco']) {
         await p.goto('about:blank');
         await p.goto(U + r);
         await p.waitForTimeout(1100);
@@ -77,6 +77,41 @@ const { ok, cierra } = cuenta();
       await p.fill('#saTexto', 'a');
       await p.waitForTimeout(500);
       ok(!p.er.length, 'se puede jugar el salto de hoy', p.er);
+    },
+    async duelo() {
+      const o = { ...movil, permissions: ['clipboard-read', 'clipboard-write'], reducedMotion: 'reduce' };
+      const juega = async (p, k) => {
+        await p.waitForFunction(() => Duelo._.fase === 'juego');
+        await p.click('#duYa');
+        await p.fill('#duTexto', await p.evaluate(k => Duelo._.X.c.r.find(x => x.k === k).n, k));
+        await p.press('#duTexto', 'Enter');
+        await p.evaluate(() => document.getElementById('duAcabar').click());
+        await p.waitForFunction(() => Duelo._.fase === 'fin');
+        await p.waitForSelector('#duBotones .losa:not([disabled])');
+      };
+      const copia = async p => {
+        await p.evaluate(() => { navigator.share = undefined; });
+        await p.click('#duBotones .losa');
+        await p.waitForTimeout(400);
+        return (await p.evaluate(() => navigator.clipboard.readText())).match(/https:\S+#duelo=[\w-]+/)?.[0] || '';
+      };
+      const a = await abre(o, '#duelo');
+      await a.waitForFunction(() => typeof SALTO !== 'undefined' && Duelo._.fase);
+      await a.click('#duEmpieza');
+      await juega(a, 1);
+      const reto = await copia(a);
+      ok(reto.startsWith(U), 'el reto lleva a la web publicada', reto);
+      const c = await abre(o, reto.slice(U.length));
+      await c.waitForSelector('#duReto:not([hidden])');
+      await c.evaluate(() => document.getElementById('duAcepta').click());
+      await juega(c, 4);
+      const gana = await c.$eval('#duGana', e => e.textContent);
+      const vuelve = await copia(c);
+      await a.goto('about:blank');
+      await a.goto(vuelve);
+      await a.waitForFunction(() => typeof Duelo !== 'undefined' && Duelo._.fase === 'fin');
+      const pierde = await a.$eval('#duGana', e => e.textContent);
+      ok(/ganado/.test(gana) && !/ganado/.test(pierde) && !a.er.length && !c.er.length, 'un duelo va y vuelve por enlace y cada uno ve su resultado', [gana, pierde, a.er, c.er]);
     },
   });
   await b.close();
