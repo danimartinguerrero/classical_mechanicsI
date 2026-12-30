@@ -23,13 +23,35 @@ Un juego de Física hecho con los apuntes de la carrera. El nombre junta el «Ep
 
 ## Personajes y poderes
 
-Hay 48 científicos y científicas, en siete gremios. Cada uno tiene un poder sacado de lo que hizo de verdad, con un efecto distinto en las preguntas (examen y ruleta) y en El gran salto.
+Hay 64 científicos y científicas, en ocho gremios: 48 están desde el principio y dieciséis salen de la máquina. Cada uno tiene un poder sacado de lo que hizo de verdad, con un efecto distinto en las preguntas (examen y ruleta) y en El gran salto.
 
 - Se empieza con el poder cargado. Se gasta de una vez y se recarga con cuatro aciertos en el examen y con tres en la ruleta y en el salto (a Joule le bastan dos).
 - Ayuda, pero no gana la partida: quita opciones, da tiempo, perdona un fallo o cambia lo que vale el riesgo.
 - El personaje no se puede cambiar a mitad de partida.
 - En la baraja no hay poderes: ahí nadie corrige, lo que vale es lo que se cuentan los dos.
 - «Ver su poder», en la página de personajes, lo enseña con una pregunta de prueba que no cuenta.
+
+## Perseidas, logros y la máquina
+
+Los dieciséis personajes de primero de carrera están dentro de «El cielo de Salamanca» (`#cielo`), una máquina de cápsulas con el fresco del cielo pintado en la cúpula. La moneda son las **perseidas**: a una estrella fugaz se le pide un deseo, y aquí cada deseo cuesta 50.
+
+| De dónde caen | Cuántas |
+|---|---|
+| La baraja | Una por carta levantada por primera vez. Empezar de nuevo una baraja no vuelve a pagar |
+| El examen | Una por acierto, y 3, 5 o 10 de propina con un 5, un 7 o un 9 |
+| La ruleta | Dos por medallón, hasta 30 |
+| El gran salto | Una por cada 50 puntos, y 10 más con el salto del día, que se cobra una vez |
+| Los logros | De 10 a 100. Son 32 y suman 1160 |
+
+- Nunca sale un repetido, todos tienen la misma probabilidad y se dice cuántos quedan. El primer deseo está pagado. Con lo que dan los logros basta para sacarlos a todos.
+- No se compran, y no se comprarán. Los 48 de siempre no se cierran a nadie.
+- El deseo se decide y se guarda al pedirlo: si se cierra a medias, la cápsula espera en la bandeja.
+- Lo jugado antes de que existieran las perseidas también cuenta.
+- Hasta que sale, un personaje es una silueta llena de estrellas con sus fechas y una pista. No se puede elegir, tampoco en la ruleta. Poincaré sí puede sacar su poder.
+
+## Perfil
+
+`#perfil` tiene el nombre, el personaje, los números, los logros y un enlace para llevarse la partida. No hay cuentas: haría falta un servidor y guardar datos de la gente. La partida va comprimida detrás de la almohadilla del enlace, que el navegador no manda a ningún sitio. Al abrirlo se juntan las dos y de cada cosa se queda lo mejor, sin contar nada dos veces. Lo que llega se revisa entero antes de usarlo.
 
 ## Voz
 
@@ -52,7 +74,9 @@ Después de añadir algo, `node pruebas/datos.js` dice en un segundo si está bi
 - **Preguntas** (`datos/preguntas.js` y, las de primero, `datos/preguntas-1.js`): una por línea, `nivel | pregunta | buena | cuatro malas | por qué`. La buena va siempre la primera; el juego las baraja. También se añaden al final.
 - **El gran salto** (`datos/salto.js`): cada categoría lleva cinco líneas, de la respuesta que dice todo el mundo (10 puntos) a la que no dice nadie (100). Las respuestas se separan con `;`, los sinónimos con `|` y la explicación con `~`. La línea que empieza por `!` recoge las que no valen y por qué. El corrector usa esa misma lista, no hay que tocarlo. Lo que se añade a una categoría ya publicada va en la lista del final del archivo, que lo pone detrás: las partidas guardan cada respuesta por su número. El número de categorías generales tiene que ser múltiplo de 8 y el de las de carrera, de 6: así el reparto de cada día (`ascenso.js`) sale exacto. Una categoría nueva cambia el salto de los días siguientes; para no cambiar el del día en que se publica, los ya jugados se apuntan en `PRIMEROS`.
 - **Personajes:** nombre, fechas y nombre corto en `SABIOS` (`nucleo.js`); su frase en `DICEN` y su gremio en `GREMIOS` (`elenco.js`); el dibujo en `fuente-arte/cabezas.txt` y `cientificos.py`; el sonido en `fuente-sonido/poderes.py`.
-- **Poderes:** el nombre, el color, la fórmula y los textos en `poderes.js`; lo que hace en una pregunta, en `poderes-pregunta.js`; lo que hace en el salto, en `poderes-salto.js`; y la animación, en `efectos-mec.js`, `efectos-cal.js` o `efectos-cua.js`.
+- **Poderes:** el nombre, el color, la fórmula y los textos en `poderes.js`; lo que hace en una pregunta, en `poderes-pregunta.js`; lo que hace en el salto, en `poderes-salto.js`; y la animación, en `efectos-mec.js`, `efectos-cal.js`, `efectos-cua.js` o `efectos-mat.js`.
+- **Un personaje que salga de la máquina:** además de todo lo anterior, su pista en `PISTAS` (`elenco.js`). Los que no están en esa lista son de todos desde el principio.
+- **Logros** (`LOGROS`, en `cielo.js`): código, nombre, qué hay que hacer, cuántas perseidas y una función que dice cuánto se lleva. El código no se cambia nunca, porque es lo que se guarda. Lo que se gana en cada modo está justo debajo, en `Gana`.
 - **Música y efectos** (`sonido/`): salen de `fuente-sonido/`; su `LEEME.md` explica cómo cambiarlos y a quién hay que citar.
 
 ## Fuera de Claude

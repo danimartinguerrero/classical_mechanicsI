@@ -31,8 +31,8 @@ corre({ isMobile: true, hasTouch: true }, async (W, ok) => {
         document.getElementById('exCodigo').requestSubmit();
       });
       await p.waitForTimeout(1500);
-      // Lagrange necesita un acierto que apostar, y Clausius un fallo que calentar: primero contestan una
-      const antes = { lagrange: true, clausius: false }[sab];
+      // Lagrange necesita un acierto que apostar; Leibniz, uno que sumar, y Clausius, un fallo que calentar: primero contestan una
+      const antes = { lagrange: true, leibniz: true, clausius: false }[sab];
       if (antes !== undefined) {
         await p.evaluate(bien => [...document.querySelectorAll('#exPregunta .opcion')].find(x => (x.dataset.k === '0') === bien).click(), antes);
         await p.waitForSelector('#exPie:not([hidden]) .losa');

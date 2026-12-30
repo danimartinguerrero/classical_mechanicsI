@@ -1,4 +1,4 @@
-// Partidas con el sonido puesto: qué suena y en qué orden en una carta, un examen, la ruleta, el salto, la ruptura dieléctrica y la portada.
+// Partidas con el sonido puesto: qué suena y en qué orden en una carta, un examen, la ruleta, el salto, la ruptura dieléctrica, la portada y la máquina de cápsulas.
 //   node sonido-partidas.js [caso …]              mide tiempos: mejor sin nada más a la vez
 //   GRABA=/tmp/sonido node sonido-partidas.js     además, un .wav de cada caso
 const { corre, aLaVez } = require('./comun.js');
@@ -39,7 +39,7 @@ corre({ isMobile: true, hasTouch: true }, async (W, ok) => {
       await p.locator('#deja').click();
       await p.waitForTimeout(1200);
       const L = await nombres(p);
-      ok(L.join() === 'carta,abre,bien,carta,carta', 'carta: cogerla, girarla, acertar, coger otra y devolverla', L);
+      ok(L.filter(x => x !== 'fugaz').join() === 'carta,abre,bien,carta,carta' && L.indexOf('fugaz') > 2, 'carta: cogerla, girarla, acertar (y la perseida del primer logro), coger otra y devolverla', L);
       return p;
     },
     async examen() {
@@ -57,7 +57,7 @@ corre({ isMobile: true, hasTouch: true }, async (W, ok) => {
       }
       await p.waitForTimeout(2500);
       const L = await nombres(p);
-      ok(cuantos(L, 'bien') === N - 1 && cuantos(L, 'mal') === 1 && L.at(-1) === 'vitor', `examen: ${N - 1} bien, una mal y sobresaliente`, L);
+      ok(cuantos(L, 'bien') === N - 1 && cuantos(L, 'mal') === 1 && L.filter(x => x !== 'fugaz').at(-1) === 'vitor' && L.at(-1) === 'fugaz', `examen: ${N - 1} bien, una mal, sobresaliente y las perseidas`, L);
       return p;
     },
     async ruleta() {
@@ -152,7 +152,7 @@ corre({ isMobile: true, hasTouch: true }, async (W, ok) => {
       await p.evaluate(() => [...document.querySelectorAll('#saPie .losa')].find(b => b.offsetParent)?.click());
       await p.waitForTimeout(2500);
       const M = await nombres(p);
-      ok(M.at(-1) === 'cumbre', 'salto: la cumbre al acabar', M.slice(-4));
+      ok(M.filter(x => x !== 'fugaz').at(-1) === 'cumbre' && M.at(-1) === 'fugaz', 'salto: la cumbre al acabar, y las perseidas', M.slice(-4));
       return p;
     },
     async rayo() {
@@ -184,6 +184,19 @@ corre({ isMobile: true, hasTouch: true }, async (W, ok) => {
       }
       const L = await nombres(p);
       ok(L.includes('croa') && quienes.every(s => L.includes(s)), 'portada: la rana croa y cada personaje se presenta con lo suyo', L);
+      return p;
+    },
+    async maquina() {
+      const p = await abre('#cielo');
+      await p.click('#ciPide');
+      await p.waitForFunction(() => /Abrir/.test(document.getElementById('ciPide').textContent));
+      await p.waitForTimeout(300);
+      await p.click('#ciPide');
+      await p.waitForTimeout(3200);
+      // cada llamada, con su efecto detrás: que no se quede ninguno sin cargar
+      const L = await p.evaluate(() => ESPIA.L.flatMap((x, i, L) => (x[0] === 'toca' ? [[x[1], L[i + 1]?.[0] === 'efecto']] : [])));
+      const id = await p.evaluate(() => G.cielo.s[0]);
+      ok(L.filter(x => x[0] !== 'fugaz').map(x => x[0]).join() === `pide,manivela,rueda,tic,desvela,${id}` && L.every(x => x[1]), `máquina: las perseidas, la manivela, la cápsula y ${id}`, L);
       return p;
     },
   };

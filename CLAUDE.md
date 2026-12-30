@@ -29,7 +29,9 @@ Vive en dos sitios y se ponen al día a la vez, porque los códigos de examen y 
 - **Ya se probó y no gustó:** la rana más grande, más redonda o con ojos de anime; científicos cabezones o con la misma cara; árboles y nubes como manchas sólidas; música genérica.
 - **Pixel art como pintado a mano,** a trazos sueltos, con mucho detalle. Lo plano parece hecho con prisa.
 - **El móvil, primero.** Que nada se pise, se corte ni cueste leerlo.
-- **Contenido:** solo lo que se da en la carrera. Los puntos de Lagrange y Noether se quedan. En El gran salto, cuantas más respuestas válidas, mejor.
+- **Los dieciséis personajes de primero salen de una máquina de cápsulas,** «El cielo de Salamanca», a cambio de perseidas, la moneda que se gana jugando y con logros. Nunca sale un repetido, no se compra nada y los otros 48 están abiertos para todos.
+- **El perfil no es una cuenta.** El juego no tiene servidor ni guarda datos de nadie: la partida se lleva a otro aparato en un enlace.
+- **Contenido:** solo lo que se da en la carrera, primero y segundo. Los puntos de Lagrange y Noether se quedan. En El gran salto, cuantas más respuestas válidas, mejor.
 - **Transiciones que casi no se noten** y simulaciones a su ritmo natural, sin un pulso artificial.
 
 ## Los textos
@@ -60,7 +62,7 @@ Desde `fuente/`:
 - **Sin comprobar:** el juego en un teléfono de verdad, instalarlo en un iPhone o un Android y cómo quedan los vídeos en X y en TikTok. Las pruebas imitan un móvil, pero no lo son.
 - **La música no se puede escuchar desde una sesión,** solo medirla (`juego/fuente-sonido/mide.py`). Al entregarla hay que decirlo.
 - **«Efecto túnel»,** en Instrumentación Electrónica, se explica con el diodo Zener. No se ha confirmado que se haya dado.
-- **No están aquí:** los apuntes de las demás asignaturas, las listas de términos ni las imágenes y vídeos de referencia. Para sacar más preguntas, hay que volver a adjuntarlos.
+- **No están aquí:** los apuntes de las demás asignaturas de segundo, las listas de términos ni las imágenes y vídeos de referencia. Para sacar más preguntas, hay que volver a adjuntarlos. Los de primero están en cuatro repositorios aparte (Álgebra Lineal, Análisis, Física I y Física II), que hay que añadir a la sesión.
 
 ## Herramientas
 

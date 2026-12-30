@@ -6,7 +6,7 @@ Todo el sonido del juego sale de estos programas. La música es original, salvo 
 |---|---|
 | `piezas.py` | Las seis piezas en bucle, una por lugar: `portada`, `baraja`, `examen`, `ruleta`, `salto` y `elenco` |
 | `efectos.py` | Los efectos del juego y el sonido de los primeros 24 personajes |
-| `poderes.py` | El sonido de los otros 24, el de los poderes y el reparto en tiras (`TIRAS`) |
+| `poderes.py` | El sonido de los otros 40, el de los poderes, el de la máquina de cápsulas y el reparto en tiras (`TIRAS`) |
 | `orquesta.py` | Los instrumentos y la mesa de mezclas. Lo que suena después del final vuelve a entrar por el principio, así que los bucles no tienen costura |
 | `exporta.py` | Lo pasa a MP3 y lo deja en `juego/sonido/`: un archivo por lugar, las tiras de efectos y su tabla de cortes, `efectos.json` |
 | `muestras.sh` | Descarga los instrumentos grabados |
@@ -17,6 +17,8 @@ Todo el sonido del juego sale de estos programas. La música es original, salvo 
 ```bash
 bash muestras.sh ~/muestras
 ```
+
+Si dice que no encuentra un paquete, antes hace falta `apt-get update`.
 
 ```bash
 MUESTRAS=~/muestras python3 exporta.py
@@ -31,10 +33,10 @@ Después, `node ../pruebas/sonido-archivos.js` comprueba que los archivos nuevos
 - **Una pieza:** se retoca en `piezas.py` y se exporta. Si cambia lo que dura, hay que cambiarlo también en `VUELTA` (`sonido.js`).
 - **Poner otra canción:** un MP3 que ya sea un bucle, con un cuarto de segundo de más por cada lado, y su duración en `VUELTA`. Solo canciones propias o con licencia para publicarlas.
 - **Un efecto nuevo:** se añade a `JUEGO` en `efectos.py`, se exporta la tira `efectos` y se llama con `Sonido.toca('nombre')`.
-- **El sonido de un personaje:** es la función que lleva su nombre, en `efectos.py` o en `poderes.py`. Después se exporta su tira: van de doce en doce, de `sabios1` a `sabios4`.
+- **El sonido de un personaje:** es la función que lleva su nombre, en `efectos.py` o en `poderes.py`. Después se exporta su tira: van de doce en doce, de `sabios1` a `sabios6`.
 - **El sonido de un poder:** las texturas están en `TEXTURAS` (`poderes.py`), y cada animación las llama con `K.son('nombre', segundo)`.
 
-La página solo descarga las tiras que hacen falta: `efectos` siempre, `poderes` al empezar a jugar y las de personajes según quién juegue.
+La página solo descarga las tiras que hacen falta: `efectos` siempre, `poderes` al empezar a jugar las de personajes según quién juegue y `cielo` solo en la máquina de cápsulas.
 
 ## Créditos
 

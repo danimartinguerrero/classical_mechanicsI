@@ -58,9 +58,12 @@ Las referencias son cinco paisajes de pixel art: árboles oscuros que enmarcan, 
 ## Components
 
 - **La rana sobre la calavera** es la marca. No se cambia el dibujo; sí parpadea, croa y se le encienden las estrellas de las cuencas.
-- **Los científicos** son 48, de cuerpo entero, delgados y cada uno con su cara y su gesto: quieto, parpadeo, su número, celebración y chasco.
+- **Los científicos** son 64, de cuerpo entero, delgados y cada uno con su cara y su gesto: quieto, parpadeo, su número, celebración y chasco.
 - **Los poderes** ocupan la pantalla entera. Primero, el corte: el personaje la cruza con el nombre y la fórmula. Después, su efecto, que actúa sobre las opciones o el reloj de verdad y cuenta su física. Menos de cuatro segundos, y un toque lo salta.
 - **El botón del poder** lleva la cara asomada y una pila debajo. Con su color cuando está listo; en azul noche, mientras se recarga.
+- **La máquina de cápsulas** es un mueble de piedra de Villamayor con conchas, y en la cúpula, el Cielo de Salamanca: Leo, Sagitario y Escorpio. Detrás, la ciudad de la portada, a oscuras. Las cápsulas caen y ruedan de verdad, y hay dentro tantas como personajes falten.
+- **Las perseidas** son una estrella dorada con la cola azul (`Perseida`, en `cielo.js`). Lo que se gana se dice en un aviso que baja y se va solo, sin tapar nada que haya que tocar. Lo de una carta suelta, con una chispa.
+- **Quien no ha salido aún** es su silueta llena de noche estrellada, con el filo azul.
 - **Los modelos** de las cartas se mueven a su paso natural, sin pulso artificial.
 - **El gramófono** de la portada y el altavoz de las demás páginas encienden y apagan el sonido. Enseñan lo que pasa de verdad: si el navegador no lo deja sonar, salen apagados.
 
@@ -70,6 +73,7 @@ Las referencias son cinco paisajes de pixel art: árboles oscuros que enmarcan, 
 - Una pieza por lugar, en bucle y sin costura. Al cambiar de sitio se funden, y al volver sigue por donde iba.
 - Con una carta en la mano, la música se aleja como si sonara en otra sala. Los momentos grandes (posarse en un astro, la nota, ganar la ruleta) la apartan del todo.
 - Los efectos son del decorado: la rana croa, la ruleta suena clavo a clavo y cada científico tiene el suyo. Nada de pitidos de interfaz.
+- La máquina suena a lo que es: monedas de cristal, manivela y trinquete, la cápsula rodando y, al abrirla, la cuerda y las campanas.
 - Los poderes suenan a tráiler: golpe grave al lanzarlos, y luego lo que pide cada uno (hielo, viento, chispas, granos de arena).
 - Nunca suena nada antes del primer toque. Si está apagado, no se descarga.
 
@@ -83,6 +87,6 @@ Las referencias son cinco paisajes de pixel art: árboles oscuros que enmarcan, 
 
 ## Rehacer el arte
 
-Los dibujos salen de los programas de `fuente-arte/`. `arma.py` los junta en `arte/` y escribe sus coordenadas en `arte.js`.
+Los dibujos salen de los programas de `fuente-arte/` (la máquina, de `deseos.py`). `arma.py` los junta en `arte/` y escribe sus coordenadas en `arte.js`.
 
 Las letras van dentro de `fuentes.css`, para que la página y la tarjeta del enlace salgan siempre con la suya. Lo prepara `fuentes.py`, solo con el alfabeto latino; las griegas las sigue sirviendo Google.

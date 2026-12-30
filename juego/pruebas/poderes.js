@@ -1,4 +1,4 @@
-// Los 48 poderes, usados de verdad en partidas enteras: que ayuden, que no quiten la respuesta buena, que se gasten y que nada se quede colgado.
+// Los 64 poderes, usados de verdad en partidas enteras: que ayuden, que no quiten la respuesta buena, que se gasten y que nada se quede colgado.
 //   node poderes.js examen | ruleta | salto [parte de 0 a 3]     sin parte, las cuatro a la vez
 //   DETALLE=1 node poderes.js salto 0                            además, lo que dice cada poder
 const { corre, reparte, CON_TODOS } = require('./comun.js');

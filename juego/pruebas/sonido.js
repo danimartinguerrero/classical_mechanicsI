@@ -243,7 +243,7 @@ corre({ isMobile: true, hasTouch: true }, async (W, ok) => {
       await va(p, 'examen', 1500);
       ok(tiras() === 'poderes.mp3,sabios4.mp3', 'en el examen, solo la tira de quien juega', p.baja);
       await va(p, 'elenco', 2800);
-      ok(tiras() === 'poderes.mp3,sabios1.mp3,sabios2.mp3,sabios3.mp3,sabios4.mp3', 'al elegir personaje, todas, y ninguna dos veces', p.baja);
+      ok(tiras() === 'poderes.mp3,sabios1.mp3,sabios2.mp3,sabios3.mp3,sabios4.mp3,sabios5.mp3,sabios6.mp3', 'al elegir personaje, todas, y ninguna dos veces', p.baja);
       return p;
     },
     async laMesa() {
@@ -261,7 +261,7 @@ corre({ isMobile: true, hasTouch: true }, async (W, ok) => {
       const p = await abre({ sab: 'wu' });
       await p.goto(W.u + '#elenco');
       await p.waitForTimeout(1500);
-      await p.locator('.pose').nth(40).click();
+      await p.locator('.pose:not(:has([data-oculto]))').nth(40).click();
       await hasta(p, e => e.efectos > 0);
       const L = await p.evaluate(() => ESPIA.L.filter(x => x[0] === 'efecto'));
       ok(L.length === 1 && L[0][6] < 40, 'si el primer toque es a un personaje, se presenta', L);

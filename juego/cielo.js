@@ -75,7 +75,7 @@ const Cielo = (() => {
     for (const [id, nom, , pre, f] of TODOS_) { if (c.l[id]) continue; const [a, b] = f(); if (a >= b) { c.l[id] = 1; avisa(nom, pre, 'Logro conseguido'); } }
     const s = saldo(); if (faltan().length && floor(s / PRECIO) > floor(antes / PRECIO) && antes < PRECIO && pag !== 'cielo') avisa('Ya puedes pedir un deseo', 0, 'La máquina te espera en «El cielo de Salamanca»'); graba(); marca();
   }
-  const marca = () => { document.querySelectorAll('[data-saldo]').forEach(e => { e.innerHTML = `${Perseida(e.dataset.saldo || 2)}<b>${saldo()}</b>`; e.setAttribute('aria-label', `${e.dataset.dice || 'Tienes'} ${por(saldo())}`); }); };
+  const marca = () => { const da = saldo() >= PRECIO && faltan().length > 0; document.querySelectorAll('[data-saldo]').forEach(e => { e.classList.toggle('da', da); e.innerHTML = `${Perseida(e.dataset.saldo || 2)}<b>${saldo()}</b>`; e.setAttribute('aria-label', `${e.dataset.dice || 'Tienes'} ${por(saldo())}`); }); };
   // cartas levantadas por primera vez: una perseida cada una, y empezar de nuevo una baraja no vuelve a pagar
   const cuentaCartas = () => { const c = C(); let n = 0; for (const b of BARAJAS) { const v = vistas(b.id), m = c.m[b.id] || 0; if (v > m) { n += v - m; c.m[b.id] = v; } } return n; };
   const con = (id, pod) => { const c = q_(); if (id) (c.con ??= {})[id] = 1; c.pod = (c.pod || 0) + (pod || 0); };
@@ -142,7 +142,7 @@ const Cielo = (() => {
   let re = 0; const luzDe = id => Elenco.claro(PODERES[id].c);
   function revela(id, col, ya) {
     const d = $('revela'), s = SABIOS[id], q = PODERES[id], cv = $('reLuz'), z = Pincel.px(); cancelAnimationFrame(re); d.style.setProperty('--c', luzDe(id)); $('reNombre').textContent = s.n; $('reFechas').textContent = s.f; $('reDon').textContent = q.n; $('reHace').textContent = q.p; $('reFrase').textContent = DICEN[id]; $('reJuega').textContent = G.sab === id ? `Ya juegas con ${s.corto}` : `Jugar con ${s.corto}`; $('reJuega').disabled = G.sab === id;
-    $('reJuega').onclick = () => { G.sab = id; graba(); miSabio(); d.close(); }; $('rePoder').onclick = () => Ensayo.abre(id); const T = $('reTexto'); if (!d.open) d.showModal(); Sonido.baja(false); Pincel.todo(d); $('rePapel').scrollTop = 0; const W = cv.width = ceil(innerWidth / z), H = cv.height = ceil(innerHeight / z), g = cv.getContext('2d'); g.imageSmoothingEnabled = false; cv.style.width = W * z + 'px'; cv.style.height = H * z + 'px';
+    $('reJuega').onclick = () => { G.sab = id; graba(); miSabio(); d.close(); }; $('rePoder').onclick = () => Ensayo.abre(id); const T = $('reTexto'); if (!d.open) d.showModal(); Sonido.baja(false); Pincel.todo(d); $('rePapel').scrollTop = 0; const W = cv.width = ceil(innerWidth / z), H = cv.height = ceil(innerHeight / z), g = cv.getContext('2d'); g.imageSmoothingEnabled = false; cv.style.width = cv.style.height = '100%';
     const sit = () => { const r = $('reHueco').getBoundingClientRect(); return [round((r.left + r.width / 2) / z), round((r.top + r.height) / z), max(2, min(floor(r.height / z / 32), floor((r.width + 40) / z / 42)))]; }, P = rango(70, i => ({ a: hash_(i) * TAU, v: 40 + hash_(i + 99) * 150, c: i % 4 })), [c1, c2] = [q.c, luzDe(id)], som = document.createElement('canvas'); som.width = 41; som.height = 32; let t0 = 0, son = 0;
     const AB = ya ? -9 : .75, dibuja = t => {
       const [X, Y, k] = sit(), cy = Y - 15 * k; g.fillStyle = '#080c2a'; g.fillRect(0, 0, W, H); const u = t - AB, L = u < 0 ? 0 : min(1, u / .3);
@@ -167,7 +167,7 @@ const Cielo = (() => {
   const van = () => [Object.keys(C().l).length, TODOS_.length];
   function entra() { const c = C(); if (st.fase !== 'espera') { st.fase = 'quieta'; st.id = null; } if (c.p && PISTAS[c.p]) { st.id = c.p; st.col = SABIOS[c.p].i % 5; st.fase = 'espera'; } if (st.B.length !== faltan().length) llena(); $('ciPide').onclick = pide; pinta(); gradas(); marca(); const [a, b] = van(); $('ciLogros').textContent = `Ver los logros (${a} de ${b})`; Vistas.pon($('vCielo'), 'deseos', {}); Pincel.todo($('cielo')); }
   $('vCielo').onclick = e => { if (!Vistas.toca(e, $('vCielo')) && st.fase === 'quieta' && !$('ciPide').disabled) { const [x, y] = Vistas.lugar(e, $('vCielo')); if (abs(x - caja.x - MX) < 20 && abs(y - caja.y - 129) < 20) pide(); } };
-  addEventListener('resize', () => { if (pag === 'cielo') gradas(); });
+  addEventListener('resize', () => { if (!$('cielo').hidden) gradas(); });
   function sale() { Vistas.para(); if ($('revela').open) $('revela').close(); if (st.fase !== 'espera') { st.fase = 'quieta'; st.id = null; } st.tp = undefined; Ensayo.cierra(); }
 
   // ---- juntar dos partidas sin contar nada dos veces

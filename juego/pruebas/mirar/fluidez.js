@@ -1,5 +1,5 @@
 // Lo que tarda en pintarse cada cuadro de la animación de cada poder, con el procesador frenado para parecerse a un móvil. No cuenta la tarjeta gráfica.
-//   node mirar/fluidez.js                      los 48, con el procesador cuatro veces más lento
+//   node mirar/fluidez.js                      los 64, con el procesador cuatro veces más lento
 //   node mirar/fluidez.js einstein,wu 6        solo esos, seis veces más lento. Mejor sin nada más a la vez
 const { abre, reparte } = require('../comun.js');
 

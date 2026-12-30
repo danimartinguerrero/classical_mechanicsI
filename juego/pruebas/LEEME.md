@@ -6,7 +6,7 @@ Programas que juegan al juego y miran si algo se ha roto. Abren un navegador de 
 node pasa.js
 ```
 
-Las pasa todas en unos seis minutos y al final dice cuáles han salido mal. `node pasa.js rapidas` se salta las de sonido y tarda tres. También se puede pasar una sola: `node datos.js`.
+Las pasa todas en unos ocho minutos y al final dice cuáles han salido mal. `node pasa.js rapidas` se salta las de sonido y tarda tres. También se puede pasar una sola: `node datos.js`.
 
 | Prueba | Qué comprueba |
 |---|---|
@@ -15,8 +15,9 @@ Las pasa todas en unos seis minutos y al final dice cuáles han salido mal. `nod
 | `modelos.js` | El modelo de cada carta, con los mandos como vienen, al mínimo y al máximo |
 | `pantallas.js` | Todas las pantallas en cinco tamaños: lo que se sale, se corta o se pisa, letra pequeña y botones pequeños |
 | `preguntas.js` | Las preguntas de test, tal como se ven |
-| `personajes.js` | Las 48 fichas y lo que enseña cada poder en El gran salto |
-| `poderes.js` | Los 48 poderes en partidas enteras de examen, ruleta y salto |
+| `personajes.js` | Las 64 fichas y lo que enseña cada poder en El gran salto |
+| `cielo.js` | Las perseidas, los logros, la máquina de cápsulas y el enlace con la partida |
+| `poderes.js` | Los 64 poderes en partidas enteras de examen, ruleta y salto |
 | `partidas.js`, `salto.js` | Partidas enteras: notas, códigos, turnos, retomar a medias, rachas, el reloj y el texto para compartir |
 | `rueda.js` | La física de la ruleta: que se pare siempre y que salgan todos los sectores por igual |
 | `buscador.js` | El corrector de El gran salto: erratas y todos los nombres y alias |
@@ -40,5 +41,6 @@ Con `FOTOS=carpeta` delante, `pantallas.js` guarda además una captura de cada p
 ## Si se añade algo
 
 - Una pantalla nueva se apunta en `pantallas.js`; un sonido, un personaje o una carta los encuentran solas.
+- Una partida recién empezada no tiene a los dieciséis de la máquina. Para probar con todos se guarda `cielo: CON_TODOS`, que está en `comun.js`.
 - Si aparece un fallo que ninguna cazaba, primero se escribe la comprobación, se ve que falla y luego se arregla.
 - Lo que miran es el navegador de un ordenador haciéndose pasar por un móvil. Un teléfono de verdad hay que probarlo a mano.
