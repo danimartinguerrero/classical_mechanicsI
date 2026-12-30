@@ -1,4 +1,4 @@
-// Partidas con el sonido puesto: qué suena y en qué orden en una carta, un examen, la ruleta, el salto, la ruptura dieléctrica, la portada y la máquina de cápsulas.
+// Partidas con el sonido puesto: qué suena y en qué orden en una carta, un examen, la ruleta, el salto, la ruptura dieléctrica, la portada, la máquina de cápsulas y el duelo.
 //   node sonido-partidas.js [caso …]              mide tiempos: mejor sin nada más a la vez
 //   GRABA=/tmp/sonido node sonido-partidas.js     además, un .wav de cada caso
 const { corre, aLaVez } = require('./comun.js');
@@ -197,6 +197,26 @@ corre({ isMobile: true, hasTouch: true }, async (W, ok) => {
       const L = await p.evaluate(() => ESPIA.L.flatMap((x, i, L) => (x[0] === 'toca' ? [[x[1], L[i + 1]?.[0] === 'efecto']] : [])));
       const id = await p.evaluate(() => G.cielo.s[0]);
       ok(L.filter(x => x[0] !== 'fugaz').map(x => x[0]).join() === `pide,manivela,rueda,tic,desvela,${id}` && L.every(x => x[1]), `máquina: las perseidas, la manivela, la cápsula y ${id}`, L);
+      return p;
+    },
+    async duelo() {
+      const p = await abre('#duelo');
+      await p.evaluate(() => { G.duelo.aj = { como: 'solo', n: 1, L: ['particulas'], otro: { sab: 'newton', nom: '' } }; $('duEmpieza').click(); });
+      await p.waitForFunction(() => Duelo._.fase === 'juego');
+      await p.click('#duYa');
+      await p.evaluate(() => { for (const k of [0, 1, 2, 3, 4]) { $('duTexto').value = Duelo._.X.c.r.find(x => x.k === k).n; $('duForma').requestSubmit(); } });
+      await p.waitForTimeout(500);
+      await p.evaluate(() => { Duelo._.X.t0 -= 55400; });
+      await p.waitForFunction(() => Duelo._.fase === 'combate', null, { timeout: 15000 });
+      await p.waitForFunction(() => Duelo._.fase === 'fin', null, { timeout: 60000 });
+      await p.waitForTimeout(400);
+      const L = await p.evaluate(() => ESPIA.L.flatMap((x, i, L) => (x[0] === 'toca' ? [[x[1], L[i + 1]?.[0] === 'efecto']] : [])));
+      const N = L.map(x => x[0]);
+const jugando = N.slice(0, N.indexOf('poder')).filter(x => /^(campana|suma\d|tic)$/.test(x)).join(); // el poder de Einstein también lleva relojes
+      ok(/^campana,suma0,suma1,suma2,suma3,suma4,(tic,){4,5}campana,campana$/.test(jugando), 'duelo: la campana, cada acierto con su rareza, los últimos segundos y la campana', jugando);
+      const golpes = [0, 1, 2, 3, 4].map(k => cuantos(N, 'golpe' + k) + cuantos(N, 'choca'));
+      ok(golpes.every(n => n) && ['carga', 'funde', 'poder', 'vuela', 'chapuzon'].every(x => N.includes(x)) && N.indexOf('poder') < N.indexOf('vuela') && N.indexOf('vuela') < N.indexOf('chapuzon') && /victoria|suspende|medias/.test(N[N.indexOf('chapuzon') + 1]), 'duelo: suena cada golpe, el poder, el vuelo, el chapuzón y el final', N.slice(N.lastIndexOf('campana')));
+      ok(L.every(x => x[1] || x[0] === 'fugaz'), 'duelo: ninguno se queda sin cargar', L.filter(x => !x[1]));
       return p;
     },
   };

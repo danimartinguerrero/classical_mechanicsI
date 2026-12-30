@@ -19,6 +19,7 @@ Las pasa todas en unos ocho minutos y al final dice cuáles han salido mal. `nod
 | `cielo.js` | Las perseidas, los logros, la máquina de cápsulas y el enlace con la partida |
 | `poderes.js` | Los 64 poderes en partidas enteras de examen, ruleta y salto |
 | `partidas.js`, `salto.js` | Partidas enteras: notas, códigos, turnos, retomar a medias, rachas, el reloj y el texto para compartir |
+| `duelo.js` | El duelo: el reto que va y viene por enlace, los enlaces rotos, retomar a medias, el rival, el combate y el golpe final |
 | `rueda.js` | La física de la ruleta: que se pare siempre y que salgan todos los sectores por igual |
 | `buscador.js` | El corrector de El gran salto: erratas y todos los nombres y alias |
 | `teclado.js` | Jugar sin ratón, el botón de volver y las animaciones desactivadas |

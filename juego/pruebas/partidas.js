@@ -249,12 +249,12 @@ corre({}, async (W, ok) => {
         await opcion(p);
         await sigue(p);
         await p.evaluate(() => { ruta.sal = 1; location.hash = '#baraja'; });
-        await p.waitForTimeout(300);
+        await p.waitForFunction(() => pag === 'casa');
         const ids = await p.evaluate(() => G.medio.L.map(x => x[0]));
         const L = await p.evaluate(t => CURSOS[t]?.L || [t], t);
         ok(ids.length === 40 && ids.every(k => L.includes(k)) && new Set(ids).size === L.length, `un examen de ${dice} solo lleva lo suyo`, ids);
         await p.evaluate(() => { location.hash = '#examen'; });
-        await p.waitForTimeout(400);
+        await p.waitForFunction(() => pag === 'examen');
       }
     },
     async aMedias() {

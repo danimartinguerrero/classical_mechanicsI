@@ -48,6 +48,14 @@ const Cielo = (() => {
       ['r7', 'Una semana sin nubes', 'Haz el salto siete días seguidos.', 40, () => [max(q_().rac || 0, S_().racha || 0), 7]],
       ['r30', 'De guardia en el observatorio', 'Haz el salto treinta días seguidos.', 80, () => [max(q_().rac || 0, S_().racha || 0), 30]],
     ]],
+    ['El duelo', [
+      ['du1', 'En guardia', 'Juega tu parte de un duelo.', 10, () => si(q_().du)],
+      ['dug', 'Cita al alba', 'Gana un duelo por enlace.', 30, () => si(q_().dua)],
+      ['du5', 'Golpe de gracia', 'Da con una respuesta de 5 puntos.', 20, () => si(q_().duk)],
+      ['dum', 'Sin tomar aire', 'Suma 30 puntos en un solo asalto.', 40, () => [q_().dum || 0, 30]],
+      ['dup', 'El mozo del ciego', 'Pierde un duelo. El Lazarillo también aprendió aquí, de una calabazada contra el toro.', 10, () => si(q_().dup)],
+      ['dud', 'Amo del puente', 'Gana diez duelos.', 50, () => [q_().dug || 0, 10]],
+    ]],
     ['Los personajes', [
       ['deseo', 'Se cumple', 'Saca a tu primer personaje de la máquina.', 10, () => si(C().s.length)],
       ['ayuda', 'Con un poco de ayuda', 'Usa los poderes diez veces.', 20, () => [q_().pod || 0, 10]],
@@ -84,6 +92,9 @@ const Cielo = (() => {
     examen({ a, red, T, k, sab, pod, comodin }) { const c = q_(), ap = red >= 5, p = red >= 9 ? 10 : red >= 7 ? 5 : ap ? 3 : 0; c.ex = (c.ex || 0) + 1; if (T >= 10) c.no = max(c.no || 0, red); if (ap && T >= 40) c.lar = 1; if (ap && k.resta) c.res = 1; if (ap && k.niv === 3) c.dif = 1; if (ap && comodin) c.ran = 1; con(sab, pod?.usos); cobra(a + p, 'El examen', a || p ? `${num_(a, 'acierto', 'aciertos')}${p ? ` y ${p} de propina por la nota` : ''}` : ''); },
     ruleta(S) { const c = q_(), m = min(30, 2 * (S.modo === 'equipo' ? S.med.length : S.J.reduce((s, j) => s + j.med.length, 0))); c.ru = (c.ru || 0) + 1; if (S.modo === 'equipo' && S.fin) { c.cal = 1; if (!S.fallos) c.osc = 1; } if (S.meta >= 7) c.sie = 1; if (S.J.length >= 5) c.cor = 1; S.J.forEach(j => con(j.sab, j.pod?.usos)); cobra(m, 'La ruleta', 'Dos por cada medallón de la plaza'); },
     salto({ r, dia, sab, t }) { const c = q_(), n = floor(t / 50) + (dia ? 10 : 0); c.sa = (c.sa || 0) + 1; c.mx = max(c.mx || 0, t); c.rac = max(c.rac || 0, S_().racha || 0); if (r.some(x => x.i !== null && x.k === 4)) c.ki = 1; if (r.length >= 7 && r.every(x => x.i !== null)) c.val = 1; con(sab, r.filter(x => x.s).length); cobra(n, 'El gran salto', dia ? `Una por cada 50 puntos y 10 por el salto del día` : 'Una por cada 50 puntos'); },
+    // la parte de cada uno se cobra al jugarla; ganar, al ver el combate
+    duelo({ n, mejor, cinco, sab }) { const c = q_(), p = min(15, floor(n / 4)); c.du = (c.du || 0) + 1; c.dum = max(c.dum || 0, mejor); if (cinco) c.duk = 1; con(sab); cobra(p, 'El duelo', 'Una por cada cuatro puntos, hasta quince'); },
+    dueloFin({ g, amigo }) { const c = q_(); if (g > 0) { c.dug = (c.dug || 0) + 1; if (amigo) c.dua = 1; } if (g < 0) c.dup = 1; cobra(g > 0 ? 5 : 0, 'Duelo ganado', 'El toro invita'); },
   };
   // al abrir el juego: lo que ya se hubiera jugado también cuenta
   function alDia() { const c = C(), nuevo = !c.v; c.s = [...new Set(c.s)].filter(id => PISTAS[id]); if (!tiene(G.sab)) G.sab = 'einstein'; const antes = ganado(); cuentaCartas(); if (nuevo) { for (const [id, , , , f] of TODOS_) { const [a, b] = f(); if (a >= b) c.l[id] = 1; } c.v = 1; const g = ganado() - antes; if (g) avisa('Por lo que ya habías jugado', g, 'Son perseidas. Con 50 se pide un deseo'); } graba(); marca(); }

@@ -4,7 +4,7 @@
 import os, re, sys, json, glob, shutil, hashlib, base64; from urllib.parse import urlparse
 A = os.path.dirname(os.path.abspath(__file__)) + '/'; J = os.path.normpath(A + '..') + '/'; R = sys.argv[1:]
 EN = R.pop(R.index('--en') + 1) if '--en' in R else 'https://eppursicroa.github.io/'; R = [r for r in R if r != '--en']; S = os.path.abspath(R[0] if R else A + 'sitio') + '/'; assert EN.startswith('https://') and EN.endswith('/'), 'La dirección va con https:// delante y / al final'
-QUE = 'El juego de Física de la rana de Salamanca: 526 cartas, un examen, una ruleta para jugar con amigos y un salto al día. Con 64 personajes, cada uno con su poder. Gratis y en español.'
+QUE = 'El juego de Física de la rana de Salamanca: 526 cartas, un examen, una ruleta para jugar con amigos, un salto al día y duelos por enlace. Con 64 personajes, cada uno con su poder. Gratis y en español.'
 BUSCA = 'Eppur si croa: el juego de Física de la rana de Salamanca'
 if os.path.isdir(S): assert os.path.exists(S + 'sw.js') or not os.listdir(S), f'{S} no parece un sitio montado por aquí'; [shutil.rmtree(S + f) if os.path.isdir(S + f) else os.remove(S + f) for f in os.listdir(S) if f != '.git']
 def cambia(s, *L):
@@ -49,7 +49,7 @@ lleva(A + 'maquinita.png', 'arte/maquinita.png'); [lleva(f, f[len(A):]) for f in
 pon('estilo.css', lee(S + 'estilo.css') + '\n.sinjs { max-width: 30em; margin: 0 auto; padding: 40px 20px; font-size: 20px; }\n')
 
 # ---- la ficha de la app
-CAP = [('portada', 'La portada, junto al Tormes'), ('salto', 'El gran salto: un reto al día'), ('examen', 'El examen, con el poder de tu personaje'), ('ruleta', 'La ruleta, en la Plaza Mayor'), ('carta', 'Cada carta lleva su modelo'), ('elenco', '64 personajes, 64 poderes')]
+CAP = [('portada', 'La portada, junto al Tormes'), ('salto', 'El gran salto: un reto al día'), ('examen', 'El examen, con el poder de tu personaje'), ('ruleta', 'La ruleta, en la Plaza Mayor'), ('carta', 'Cada carta lleva su modelo'), ('duelo', 'El duelo, en el Puente Romano'), ('elenco', '64 personajes, 64 poderes')]
 def medida(f): d = open(f, 'rb').read(32); return f"{int.from_bytes(d[16:20], 'big')}x{int.from_bytes(d[20:24], 'big')}"
 M = {'name': 'Eppur si croa', 'short_name': 'Eppur si croa', 'description': QUE, 'lang': 'es', 'dir': 'ltr', 'start_url': './', 'scope': './', 'display': 'standalone', 'background_color': '#0b1033', 'theme_color': '#0b1033', 'categories': ['games', 'education'],
      'icons': [{'src': 'icono/192.png', 'sizes': '192x192', 'type': 'image/png', 'purpose': 'any'}, {'src': 'icono/512.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'any'}, {'src': 'icono/576-recortable.png', 'sizes': '576x576', 'type': 'image/png', 'purpose': 'maskable'}],

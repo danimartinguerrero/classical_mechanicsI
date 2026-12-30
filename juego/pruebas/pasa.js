@@ -16,6 +16,7 @@ const TODAS = [
   ['teclado'],
   ['partidas'],
   ['salto'],
+  ['duelo'],
   ['buscador'],
   ['rueda'],
   ['personajes'],

@@ -104,7 +104,7 @@ const Efecto = (() => {
   function prepara(s) {
     [g, W, H, z, lienzos] = [s.g, s.W, s.H, s.z, s.S]; const o = s.o, r0 = s.e.getBoundingClientRect(), q = e => caja(e, r0); s.dadas = new Set();
     const K = s.K = { ...o, sab: s.sab, c: PODERES[s.sab].c, o: (o.O || []).map(q), t: (o.T || []).map(q), e: (o.E || []).map(q), q: q(o.Q), k: q(o.C), i: q(o.I), rueda: q(o.rueda), cx: W / 2, cy: H * .47, cuando(t, f) { s.L.push([t, f]); }, da(i) { if (s.dadas.has(i) || !(o.T || [])[i]) return; s.dadas.add(i); o.da?.(i); }, son: (n, t = 0, x) => s.L.push([t, () => Sonido.toca(n, x)]),
-      anima(e, F, x) { if (!e) return; const { vuelve, ...m } = x, a = e.animate(F, { fill: 'both', easing: 'ease-out', ...m }); s.anim.push(a); a._v = vuelve; if (ahora.falso) { a.pause(); a._0 = ahora(); } return a; }, tiembla(k = 3, ms = 260) { for (const e of [o.Q, ...(o.O || [])]) K.anima(e, rango(9, i => ({ translate: i % 8 ? `${(i % 2 ? 1 : -1) * k * (1 - i / 8)}px ${(i % 3 - 1) * k * .6 * (1 - i / 8)}px` : '0 0' })), { duration: ms, easing: 'linear', fill: 'none' }); }, capa(cl, h = '') { const d = crea('div', cl, h); s.e.append(d); return d; } };
+      anima(e, F, x) { if (!e?.animate) return; const { vuelve, ...m } = x, a = e.animate(F, { fill: 'both', easing: 'ease-out', ...m }); s.anim.push(a); a._v = vuelve; if (ahora.falso) { a.pause(); a._0 = ahora(); } return a; }, tiembla(k = 3, ms = 260) { for (const e of [o.Q, ...(o.O || [])]) K.anima(e, rango(9, i => ({ translate: i % 8 ? `${(i % 2 ? 1 : -1) * k * (1 - i / 8)}px ${(i % 3 - 1) * k * .6 * (1 - i / 8)}px` : '0 0' })), { duration: ms, easing: 'linear', fill: 'none' }); }, capa(cl, h = '') { const d = crea('div', cl, h); s.e.append(d); return d; } };
     // a qué apunta: las que caen, o el reloj, o la casilla donde se escribe
     K.b = K.t.length ? K.t : [K.rueda || (o.salto && Poder.DE_RELOJ.includes(s.sab) && K.k?.w ? K.k : null) || K.i || K.q || { x: W / 2 - 30, y: H * .47 - 10, w: 60, h: 20, cx: W / 2, cy: H * .47 }]; s.q = D[s.sab](K); s.d = s.q.d; (o.T || []).forEach((_, i) => { if (s.q.dan !== false) s.L.push([(s.q.dan || (j => s.d * .62 + j * .16))(i), () => K.da(i)]); });
   }
@@ -122,5 +122,7 @@ const Efecto = (() => {
   const corta = () => { for (const s of [...vivos]) { s.L.length = 0; s.o.da = null; s.fin(); s.e.remove(); } };
   // el arcoíris, de violeta a rojo, con la luz de cada color bajando en las puntas
   const ARCO = ['#3a1f8f', '#4a2fd0', '#3f58f0', '#2f8ff0', '#28bfe0', '#2fd0a0', '#5fd85f', '#a8e048', '#f0e040', '#ffc030', '#ff9028', '#ff5a30', '#e8302c', '#a81c28'], arco = u => css(mixc(ARCO[lim(floor(u * 13), 0, 12)], ARCO[lim(floor(u * 13) + 1, 0, 13)], lim(u * 13 - floor(u * 13), 0, 1)));
-  return { D, U, lanza, corte: cortes, corta, arco, ARCO, get vivos() { return vivos; }, set ahora(f) { ahora = f; }, pinta };
+  // para quien tenga su propio lienzo: los mismos útiles, dibujando en él
+  const en = (q, w, h, k, f) => { const a = [g, W, H, z, lienzos]; [g, W, H, z] = [q, w, h, k]; try { f(U); } finally { [g, W, H, z, lienzos] = a; } };
+  return { D, U, en, lanza, corte: cortes, corta, arco, ARCO, get vivos() { return vivos; }, set ahora(f) { ahora = f; }, pinta };
 })();

@@ -209,7 +209,45 @@ def elenco():
     return p, dict(sala=1.1, nave=3.2, eco=.5, vuelve=.34, oscuro=1.8, cinta=(6., 1.4), lufs=-21, sopla=-64., balance={'vibráfono': 0, 'caja': 0, 'melodía': 0, 'pizz': -1, 'flauta': -7, 'clarinete': -8, 'consola': -6, 'bajo': -4, 'piano': -9, 'cuerdas': -13, 'batería': -13}, curva=[(30, -6), (80, -1), (160, 0), (400, 0), (1200, 1), (2600, 1), (5000, -1), (9000, -5), (14000, -10)])
 
 
-PIEZAS = dict(portada=portada, baraja=baraja, examen=examen, ruleta=ruleta, salto=salto, elenco=elenco)
+# ---------------------------------------------------------------- el duelo: una charrada en el Puente Romano, con gaita y tamboril, en el modo de mi de la música de Salamanca (aquí, sobre re)
+def tamboril(v=1.): t = _t(.42 * SR); g = np.random.default_rng(int(v * 1e6) % 9973); return (np.sin(2 * np.pi * (148 * t + 40 * .02 * (1 - np.exp(-t / .02)))) * np.exp(-t / .09) + .5 * np.sin(2 * np.pi * 236 * t) * np.exp(-t / .05) + filtro(g.standard_normal(t.size), 'band', [700, 3600]) * (np.exp(-t / .012) * .5 + np.exp(-t / .07) * .16)) * np.minimum(1, t / .0015) * v * .5   # parche con bordón
+def aro(v=1.): t = _t(.09 * SR); return (np.sin(2 * np.pi * 1130 * t) * np.exp(-t / .010) + .6 * np.sin(2 * np.pi * 1790 * t) * np.exp(-t / .006)) * np.minimum(1, t / .0006) * v * .5
+
+
+def duelo():                                                                # compás de cuatro partido en 3 + 3 + 2, que es lo que la hace cojear
+    p = Pieza(60., 128); A1 = 'A4!:1 Bb4:.5 A4:.5 G4:.5 A4:.5 F#4:1 G4:.75 A4?:.25 G4:.5 F#4:.5 Eb4:.5 F#4:.5 D4:1'; A2 = 'A4:.5 C5!:.5 Bb4:.5 A4:.5 G4:.5 Bb4:.5 A4:1 G4:.5 F#4:.5 Eb4:.5 F#4?:.25 Eb4?:.25 D4:1.7 -:.3'; A3 = 'A4:.5 Bb4:.5 C5:.5 D5!:.5 C5:.5 Bb4:.5 A4:1 Bb4:.5 A4:.5 G4:.5 F#4:.5 G4:.5 A4:.5 D4:.7 -:.3'
+    B = 'G4:1.5 A4:.5 Bb4:1 D5!:1 C5:1.5 Bb4:.5 A4:1 F4:1 G4:1.5 F4:.5 Eb4:1 G4:1 F#4:1 A4:1 D5:1.7 -:.3'; q = dict(sala=.35, nave=.2, hum=.007)
+    AC = {'D': ('D2', 'D3 A3 D4 F#4'), 'Cm': ('C2', 'C3 G3 C4 Eb4'), 'Gm': ('G1', 'D3 G3 Bb3 D4'), 'Eb': ('Eb2', 'Bb2 G3 Bb3 Eb4'), 'F': ('F2', 'C3 F3 A3 C4'), 'D5': ('D2', 'D3 A3 D4')}
+    VA = 'D:4 Cm:2 D:2 D:2 Gm:2 Eb:2 D:2'; VB = 'Gm:4 F:4 Eb:4 D:4'; PR = f'D5:16 {VA} {VA} {VB} {VA} {VA} {VB} {VA.replace("D:4", "D5:4")}'; fuerte = lambda b: .55 if b < 16 else .75 if b < 48 else .6 if b < 64 else 1. if b < 112 else .5
+    b = 0
+    for x in PR.split():
+        c, d = x.split(':'); d = int(d); bajo, hi = AC[c]; H = hi.split(); f = fuerte(b)
+        for i in range(d // 2):                                             # el bajo camina a golpes; la guitarra rasga en los tiempos cojos
+            t = b + 2 * i; p.uno(t, bajo, .60 * f + .12, 1.3, 'contrabajo', pista='bajo', sala=.15, hum=.006); p.uno(t + 1.5, midi(bajo) + (12 if midi(bajo) < 34 else 7), .42 * f + .1, .45, 'contrabajo', pista='bajo', sala=.15, hum=.006)
+            if 16 <= t < 112: [p.uno(t + o + .014 * m, w, v * f, l, 'guitarra', pista='guitarra', pan=-.25, hum=.004, sala=.3, nave=.08) for o, v, l in ((0, .46, .9), (1.5, .52, .4)) for m, w in enumerate(H)]
+        for i in range(d * 2):                                              # el hormigueo de las cuerdas pellizcadas, nota pedal arriba y abajo
+            t = b + i / 2; w = H[(0, 2, 1, 2, 0, 2, 1, 3)[i % 8] % len(H)]; (t < 48 or 64 <= t) and p.uno(t, w, (.40 if i % 3 == 0 else .26) * (.6 + .4 * f), .3, 'pizz', pista='pizz', pan=.25, hum=.005, sala=.3, nave=.12)
+        cuerdas(p, b - .15, d + .25, ' '.join(H[-3:]) if b >= 64 and b < 112 else ' '.join(H[:2]), (.20 if b < 48 else .34 if b < 64 else .38 if b < 112 else .2), din=((0, .5), (.3, .8), (1, 1)) if b < 16 else ((0, .8), (.3, 1), (1, .7)), brillo=1300 if b < 48 else 2100, nave=.4, atq=.35)
+        r = midi(bajo); r = r + 12 if r < 28 else r; p.pon(p.t(b), subgrave(r, .55 * f + .15, p.t(b + d) - p.t(b) - .06, .03, .25, calor=.5), 1, pista='sub'); b += d
+    assert b == 128, b
+    for k in range(32):                                                     # el tamboril: 3 + 3 + 2, con el palo en el aro por dentro y un redoble cada cuatro compases
+        t = 4 * k; f = fuerte(t); e = .001 * k
+        for o, v in ((0, 1.), (1.5, .7), (3, .85)): p.pon(p.t(t + o), tamboril(v * f + e), 1, -.1, sala=.3, nave=.1, pista='tamboril')
+        for o in (.5, 1, 2, 2.5, 3.5): p.pon(p.t(t + o) + .004, aro((.5 if o in (1, 2.5) else .32) * f + e), 1, .2, sala=.3, pista='aro')
+        if k % 4 == 3: [p.pon(p.t(t + 3.5 + i / 8), tamboril((.35 + .12 * i) * f + e), 1, -.1, sala=.3, nave=.1, pista='tamboril') for i in range(4)]
+        if 64 <= t < 112: p.pon(p.t(t), bombo(.9), 1, sala=.2, nave=.1, pista='bombo'); p.pon(p.t(t + 1.5), bombo(.55), 1, sala=.2, pista='bombo'); [p.pon(p.t(t + 2 + i / 6), aro(.4 + .02 * i), 1, .35, sala=.35, pista='aro') for i in range(3)]
+    gaita = dict(pista='gaita', pan=.08, sala=.3, nave=.3, eco=.06, hum=.009); viol = lambda b, L, v, tr=0: (p.desliza(b, L, 'violines', v, .05, .12, 5.6, tr, pista='violines', pan=-.12, brillo=4600, sala=.3, nave=.25, cola=.5), p.desliza(b, L, 'violas', v * .7, .05, .10, 5.2, tr - 12, pista='violines', pan=.18, brillo=2600, sala=.3, nave=.25, cola=.5))
+    p.canta(8, 'D4:1.5 A3:1.5 D4:1 Eb4:.5 D4:1 C4:.5 D4:2', 'laud', .5, 1.6, pista='laud', pan=-.3, eco=.1, **q)                                   # se miden
+    p.canta(16, f'{A1} {A2} {A1} {A3}', 'flauta', .62, .90, tr=12, **gaita); p.canta(32, f'{A1} {A3}', 'laud', .46, 1.4, pista='laud', pan=-.3, **q)
+    p.desliza(48, B.replace('!', ''), 'chelos', .46, .10, .16, 5.2, -12, pista='chelo', pan=.2, sala=.25, nave=.35, brillo=2400, cola=.9); p.canta(48, 'D5:4 C5:4 Bb4:4 A4:2 F#4:1.7 -:.3', 'uh', .34, 1, pista='coro', nave=.7, sala=.1)
+    viol(64, f'{A1} {A2} {A1} {A3}'.replace('!', '').replace('?', ''), .52); p.canta(64, f'{A1} {A2} {A1} {A3}', 'flauta', .58, .90, tr=12, **gaita)
+    viol(96, B.replace('!', ''), .60, 12); p.canta(96, B, 'flauta', .5, .95, tr=12, **gaita); p.canta(96, 'G3:4 F3:4 Eb3:4 D3:3.7 -:.3', 'trompa', .6, 1, pista='trompa', nave=.4, sala=.2, pan=.25); p.canta(96, 'D4+G4:4 C4+F4:4 Bb3+Eb4:4 A3+D4:3.7 -:.3', 'coro', .42, 1, pista='coro', nave=.8, brillo=1700)
+    p.canta(112, f'{A1} {A2}', 'fieltro', .46, 1.1, pista='melodía', pan=.05, nave=.35, sala=.2, eco=.1); p.canta(120, A2, 'flauta', .40, .92, tr=12, **gaita)
+    ambiente(p, rio(p.n, -47, 9))
+    return p, dict(sala=1.2, nave=3.4, eco=.703, vuelve=.32, oscuro=2.0, cinta=(4., 1.0), lufs=-20, sopla=-68., balance={'gaita': 1, 'violines': 1, 'chelo': 1, 'melodía': 3, 'laud': 1, 'guitarra': -4, 'pizz': -3, 'bajo': -4, 'cuerdas': -12, 'coro': -14, 'trompa': -9, 'tamboril': -8, 'aro': -15, 'bombo': -13, 'sub': -6}, curva=[(30, -7), (70, -1), (150, 0), (320, 0), (600, 1), (1500, 3), (3000, 4), (5200, 2), (9000, -3), (14000, -9)])
+
+
+PIEZAS = dict(portada=portada, baraja=baraja, examen=examen, ruleta=ruleta, salto=salto, elenco=elenco, duelo=duelo)
 
 
 def cuece(k, crudo=False):                                                 # partitura → audio en bucle

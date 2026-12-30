@@ -86,7 +86,7 @@ corre({ reducedMotion: 'reduce' }, async (W, ok) => {
   const R = Object.fromEntries(tamanos.map(t => [t, []]));
   const vistas = Object.fromEntries(tamanos.map(t => [t, 0]));
 
-  await reparte(4, tamanos.flatMap(t => ['baraja', 'examen y ruleta', 'salto', 'cielo'].map(g => [t, g])), async ([t, grupo]) => {
+  await reparte(4, tamanos.flatMap(t => ['baraja', 'examen y ruleta', 'salto', 'duelo', 'cielo'].map(g => [t, g])), async ([t, grupo]) => {
     const [ancho, alto] = t.split('x').map(Number);
     const tactil = ancho < 1100;
     const p = await W.nueva(ancho, alto, { hasTouch: tactil, isMobile: tactil });
@@ -104,7 +104,7 @@ corre({ reducedMotion: 'reduce' }, async (W, ok) => {
     const toca = s => p.evaluate(s => document.querySelector(s).click(), s);
     const pon = (s, v) => p.$eval(s, (e, v) => { e.value = v; e.dispatchEvent(new Event('input')); }, v);
     try {
-      await p.goto(W.u + { baraja: '#', 'examen y ruleta': '#examen', salto: '#salto', cielo: '#cielo' }[grupo]);
+      await p.goto(W.u + { baraja: '#', 'examen y ruleta': '#examen', salto: '#salto', duelo: '#duelo', cielo: '#cielo' }[grupo]);
       await p.waitForTimeout(1100);
       if (grupo === 'baraja') {
         await mira('00-portada');
@@ -154,6 +154,41 @@ corre({ reducedMotion: 'reduce' }, async (W, ok) => {
         await mira('13-pregunta', 400);
         await toca('#ruPreg .opcion');
         await mira('14-corregida', 400);
+      } else if (grupo === 'duelo') {
+        await p.waitForFunction(() => typeof SALTO !== 'undefined');
+        await mira('27-duelo', 500);
+        await toca('#duComo [data-v="aqui"]');
+        await p.evaluate(() => { const L = Object.keys(SALTO).sort((a, b) => SALTO[b].t.length - SALTO[a].t.length); G.duelo.aj.L = L.slice(0, 3); G.duelo.aj.n = 3; document.querySelector('#duAsaltos [data-v="3"]').click(); $('duComo').scrollIntoView(); });
+        await mira('28-duelo-aqui');
+        await p.evaluate(() => $('duReglas').scrollIntoView());
+        await mira('29-lo-que-pega');
+        await toca('#duTema');
+        await mira('30-temas', 400);
+        await toca('#duTemasYa');
+        await p.fill('#duYo', 'Maximiliana de Alba');
+        await toca('#duEmpieza');
+        await mira('31-antes-del-asalto');
+        await toca('#duYa');
+        await p.evaluate(() => { const c = Duelo._.X.c; for (const k of [0, 1, 2, 3, 4, 3, 2]) { $('duTexto').value = c.r.filter(x => x.k === k).sort((a, b) => b.n.length - a.n.length)[$('duDichas').children.length].n; $('duForma').requestSubmit(); } });
+        await mira('32-asalto');
+        await p.fill('#duTexto', 'patata');
+        await p.press('#duTexto', 'Enter');
+        await mira('33-no-vale');
+        for (let i = 0; i < 6; i++) {
+          if (await p.$eval('#duAsalto', e => e.hidden)) await toca('#duYa');
+          await toca('#duAcabar');
+          if (i === 2) await mira('34-le-toca-al-otro');
+          if (i === 5) await mira('35-resultado', 500);
+        }
+        await p.evaluate(() => $('duLista').scrollIntoView());
+        await mira('36-lo-que-ha-dicho-cada-uno');
+        await p.evaluate(async () => { const e = o => Object.assign({ v: 1, i: 'abcd' + Math.random().toString(36).slice(2, 6), l: ['particulas'], a: ['Maximiliana de Alba', 'curie', [[1, 2, 3, 9, 30]]] }, o); await Duelo.llega(await Paquete.mete(e({}))); });
+        await mira('37-llega-un-reto', 400);
+        await p.evaluate(() => { $('duOtroDia').click(); Duelo._.combate({ i: 'abcd99', L: ['particulas'], A: { n: 'Maximiliana de Alba', s: 'curie', r: [[1, 2, 3, 9, 30]] }, B: { n: '', s: 'gauss', r: [[1, 2]] } }, 'A', { como: 'amigo' }); });
+        await mira('38-un-duelo-por-enlace', 400);
+        await toca('#duAtras');
+        await p.evaluate(() => $('hViejos').scrollIntoView());
+        await mira('39-tus-duelos', 400);
       } else if (grupo === 'cielo') {
         await mira('19-cielo');
         await p.evaluate(() => $('ciGradas').scrollIntoView());
@@ -202,5 +237,5 @@ corre({ reducedMotion: 'reduce' }, async (W, ok) => {
     await p.context().close();
   });
 
-  for (const t of tamanos) ok(!R[t].length && vistas[t] === 29, `${vistas[t]} pantallas a ${t.replace('x', ' × ')}`, [...new Set(R[t])].join('\n          '));
+  for (const t of tamanos) ok(!R[t].length && vistas[t] === 42, `${vistas[t]} pantallas a ${t.replace('x', ' × ')}`, [...new Set(R[t])].join('\n          '));
 });

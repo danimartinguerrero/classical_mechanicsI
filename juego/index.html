@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Eppur si croa</title>
-<meta name="claude:search" content="Juego de Física en pixel art, ambientado en Salamanca. Cuatro modos: una baraja de 526 cartas con explicación y simulación, un examen tipo test a medida, una ruleta para jugar con amigos y El gran salto, un reto diario en el que puntúa más la respuesta menos obvia. Hay 64 personajes, de Euclides a Hawking, cada uno con su poder; dieciséis salen de una máquina de cápsulas con las perseidas que se ganan jugando. Cubre los dos primeros cursos de Física: Análisis, Álgebra Lineal, geometría, Física I y II, Mecánica, Termodinámica, Electromagnetismo, ecuaciones diferenciales, Laboratorio y Electrónica.">
+<meta name="claude:search" content="Juego de Física en pixel art, ambientado en Salamanca. Cinco modos: una baraja de 526 cartas con explicación y simulación, un examen tipo test a medida, una ruleta para jugar con amigos, El gran salto, un reto diario en el que puntúa más la respuesta menos obvia, y El duelo, un minuto para escribir todo lo que sepas de un tema contra un amigo, que recibe el reto en un enlace. Hay 64 personajes, de Euclides a Hawking, cada uno con su poder; dieciséis salen de una máquina de cápsulas con las perseidas que se ganan jugando. Cubre los dos primeros cursos de Física: Análisis, Álgebra Lineal, geometría, Física I y II, Mecánica, Termodinámica, Electromagnetismo, ecuaciones diferenciales, Laboratorio y Electrónica.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1033">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -27,6 +27,7 @@
     <a href="#examen" data-p="cartel:der"><b>El examen</b><span>Tipo test, a tu medida</span></a>
     <a href="#ruleta" data-p="cartel:der"><b>La ruleta</b><span>Con y contra amigos</span></a>
     <a href="#salto" data-p="cartel:der"><b>El gran salto</b><span>El reto de cada día</span></a>
+    <a href="#duelo" data-p="cartel:der"><b>El duelo</b><span>Reta a quien quieras</span></a>
   </nav>
   <div id="fugaces"><a href="#cielo" class="monedas" data-saldo="1.5" data-dice="El cielo de Salamanca, la máquina de los deseos. Tienes"></a><a href="#perfil" aria-label="Tu perfil y tus logros"><span data-i="persona"></span></a></div>
 </main>
@@ -96,6 +97,49 @@
     </div>
   </section>
 </main>
+<main class="pag" id="duelo" hidden>
+  <canvas id="duPuente" aria-hidden="true"></canvas>
+  <header class="alto pegado" data-p="noche"><button type="button" class="losa cuadra" data-p="losa:noche" id="duAtras" aria-label="Volver"><span data-i="atras"></span></button><h1 tabindex="-1" id="duTitulo">El duelo</h1><p id="duLleva" hidden><b id="duNum">0</b><span id="duCual"></span></p><a href="#elenco" class="yo"></a></header>
+  <section id="duEntrada" class="duCol">
+    <div id="duHueco"></div>
+    <p id="duAviso" class="duPanel" data-p="noche" role="alert" hidden></p>
+    <div id="duReto" class="duPanel" data-p="noche" hidden>
+      <h2 id="duQuien"></h2><p class="entrada" id="duPide"></p>
+      <label for="duYoReto">¿Con qué nombre firmas?</label><span class="campo" data-p="hueco"><input id="duYoReto" maxlength="20" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="Pon un nombre"></span>
+      <a href="#elenco" class="conquien" data-q="remate"></a>
+      <div class="duDos"><button type="button" class="losa" data-p="losa:elegida" id="duAcepta">Aceptar</button><button type="button" class="losa" data-p="losa:noche" id="duOtroDia">Otro día</button></div>
+    </div>
+    <div id="duAjustes" class="duPanel" data-p="noche">
+      <button type="button" class="losa grandota" data-p="losa:elegida" id="duSigue" hidden></button>
+      <p class="entrada">Un tema, un minuto y todas las respuestas que se te ocurran. Cuanto más rara, más fuerte pega. De juez hace el toro de piedra del Lazarillo: le falta la cabeza, así que es imparcial.</p>
+      <div id="duComo" role="group" aria-label="Contra quién"></div><p class="nota" id="duRegla"></p>
+      <div id="duOtro" class="jugador" hidden><button type="button" class="quien" id="duOtroCara"></button><span class="campo" data-p="hueco"><input id="duOtroNom" type="text" maxlength="12" aria-label="Nombre de tu rival" autocomplete="off" spellcheck="false" enterkeyhint="done"></span></div>
+      <div id="duAsaltos" role="group" aria-label="Cuántos asaltos"></div>
+      <button type="button" class="losa" data-p="losa:noche" id="duTema"></button>
+      <label for="duYo">Firmas como</label><span class="campo" data-p="hueco"><input id="duYo" maxlength="20" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="Pon un nombre"></span>
+      <a href="#elenco" class="conquien" data-q="remate"></a>
+      <button type="button" class="losa grandota" data-p="losa:elegida" id="duEmpieza">Al puente</button>
+    </div>
+    <div id="duReglas" class="duPanel" data-p="noche"><h2>Cuánto pega cada una</h2><ol id="duEscala"></ol><p>Lo que decís los dos choca en el aire: suma igual para ambos y no le duele a nadie. El último golpe lo da el poder de quien gana.</p><h2 id="hViejos">Tus duelos</h2><p id="duCuenta"></p><ul id="duViejos"></ul><textarea id="duCopia0" readonly hidden rows="4" aria-label="El reto, para copiarlo"></textarea></div>
+  </section>
+  <section id="duJuego" class="duCol" hidden>
+    <div id="duPrevia" class="duPanel" data-p="noche"><p class="nota" id="duAntes" hidden></p><h2 id="duPrT"></h2><p class="entrada" id="duPrD"></p><button type="button" class="losa grandota" data-p="losa:elegida" id="duYa">¡Ya!</button></div>
+    <div id="duAsalto" hidden><div id="duTarjeta" data-p="papel"><div id="duReloj" aria-hidden="true"><span><i id="duBarra"></i></span><b id="duSeg"></b></div><h2 id="duTemaT"></h2><p id="duTemaD"></p>
+      <form id="duForma" autocomplete="off"><span class="campo" data-p="hueco"><input id="duTexto" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" maxlength="70" placeholder="Una, y otra, y otra…" aria-labelledby="duTemaT" aria-describedby="duTemaD"></span><button class="losa cuadra" data-p="losa:elegida" aria-label="Apuntar esta respuesta"><span data-i="sigue"></span></button></form>
+      <div id="duPista"></div></div>
+      <ul id="duDichas"></ul><button type="button" class="plano" id="duAcabar">No se me ocurre ninguna más</button></div>
+    <p id="duVoz" class="solo" role="status"></p>
+  </section>
+  <section id="duCombate" hidden>
+    <div class="lado a"><b id="duNA"></b><em id="duPA">0</em><ol id="duLA"></ol></div><div class="lado b"><b id="duNB"></b><em id="duPB">0</em><ol id="duLB"></ol></div>
+    <p id="duGrito" aria-live="polite"></p><button type="button" class="losa" data-p="losa:noche" id="duSalta">Al final</button>
+  </section>
+  <section id="duFin" class="duCol" hidden>
+    <div id="duHueco2"></div>
+    <div id="duNota" class="duPanel" data-p="noche"><div id="duCaras"></div><p class="rot" id="duRes"></p><h2 id="duGana" tabindex="-1"></h2><p class="entrada" id="duFrase"></p><div class="duDos" id="duBotones"></div><textarea id="duCopia" readonly hidden rows="4" aria-label="El mensaje, para copiarlo"></textarea><div id="duLista"></div></div>
+  </section>
+</main>
+
 <main class="pag" id="cielo" hidden>
   <header class="alto pegado" data-p="noche"><a href="#" class="losa cuadra" data-p="losa:noche" aria-label="Volver a la portada"><span data-i="atras"></span></a><h1 tabindex="-1">El cielo</h1><a href="#perfil" class="monedas" data-saldo="2" data-dice="Ver los logros. Tienes"></a></header>
   <canvas id="vCielo" role="img" aria-label="Una máquina de cápsulas con el cielo de Salamanca pintado, llena de cápsulas de colores"></canvas>
@@ -104,7 +148,7 @@
     <section><h2>Quién hay dentro</h2><p id="ciVan"></p><p id="ciPista" aria-live="polite" hidden></p><div class="gradas" id="ciGradas"></div></section>
     <section><h2>Cómo caen las perseidas</h2>
       <p class="entrada">Las perseidas son las estrellas fugaces de agosto, y a una estrella fugaz se le pide un deseo. Aquí caen todo el año, pero hay que jugar.</p>
-      <ul id="ciCaen"><li><b>La baraja</b><span>Una por cada carta que levantes por primera vez.</span></li><li><b>El examen</b><span>Una por acierto, y hasta diez de propina si la nota es buena.</span></li><li><b>La ruleta</b><span>Dos por cada medallón que se gane en la partida.</span></li><li><b>El gran salto</b><span>Una por cada 50 puntos, y diez más con el salto del día.</span></li><li><b>Los logros</b><span>De 10 a 100 cada uno, según lo que cueste.</span></li></ul>
+      <ul id="ciCaen"><li><b>La baraja</b><span>Una por cada carta que levantes por primera vez.</span></li><li><b>El examen</b><span>Una por acierto, y hasta diez de propina si la nota es buena.</span></li><li><b>La ruleta</b><span>Dos por cada medallón que se gane en la partida.</span></li><li><b>El gran salto</b><span>Una por cada 50 puntos, y diez más con el salto del día.</span></li><li><b>El duelo</b><span>Una por cada cuatro puntos, hasta quince, y cinco más si ganas.</span></li><li><b>Los logros</b><span>De 10 a 100 cada uno, según lo que cueste.</span></li></ul>
       <a href="#perfil" class="losa" data-p="losa:noche" id="ciLogros">Ver los logros</a></section>
     <p class="nota">Las perseidas no se compran: ni con dinero ni con nada. Los 48 personajes de siempre siguen siendo de todos.</p>
   </div>
@@ -191,6 +235,7 @@
 <dialog id="ruPanel" aria-label="Pregunta de la ruleta"><div class="hoja" id="ruFondo"><div id="ruDentro"></div><div class="pie dentro" id="ruPie" hidden></div></div></dialog>
 <dialog id="revela" aria-labelledby="reNombre"><div id="reFondo" aria-hidden="true"><canvas id="reLuz"></canvas></div><div id="rePapel"><div id="reHueco"></div><div id="reTexto"><h2 id="reNombre"></h2><p id="reFechas"></p><p id="reFrase"></p><p id="reDon"></p><p id="reHace"></p><div class="acciones"><button type="button" class="losa" data-p="losa:elegida" id="reJuega"></button><button type="button" class="losa" data-p="losa:noche" id="rePoder">Ver su poder</button><button type="button" class="plano" id="reCierra">Volver a la máquina</button></div></div></div></dialog>
 <dialog id="peTrae" aria-labelledby="peTraeT"><div class="hoja" data-p="noche:viva"><h2 id="peTraeT"></h2><p id="peTraeQ"></p><div class="acciones"><button type="button" class="losa" data-p="losa:elegida" id="peJunta"></button><button type="button" class="losa" data-p="losa:noche" id="peNo">Ahora no</button></div></div></dialog>
+<dialog id="duTemas" aria-labelledby="duTemasT"><div class="hoja" data-p="noche"><header class="quienes"><h2 id="duTemasT" tabindex="-1" autofocus>¿De qué va el duelo?</h2><button type="button" class="losa cuadra" data-p="losa:noche" id="duTemasYa" aria-label="Cerrar"><span data-i="no"></span></button></header><p id="duTemasQ"></p><button type="button" class="losa" data-p="losa:elegida" id="duToro">Que lo elija el toro</button><h3>De todo un poco</h3><div class="duTemario" id="duGen"></div><h3>De la carrera</h3><div class="duTemario" id="duCar"></div></div></dialog>
 <dialog id="ruEscoge" aria-labelledby="ruPara"><div class="hoja" id="ruSala" data-p="noche"><header class="quienes"><h2 id="ruPara" tabindex="-1" autofocus></h2><button type="button" class="losa cuadra" data-p="losa:noche" id="ruCierra" aria-label="Cerrar"><span data-i="no"></span></button></header><div class="estadio"><div class="gradas" id="ruElenco"></div><div class="carnet" id="ruCarnet" data-p="noche:viva"></div></div></div></dialog>
 
 <dialog id="carta" aria-labelledby="termino">
@@ -287,6 +332,8 @@
 <script src="poderes-salto.js"></script>
 <script src="subida.js"></script>
 <script src="ascenso.js"></script>
+<script src="puente.js"></script>
+<script src="duelo.js"></script>
 <script src="perfil.js"></script>
 <script src="mudanza.js"></script>
 <script src="app.js"></script>

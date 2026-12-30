@@ -30,6 +30,7 @@ Vive en dos sitios y se ponen al día a la vez, porque los códigos de examen y 
 - **Pixel art como pintado a mano,** a trazos sueltos, con mucho detalle. Lo plano parece hecho con prisa.
 - **El móvil, primero.** Que nada se pise, se corte ni cueste leerlo.
 - **Los dieciséis personajes de primero salen de una máquina de cápsulas,** «El cielo de Salamanca», a cambio de perseidas, la moneda que se gana jugando y con logros. Nunca sale un repetido, no se compra nada y los otros 48 están abiertos para todos.
+- **El duelo viaja en su enlace,** con la parte de quien reta dentro. Las respuestas van por su número en la lista de `datos/salto.js`, así que ahí solo se añade al final.
 - **El perfil no es una cuenta.** El juego no tiene servidor ni guarda datos de nadie: la partida se lleva a otro aparato en un enlace.
 - **Contenido:** solo lo que se da en la carrera, primero y segundo. Los puntos de Lagrange y Noether se quedan. En El gran salto, cuantas más respuestas válidas, mejor.
 - **Transiciones que casi no se noten** y simulaciones a su ritmo natural, sin un pulso artificial.

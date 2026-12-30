@@ -3,14 +3,11 @@ const Perfil = (() => {
   const nombre_ = () => (G.nombre || '').trim(), NOTAS_ = [...BARAJAS.map(b => b.id), 'primero', 'segundo', 'azar'], ent = (x, a, b) => Number.isFinite(+x) ? round(lim(+x, a, b)) : a, esId = x => /^[a-z0-9]{1,8}$/.test(x);
 
   // ---- la partida en un enlace: lo justo, comprimido. Va detrás de la almohadilla, así que el navegador no se lo manda a nadie
-  const pon64 = b => btoa(Array.from(b, x => String.fromCharCode(x)).join('')).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), lee64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
-  const pasa_ = async (b, F, k) => new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new F(k))).arrayBuffer());
   const resumen = () => ({ v: 1, n: nombre_(), s: G.sab, c: Object.fromEntries(BARAJAS.map(b => [b.id, rango(MAZOS[b.id].length, i => G.cartas[b.id]?.[i] ?? '-').join('').replace(/-+$/, '')]).filter(x => x[1])), no: G.notas || {}, sa: G.salto ? { ult: G.salto.ult, racha: G.salto.racha, mejor: G.salto.mejor, veces: G.salto.veces, cob: G.salto.cob } : null, ci: G.cielo });
-  async function empaqueta() { const b = new TextEncoder().encode(JSON.stringify(resumen())); if (typeof CompressionStream !== 'undefined') try { return '1' + pon64(await pasa_(b, CompressionStream, 'deflate-raw')); } catch { /* este navegador no sabe: va sin comprimir */ } return '0' + pon64(b); }
+  const empaqueta = () => Paquete.mete(resumen());
   // al leerla no se da nada por bueno: solo entra lo que tiene sentido
   async function lee(s) {
-    s = String(s).trim().replace(/^.*#partida=/s, ''); if (!/^[01][\w-]{8,20000}$/.test(s)) return null; try {
-      let b = lee64(s.slice(1)); if (s[0] === '1') b = await pasa_(b, DecompressionStream, 'deflate-raw'); if (b.length > 60000) return null; const d = JSON.parse(new TextDecoder().decode(b)); if (d?.v !== 1) return null;
+    const d = await Paquete.saca(String(s).trim().replace(/^.*#partida=/s, '')); if (d?.v !== 1) return null; try {
       const P = { nombre: String(d.n || '').slice(0, 20), sab: Object.hasOwn(SABIOS, d.s) ? d.s : 'einstein', cartas: {}, notas: {}, salto: null, cielo: { t: {}, s: [], l: {}, c: {}, m: {} } }, x = d.ci || {}, K = P.cielo, L = Cielo._.TODOS_.map(q => q[0]);
       for (const q of BARAJAS) { P.cartas[q.id] = {}; [...String(d.c?.[q.id] || '')].slice(0, MAZOS[q.id].length).forEach((r, i) => { if ('012'.includes(r)) P.cartas[q.id][i] = +r; }); }
       for (const k of NOTAS_) if (k in (d.no || {})) P.notas[k] = lim(+d.no[k] || 0, 0, 10); if (d.sa) { const v = ent(d.sa.veces, 0, 9999); P.salto = { ult: ent(d.sa.ult, 0, 99999), racha: ent(d.sa.racha, 0, max(1, v)), mejor: ent(d.sa.mejor, 0, 700), veces: v, cob: ent(d.sa.cob, 0, 99999) }; }

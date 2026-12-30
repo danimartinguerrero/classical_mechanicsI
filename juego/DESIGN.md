@@ -62,6 +62,8 @@ Las referencias son cinco paisajes de pixel art: árboles oscuros que enmarcan, 
 - **Los poderes** ocupan la pantalla entera. Primero, el corte: el personaje la cruza con el nombre y la fórmula. Después, su efecto, que actúa sobre las opciones o el reloj de verdad y cuenta su física. Menos de cuatro segundos, y un toque lo salta.
 - **El botón del poder** lleva la cara asomada y una pila debajo. Con su color cuando está listo; en azul noche, mientras se recarga.
 - **La máquina de cápsulas** es un mueble de piedra de Villamayor con conchas, y en la cúpula, el Cielo de Salamanca: Leo, Sagitario y Escorpio. Detrás, la ciudad de la portada, a oscuras. Las cápsulas caen y ruedan de verdad, y hay dentro tantas como personajes falten.
+- **El Puente Romano** (`puente.js`) está fijo detrás de todo el duelo, con el sol saliendo por la catedral, el toro de piedra sin cabeza, las farolas y las cigüeñas. Entre fases solo se mueve la cámara: a los personajes, al cielo o al río.
+- **Los golpes del duelo** son las cinco estrellas de El gran salto, cada una con su física: la gigante roja suelta gas, el púlsar barre con dos haces, el magnetar enseña sus líneas de campo y la kilonova son dos estrellas que caen en espiral, se funden y sueltan oro. Cuanto más rara, más retroceso, más temblor y más luz.
 - **Las perseidas** son una estrella dorada con la cola azul (`Perseida`, en `cielo.js`). Lo que se gana se dice en un aviso que baja y se va solo, sin tapar nada que haya que tocar. Lo de una carta suelta, con una chispa.
 - **Quien no ha salido aún** es su silueta llena de noche estrellada, con el filo azul.
 - **Los modelos** de las cartas se mueven a su paso natural, sin pulso artificial.
@@ -74,6 +76,7 @@ Las referencias son cinco paisajes de pixel art: árboles oscuros que enmarcan, 
 - Con una carta en la mano, la música se aleja como si sonara en otra sala. Los momentos grandes (posarse en un astro, la nota, ganar la ruleta) la apartan del todo.
 - Los efectos son del decorado: la rana croa, la ruleta suena clavo a clavo y cada científico tiene el suyo. Nada de pitidos de interfaz.
 - La máquina suena a lo que es: monedas de cristal, manivela y trinquete, la cápsula rodando y, al abrirla, la cuerda y las campanas.
+- El duelo es una charrada, con gaita y tamboril, en el modo frigio de la música de la provincia. Los golpes pesan más cuanto más raros son, y la kilonova sube de tono como las ondas gravitatorias de verdad.
 - Los poderes suenan a tráiler: golpe grave al lanzarlos, y luego lo que pide cada uno (hielo, viento, chispas, granos de arena).
 - Nunca suena nada antes del primer toque. Si está apagado, no se descarga.
 
@@ -87,6 +90,6 @@ Las referencias son cinco paisajes de pixel art: árboles oscuros que enmarcan, 
 
 ## Rehacer el arte
 
-Los dibujos salen de los programas de `fuente-arte/` (la máquina, de `deseos.py`). `arma.py` los junta en `arte/` y escribe sus coordenadas en `arte.js`.
+Los dibujos salen de los programas de `fuente-arte/` (la máquina, de `deseos.py`; el puente, de `duelo.py`). `arma.py` los junta en `arte/` y escribe sus coordenadas en `arte.js`.
 
 Las letras van dentro de `fuentes.css`, para que la página y la tarjeta del enlace salgan siempre con la suya. Lo prepara `fuentes.py`, solo con el alfabeto latino; las griegas las sigue sirviendo Google.
