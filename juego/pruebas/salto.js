@@ -85,6 +85,7 @@ corre({}, async (W, ok) => {
       await p.evaluate(() => {
         G.salto.en.t0 = Date.now() - 14000;
         graba();
+        Storage.prototype.setItem = () => {}; // que nada la vuelva a guardar entre esto y la recarga
       });
       await p.reload();
       await p.waitForTimeout(1300);
@@ -96,6 +97,7 @@ corre({}, async (W, ok) => {
       await p.evaluate(() => {
         G.salto.en.t0 = Date.now() - 60000;
         graba();
+        Storage.prototype.setItem = () => {};
       });
       await p.reload();
       await p.waitForTimeout(1300);

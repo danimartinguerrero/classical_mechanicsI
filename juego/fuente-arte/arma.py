@@ -41,9 +41,9 @@ for y, x in zip(*np.nonzero(luz)):
 F = [[int(x), int(y)] for y, x in zip(*np.nonzero(np.abs(u[..., :3].astype(int) - 255).sum(-1) == 0)) if y > 100 and abs(int(u[y - 2 if y > 1 else 0, x, 0]) - 0x4b) < 3]
 # ranas, elenco, naipes, emblemas, lugares, cosmos, rótulo
 S = R + 'svg/'; hoja('rana', [(f'rana{z}{k}', abre(f'{S}{k}-{z}.png')) for z in (62, 40, 26) for k in 'abcde'], 330, None)
-suelta('elenco', abre(R + 'hoja.png'), 220); B = ['mecanica', 'ecuaciones-diferenciales', 'electromagnetismo', 'laboratorio', 'termodinamica', 'electronica', 'ecuaciones', 'azar']
+suelta('elenco', abre(R + 'hoja.png'), 220); B = ['mecanica', 'ecuaciones-diferenciales', 'electromagnetismo', 'laboratorio', 'termodinamica', 'electronica', 'ecuaciones', 'numeros', 'calculo', 'varias', 'algebra', 'geometria', 'fisica1', 'fisica2', 'primero', 'segundo', 'azar']
 for n in B: guarda(abre(R + 'nai/' + n + '.png'), 'naipe-' + n, 64)
-suelta('emblemas', abre(R + 'nai/emblemas.png'), 128)
+suelta('emblemas', abre(R + 'nai/emblemas.png'), 192)
 import lugares as L, relieve; guarda(L.conchas().img(), 'conchas', 32)
 hoja('lugares', [(k, f().img()) for k, f in L.P.items() if k != 'conchas'] + [('r-' + k, L.hecho(k, i).img()) for i, k in enumerate(relieve.E)] + [('r-rana', L.hecho('calavera', 3, rana=True).img())], 400, 128)
 C = R + 'cos/'

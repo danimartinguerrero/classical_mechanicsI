@@ -44,6 +44,7 @@ corre({}, async (W, ok) => {
     },
     async unosContraOtros() {
       const p = await abre('#ruleta');
+      await p.click('#ruRueda [data-v="segundo"]');
       await p.click('#ruEmpieza');
       await p.waitForTimeout(400);
       const nombres = (await estado(p)).J.map(j => j.sab);
@@ -89,6 +90,7 @@ corre({}, async (W, ok) => {
     },
     async enEquipo() {
       const p = await abre('#ruleta');
+      await p.click('#ruRueda [data-v="segundo"]');
       await p.click('#ruModo [data-v="equipo"]');
       await p.click('#ruMas');
       await p.waitForTimeout(200);
@@ -111,6 +113,45 @@ corre({}, async (W, ok) => {
       await p.waitForTimeout(2600);
       ok(/Le habéis ganado/.test(await texto(p, '#ruDice')), 'cuatro medallones: gana el equipo', await texto(p, '#ruDice'));
       await W.foto(p, 'ruleta-equipo');
+    },
+    async cursos() {
+      const p = await abre('#ruleta');
+      const rueda = () => p.evaluate(() => [...document.querySelectorAll('#ruSiete span')].map(e => BARAJAS.find(b => b.corto === e.textContent)?.id));
+      const curso = k => p.evaluate(k => CURSOS[k].L, k);
+      const [uno, dos] = [await curso('primero'), await curso('segundo')];
+      const igual = (a, b) => [...a].sort().join() === [...b].sort().join();
+      const mezclas = [];
+      for (let i = 0; i < 12; i++) {
+        mezclas.push(await rueda());
+        await p.click('#ruSortea');
+      }
+      const bien = L => new Set(L).size === 7 && [3, 4].includes(L.filter(k => uno.includes(k)).length) && L.every(k => uno.includes(k) || dos.includes(k));
+      ok(mezclas.every(bien) && new Set(mezclas.map(String)).size > 6, 'la mezcla: siete distintas, tres o cuatro de cada curso, y al sortear cambian', mezclas.slice(0, 4));
+      await p.click('#ruRueda [data-v="primero"]');
+      ok(igual(await rueda(), uno) && (await p.isHidden('#ruSortea')), 'en Primero entran las siete de primero', await rueda());
+      await p.click('#ruMeta [data-v="7"]');
+      await p.click('#ruEmpieza');
+      await p.waitForTimeout(400);
+      let s = await estado(p);
+      ok(igual(s.rueda, uno), 'y con ellas se juega', s.rueda);
+      for (const k of uno) await juega(p, k, true);
+      await p.waitForTimeout(400);
+      s = await estado(p);
+      ok(s.J.some(j => j.med.every(k => uno.includes(k)) && j.med.length > 2), 'los medallones son de esa rueda', s.J.map(j => j.med));
+      // una partida de antes de que hubiera cursos
+      await p.evaluate(() => {
+        const S = Ruleta._.S;
+        delete S.rueda;
+        S.J.forEach(j => { j.med = ['mecanica']; });
+        G.ruleta = JSON.parse(JSON.stringify(S));
+        delete G.ruAjustes.rueda;
+        delete G.ruAjustes.mezcla;
+        Ruleta.sale();
+        Ruleta.entra();
+        document.getElementById('ruSigue').click();
+      });
+      s = await estado(p);
+      ok(igual(s.rueda, dos), 'una partida de antes sigue con su rueda', s.rueda);
     },
   };
 
@@ -184,6 +225,37 @@ corre({}, async (W, ok) => {
       await p.click('#exReta');
       const c = await p.evaluate(() => navigator.clipboard.readText());
       ok(/He sacado un 10 .*Mecánica, 5 preguntas/.test(c), 'el texto para retar a alguien', c);
+    },
+    async codigos() {
+      const p = await abre('#examen');
+      const r = await p.evaluate(() => {
+        const mal = [];
+        const temas = ['azar', ...BARAJAS.map(b => b.id), ...Object.keys(CURSOS)];
+        for (const [i, tema] of temas.entries())
+          for (const [n, op, niv, resta, semilla] of [[5, 4, 0, false, 1], [40, 5, 0, true, 131071], [12, 5, 2, false, 77777]]) {
+            const c = Examen.cifra({ tema, n, op, niv, resta }, semilla);
+            const d = Examen.descifra(c);
+            if (c.length !== (i > 7 ? 7 : 6)) mal.push([tema, c, 'longitud']);
+            if (!d || d.s !== semilla || d.k.tema !== tema || d.k.n !== n || d.k.op !== op || d.k.niv !== niv || d.k.resta !== resta) mal.push([tema, c, JSON.stringify(d)]);
+          }
+        return { mal, falsos: ['', 'ZZZ', '2ZZZZZZ', 'ABCDEFGH'].filter(c => Examen.descifra(c)) };
+      });
+      ok(!r.mal.length && !r.falsos.length, 'los códigos van y vuelven: seis letras los de siempre, siete los nuevos', r);
+      for (const [t, dice] of [['primero', 'primero'], ['algebra', 'algebra']]) {
+        await p.click(`#exTemas [data-t="${t}"]`);
+        await pon(p, '#exN', 40);
+        await p.click('#exEmpieza');
+        await p.waitForSelector('#exPregunta .opcion');
+        await opcion(p);
+        await sigue(p);
+        await p.evaluate(() => { ruta.sal = 1; location.hash = '#baraja'; });
+        await p.waitForTimeout(300);
+        const ids = await p.evaluate(() => G.medio.L.map(x => x[0]));
+        const L = await p.evaluate(t => CURSOS[t]?.L || [t], t);
+        ok(ids.length === 40 && ids.every(k => L.includes(k)) && new Set(ids).size === L.length, `un examen de ${dice} solo lleva lo suyo`, ids);
+        await p.evaluate(() => { location.hash = '#examen'; });
+        await p.waitForTimeout(400);
+      }
     },
     async aMedias() {
       const p = await abre('#examen', 1280, 800);

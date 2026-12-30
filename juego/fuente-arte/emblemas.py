@@ -1,4 +1,5 @@
-# Emblemas de las siete asignaturas y de la rana (24 × 24), astros de El gran salto y el naipe del azar.
+# Emblemas de las catorce barajas y de la rana (24 × 24), astros de El gran salto y el naipe del azar.
+# La hoja tiene ocho casillas por fila: las siete primeras barajas y la rana, los astros y las siete de primero. `python3 emblemas.py --nuevas ../arte/emblemas.png` solo rehace la tercera.
 import sys; from pincel import *; from logo import R as RANA_, NEG, BLA
 N = 24; OSC = '#1a0f33'; X_, Y_ = lambda t: t.X - 12, lambda t: t.Y - 12
 def disco(t, x, y, r): return np.hypot(t.X - x, t.Y - y) < r
@@ -42,6 +43,51 @@ def electronica():
 @em
 def ecuaciones():
     t = Tela(N, N); M = t.poli([(4.5, 2.5), (19.5, 2.5), (19.5, 7.5), (17, 7.5), (16, 5.8), (10.2, 5.8), (15, 12), (9.6, 18.2), (16.4, 18.2), (17.6, 16.2), (20, 16.2), (19.5, 21.5), (4, 21.5), (4, 19.6), (10.2, 12), (4.5, 4.6)]); t.pon(M, '#d8a8ff'); t.pon(M & ~corre(M, 0, 1), '#ffffff'); t.pon(M & ~corre(M, 1, 0), '#f3e4ff'); t.pon(M & ~corre(M, 0, -1), '#8f6ae0'); t.pon(M & ~corre(M, -1, 0), '#a67ae8'); return orla(t)
+# ---- las de primero
+E1 = {}
+def em1(f): E1[f.__name__] = f; return f
+@em1
+def numeros():                                                  # infinito
+    t = Tela(N, N)
+    for g, C in ((3.1, ('#8a5a20', '#8a5a20')), (2.3, ('#f0b040', '#d8882c')), (1.2, ('#ffe9a0', '#ffc85c'))):
+        for a in np.arange(0, 6.283, .02): d = 1 + math.sin(a) ** 2; x, y = 12 + 9.1 * math.cos(a) / d, 12 + 17 * math.sin(a) * math.cos(a) / d; t.pon(np.hypot(t.X - x + (.5 if g < 2 else 0), t.Y - y + (.6 if g < 2 else 0)) < g * .72, C[int(1.2 < a < 2.9 or 4.4 < a < 6)])
+    return orla(t)
+@em1
+def calculo():                                                  # integral
+    t = Tela(N, N); P = [(16.6, 6), (16.8, 3.6), (15, 2.4), (13, 3.4), (12.2, 6.4), (12, 12), (11.8, 17.6), (11, 20.6), (9, 21.6), (7.2, 20.4), (7.4, 18)]; M = np.zeros((N, N), bool)
+    for (a, b), (c, d) in zip(P, P[1:]):
+        for q in np.linspace(0, 1, 14): x, y = a + (c - a) * q, b + (d - b) * q; M |= np.hypot(t.X - x, (t.Y - y) * .9) < 1.1 + .75 * math.exp(-((y - 12) / 6) ** 2)
+    M |= disco(t, 16.4, 6.2, 2) | disco(t, 7.6, 17.8, 2); t.pon(M, '#4fb8ea'); t.pon(M & ~corre(M, 1, 0), '#e4fbff'); t.pon(M & ~corre(M, 0, 1), '#e4fbff'); t.pon(M & ~corre(M, -1, 0), '#2474b8'); t.pon(M & ~corre(M, 0, -1), '#2474b8'); return orla(t)
+@em1
+def varias():                                                   # un monte con sus curvas de nivel
+    t = Tela(N, N); h = lambda x: 21 - 17 * math.exp(-((x - 10) / 4.7) ** 2) - 8.5 * math.exp(-((x - 18.6) / 3) ** 2)
+    M = np.array([[t.Y[j, i] > h(i + .5) and j < 21 and 1 <= i < 23 for i in range(N)] for j in range(N)]); n = campo(N, N, 5, 3, 4, 2); u = t.Y + 1.6 * np.sin((t.X - 3) * .42); k = np.floor((21.5 - u) / 3.1); t.tonos(M, k, ['#3f6420', '#5f8a2c', '#8cb03c', '#bcd052', '#ece68c', '#fffbe0']); L = M & (k != np.floor((21.5 - corre(u, 0, 1)) / 3.1)) & corre(M, 0, 1); t.pon(L, '#2c4c18'); F = M & ~corre(M, 1, 0) | M & ~corre(M, 0, 1); t.pon(F, '#fffbe0'); t.pon(M & ~corre(M, -1, 0) & (t.X > 10), '#3f6420'); return orla(t)
+@em1
+def algebra():                                                  # una matriz de tres por tres
+    t = Tela(N, N); [t.b(x, y, w, h, c) for x, y, w, h, c in ((2, 2, 2, 20, '#ff9ad0'), (2, 2, 5, 2, '#ff9ad0'), (2, 20, 5, 2, '#d0509c'), (20, 2, 2, 20, '#d0509c'), (17, 2, 5, 2, '#ff9ad0'), (17, 20, 5, 2, '#d0509c'), (2, 2, 1, 19, '#ffe0f2'), (2, 2, 5, 1, '#ffe0f2'), (17, 2, 5, 1, '#ffe0f2'))]
+    for i in range(3):
+        for j in range(3): x, y = 6 + 5 * i, 5 + 5 * j; d = i == j; t.b(x, y, 3, 3, '#ffd98a' if d else '#a83c88'); t.px(x, y, '#ffffff' if d else '#f088c4'); t.px(x + 2, y + 2, '#e89a4a' if d else '#6c2464')
+    return orla(t)
+@em1
+def geometria():                                                # un icosaedro
+    t = Tela(N, N); c = 12, 12; O = [(12 + 10.6 * math.sin(a), 12 - 10.6 * math.cos(a)) for a in np.arange(6) * math.pi / 3]; I = [(12 + 6 * math.sin(a), 12 - 6 * math.cos(a)) for a in (0, 2 * math.pi / 3, 4 * math.pi / 3)]; K = ['#fff0c8', '#f4cc94', '#dca468', '#b87c50', '#8c5844', '#6a4040']
+    for P, k in (((O[0], O[1], I[0]), 1), ((O[1], O[2], I[1]), 4), ((O[2], O[3], I[1]), 5), ((O[3], O[4], I[2]), 4), ((O[4], O[5], I[2]), 2), ((O[5], O[0], I[0]), 0), ((O[1], I[0], I[1]), 2), ((O[3], I[1], I[2]), 4), ((O[5], I[2], I[0]), 0), ((I[0], I[1], I[2]), 1)): t.pon(t.poli(list(P)), K[k])
+    for a, b in ((I[0], I[1]), (I[1], I[2]), (I[2], I[0]), (O[0], I[0]), (O[1], I[0]), (O[5], I[0]), (O[1], I[1]), (O[2], I[1]), (O[3], I[1]), (O[3], I[2]), (O[4], I[2]), (O[5], I[2])): raya(t, [a, b], '#4c2c40')
+    return orla(t)
+@em1
+def fisica1():                                                  # la manzana
+    t = Tela(N, N); M = disco(t, 8.6, 13.4, 6.6) | disco(t, 15.4, 13.4, 6.6) | (np.abs(t.X - 12) < 6) & (t.Y > 13) & (t.Y < 21) | disco(t, 9.4, 16, 6) | disco(t, 14.6, 16, 6); M &= ~(np.hypot(t.X - 12, (t.Y - 6.4) * .9) < 2.1); t.pon(M, '#d8402f'); q = np.hypot(t.X - 9, t.Y - 11.6); t.pon(M & (q < 7.4), '#f0604a'); t.pon(M & (q < 3.6), '#ff9a7a'); t.b(6, 9, 2, 2, '#ffffff'); t.px(6, 12, '#ffd8c8'); t.pon(M & ~corre(M, -1, -1) & (t.X > 10), '#8c2438'); raya(t, [(12, 9), (12, 5), (13.4, 2.4)], '#7a4a34', 1); raya(t, [(11, 8), (11.4, 5)], '#a8704c'); L = t.poli([(13, 6), (16, 2), (22, 2.4), (20, 6.4), (16, 7.6)]); t.pon(L, '#5fae5c'); t.pon(L & ~corre(L, 0, 1), '#b8e88a'); raya(t, [(14, 6), (20, 3.6)], '#2f7046'); return orla(t)
+@em1
+def fisica2():                                                  # el globo
+    t = Tela(N, N); an = lambda y: 8.8 * math.sqrt(max(0, 1 - ((y - 8.4) / 8.2) ** 2)) if y < 9.4 else 8.8 * math.cos(min(1, (y - 9.4) / 8) * 1.2); W_ = np.array([an(y + .5) for y in range(N)])[:, None]; M = (np.abs(t.X - 12) < W_) & (t.Y < 17.4); u = np.arcsin(np.clip((t.X - 12) / np.maximum(W_, .1), -1, 1)); k = np.floor((u + math.pi / 2) / math.pi * 5)
+    for i, (a, b) in enumerate((('#ff9a4c', '#ff9a4c'), ('#fff0c8', '#fff0c8'), ('#f07038', '#f07038'), ('#f4d0a0', '#f4d0a0'), ('#b84428', '#b84428'))): t.pon(M & (k == i), a)
+    t.pon(M & ~corre(M, 1, 1) & (t.X < 12), '#ffd8a0'); F = M & (t.Y > 9) & (t.Y < 11); t.pon(F, '#3c5cb0'); t.pon(F & (np.floor(t.X) % 3 == 0), '#ffe08a'); raya(t, [(9, 17), (10, 20)], '#7a4a34'); raya(t, [(14, 17), (13, 20)], '#7a4a34'); t.b(9, 20, 6, 3, '#b8763c'); t.b(9, 20, 6, 1, '#f0b060'); return orla(t)
+def grupo(hoja, fila, sem):                                     # el naipe de «Todo primero» y «Todo segundo»: los siete emblemas y la rana, sueltos por el cielo
+    import naipes as Z; w, h = Z.W, Z.H; t = Tela(w, h); n1, n2, ra = campo(w, h, 20, 20, 3 + sem, 3), campo(w, h, 7, 7, 4 + sem, 2), racha(w, h, 5 + sem, 6); t.tonos(np.ones((h, w), bool), np.floor(np.clip(t.Y / h * 5 + (ra - .5) * 1.6 + (n1 - .5) * 2, 0, 4)), ['#0c1238', '#121a4c', '#1b2763', '#2c3a80', '#4b478e']); v = (t.X - 28) * (.8 if sem else -.8) + (t.Y - 40) * .5; b = np.exp(-((v + (n1 - .5) * 16) / 13) ** 2) + (n2 - .5) * .5 + (ra - .5) * .2; q = np.digitize(b, [.5, .72, .95]); t.tonos(q > 0, q - 1, ['#3f4f9e', '#5f6cc2', '#8d92e2']); Z.estrellas(t, 46, 5 + sem, 80)
+    for k, (x, y) in enumerate(((3, 1), (30, 0), (16, 14), (2, 27), (31, 27), (16, 41), (2, 54), (30, 55))): c = (0, 1, 2, 3, 4, 7, 5, 6)[k]; o = Tela(N, N); o.a[:] = hoja[(0 if c == 7 else fila) * N:, c * N:][:N, :N]; t.pega(orla(o), x, y)
+    return Z.marco(t, '#2a2f78', None)
+def primera(M):                                                 # la fila de primero, debajo de la hoja que haya
+    o = Tela(N * 8, N * 3); o.a[:N * 2] = M[:N * 2]; [o.pega(f(), i * N, N * 2) for i, f in enumerate(E1.values())]; return o
 def rana(f):                                                    # la rana del logo sin la calavera
     r = np.array(Image.open(f).convert('RGBA')); V = {rgb(c) for c in RANA_.values()} | {rgb(NEG), rgb(BLA)}; m = np.array([[tuple(int(v) for v in p[:3]) in V and p[3] > 0 for p in q] for q in r]); y1 = 22; m[y1:] = False; ve = np.array([[tuple(int(v) for v in p[:3]) in {rgb(c) for c in RANA_.values()} for p in q] for q in r]) & m; ce = ve | corre(ve, 1, 0) | corre(ve, -1, 0) | corre(ve, 0, 1) | corre(ve, 0, -1); m &= ce
     ys, xs = np.nonzero(m); r[~m] = 0; o = r[ys.min():ys.max() + 1, xs.min():xs.max() + 1]; t = Tela(N, N); x, y = (N - o.shape[1]) // 2, (N - o.shape[0]) // 2 + 1; q = t.a[y:y + o.shape[0], x:x + o.shape[1]]; q[o[..., 3] > 0] = o[o[..., 3] > 0]; return orla(t)
@@ -73,6 +119,9 @@ def azar(f):                                                    # octavo naipe: 
     import naipes as Z; w, h = Z.W, Z.H; t = Tela(w, h, '#0f1642'); n1, n2, ra = campo(w, h, 20, 20, 3, 3), campo(w, h, 7, 7, 4, 2), racha(w, h, 5, 6); t.tonos(np.ones((h, w), bool), np.floor(np.clip(t.Y / h * 5 + (ra - .5) * 1.6 + (n1 - .5) * 2, 0, 4)), ['#0c1238', '#121a4c', '#1b2763', '#2c3a80', '#4b478e'])
     v = (t.X - 31) * .8 + (t.Y - 34) * .6; b = np.exp(-((v + (n1 - .5) * 16) / 12) ** 2) + (n2 - .5) * .5 + (ra - .5) * .2; q = np.digitize(b, [.4, .6, .8, .98, 1.12]); t.tonos(q > 0, q - 1, ['#3f4f9e', '#5f6cc2', '#8d92e2', '#c2bff8', '#f3eeff']); Z.estrellas(t, 60, 5, 60); r = np.array(Image.open(f).convert('RGBA')); o = Tela(r.shape[1], r.shape[0]); o.a[:] = r
     M = t.Y > 70 + 3 * np.sin(t.X / 9) + (n2 - .5) * 6; t.pon(M, '#0b0a20'); t.trazos(M, 50, (3, 9), 0., ['#16203e', '#1f3350', '#120f2c'], 4); t.pega(o, (w - o.w) // 2, 32); return Z.marco(t, '#2a2f78', None)
-if __name__ == '__main__':
+if __name__ == '__main__' and sys.argv[1] == '--nuevas':
+    o = primera(np.array(Image.open(sys.argv[2]).convert('RGBA'))).a; C, k = np.unique(o.reshape(-1, 4), axis=0, return_inverse=True); assert len(C) <= 256, len(C)      # con menos de 256 colores se guardan tal cual, sin redondear los que ya había
+    i = Image.fromarray(k.reshape(o.shape[:2]).astype(np.uint8), 'P'); i.putpalette(C.astype(np.uint8).tobytes(), 'RGBA'); i.save(sys.argv[2], optimize=True); [grupo(o, f, g).guarda(sys.argv[2].replace('emblemas', 'naipe-' + n), 64) for g, (f, n) in enumerate(((2, 'primero'), (0, 'segundo')))]
+elif __name__ == '__main__':
     d, s = sys.argv[1:3]; L = [f() for f in E.values()] + [rana(s + '/a-26.png')]; A = [f() for f in ASTROS]; M = Tela(N * 8, N * 2)
-    [M.pega(e, i * N, 0) for i, e in enumerate(L)]; [M.pega(e, i * N, N) for i, e in enumerate(A)]; M.guarda(d + 'emblemas.png'); azar(s + '/a-26.png').guarda(d + 'azar.png')
+    [M.pega(e, i * N, 0) for i, e in enumerate(L)]; [M.pega(e, i * N, N) for i, e in enumerate(A)]; M = primera(M.a); M.guarda(d + 'emblemas.png'); [grupo(M.a, f, g).guarda(d + n + '.png') for g, (f, n) in enumerate(((2, 'primero'), (0, 'segundo')))]; azar(s + '/a-26.png').guarda(d + 'azar.png')

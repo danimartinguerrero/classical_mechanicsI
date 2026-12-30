@@ -97,8 +97,8 @@ corre({ isMobile: true, hasTouch: true }, async (W, ok) => {
       await p.waitForTimeout(900);
       await p.evaluate(() => {
         const S = Ruleta._.S;
-        S.J[S.i].med = ['mecanica', 'termodinamica', 'laboratorio'];
-        Ruleta._.cae('ecuaciones');
+        S.J[S.i].med = S.rueda.slice(0, 3);
+        Ruleta._.cae(S.rueda[3]);
       });
       await p.waitForSelector('.opcion[data-k="0"]');
       await p.waitForTimeout(700);

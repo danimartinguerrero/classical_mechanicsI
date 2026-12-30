@@ -1,7 +1,13 @@
 // La ruleta: en la Plaza Mayor, por turnos. Unos contra otros, o todos contra la calavera.
 const Ruleta = (() => {
-  const RUEDA = ['mecanica', 'termodinamica', 'electronica', 'ecuaciones-diferenciales', 'laboratorio', 'electromagnetismo', 'ecuaciones', 'rana'], TINTA = Object.fromEntries(BARAJAS.map(b => [b.id, b.tono])); TINTA.rana = '#d99a3e';
-  const TODAS = BARAJAS.map(b => b.id), NIV = ['Mezcla', 'Para todos', 'De clase', 'De examen'], VIDAS = 5, SEG = TAU / 8, PUA = TAU / 24, ROCE = .088;
+  // la rueda tiene ocho sectores: siete barajas y la rana. Entran las de un curso o siete al azar de las catorce
+  const ORDEN = { primero: ['calculo', 'geometria', 'varias', 'fisica2', 'algebra', 'numeros', 'fisica1'], segundo: ['mecanica', 'termodinamica', 'electronica', 'ecuaciones-diferenciales', 'laboratorio', 'electromagnetismo', 'ecuaciones'] }; let RUEDA = [...ORDEN.segundo, 'rana'];
+  const TINTA = Object.fromEntries(BARAJAS.map(b => [b.id, b.tono])); TINTA.rana = '#d99a3e';
+  const TODAS = () => RUEDA.slice(0, 7), NIV = ['Mezcla', 'Para todos', 'De clase', 'De examen'], VIDAS = 5, SEG = TAU / 8, PUA = TAU / 24, ROCE = .088;
+  const lejos = (a, b) => { const [p, q] = [a, b].map(k => rgb(TINTA[k])); return hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); };
+  // siete al azar, tres o cuatro de cada curso, y en el orden en que menos se parezcan los colores que se tocan
+  const sortea = () => { const n = 3 + floor(Math.random() * 2), L = [...baraja(ORDEN.primero).slice(0, n), ...baraja(ORDEN.segundo).slice(0, 7 - n)]; let mejor = L, m = -1; for (let i = 0; i < 90; i++) { const o = baraja(L), c = [...o, 'rana'], d = min(...c.map((k, j) => lejos(k, c[(j + 1) % 8]))); if (d > m) { m = d; mejor = o; } } return mejor; };
+  const siete = L => Array.isArray(L) && L.length === 7 && new Set(L).size === 7 && L.every(k => de(k)), entra_ = () => A.rueda === 'mezcla' ? A.mezcla : ORDEN[A.rueda];
   const nueva = () => ({ modo: 'contra', J: [{ sab: G.sab, nom: '' }, { sab: G.sab === 'newton' ? 'einstein' : 'newton', nom: '' }], meta: 4, niv: 0 });
   let A = null, S = null, fase = ''; const W_ = { a: .2, w: 0, dir: 1, def: 0, pasa: false, gira: false, lamp: 0 };
   const nom = j => j.nom.trim() || SABIOS[j.sab].corto, med = j => S.modo === 'equipo' ? S.med : j.med, turno = () => S.J[S.i];
@@ -34,7 +40,7 @@ const Ruleta = (() => {
       for (let x = st.x0, i = 0; x < W; x += 48, i++) { if (K.parp(i * 1.7, .7) > .8) { g.fillStyle = 'rgba(255,240,190,.20)'; g.fillRect(x + 28 - (i % 2) * 22, y - 117, 14, 22); } K.halo(x + 24, y - 45, K.parp(i)); }
       K.titila(16, max(10, y - 190), 6);
       g.save(); g.translate(cx + .5, cy + .5); g.rotate(W_.a); g.drawImage(P.D, -R - .5, -R - .5); if (W_.lamp > t && !W_.gira && W_.k !== undefined && !S?.fin) { g.globalAlpha = .16 + .14 * sin(t * 13); g.fillStyle = '#fff3c0'; g.beginPath(); g.arc(0, 0, R - 9, W_.k * SEG, (W_.k + 1) * SEG); g.arc(0, 0, 24, (W_.k + 1) * SEG, W_.k * SEG, true); g.fill(); g.globalAlpha = 1; } g.restore();
-      RUEDA.forEach((k, i) => { const a = W_.a + (i + .5) * SEG, x = cx + cos(a) * R * .635, y_ = cy + sin(a) * R * .635; Arte.tira(g, 'emblemas', (k === 'rana' ? 7 : TODAS.indexOf(k)) * 24, 0, 24, 24, x - 12, y_ - 12); });
+      RUEDA.forEach((k, i) => { const a = W_.a + (i + .5) * SEG, x = cx + cos(a) * R * .635, y_ = cy + sin(a) * R * .635; const [c, f] = casilla(k); Arte.tira(g, 'emblemas', c * 24, f * 24, 24, 24, x - 12, y_ - 12); });
       for (let i = 0; i < 24; i++) { const a = W_.a + (i + .5) * PUA, x = round(cx + cos(a) * (R - 5)), y_ = round(cy + sin(a) * (R - 5)), on = W_.gira ? (i + floor(t * 11)) % 3 === 0 : W_.lamp > t ? floor(t * 7) % 2 === i % 2 : sin(t * 1.2 + i * 2.4) > -.2; g.fillStyle = on ? '#fff3c0' : '#8a5a3e'; g.fillRect(x - 1, y_ - 1, 3, 3); if (on) { g.fillStyle = 'rgba(255,214,130,.28)'; g.fillRect(x - 3, y_ - 1, 7, 3); g.fillRect(x - 1, y_ - 3, 3, 7); g.fillStyle = '#ffffff'; g.fillRect(x, y_ - 1, 1, 1); } }
       for (let i = 0; i < 24; i++) { const a = W_.a + i * PUA, x = round(cx + cos(a) * (R - 2)), y_ = round(cy + sin(a) * (R - 2)); g.fillStyle = '#2a1230'; g.fillRect(x - 1, y_ - 1, 3, 3); g.fillStyle = '#ffe9b8'; g.fillRect(x - 1, y_ - 1, 2, 2); }
       Arte.tira(g, 'emblemas', 7 * 24, 0, 24, 24, cx - 12, cy - 12);
@@ -92,17 +98,17 @@ const Ruleta = (() => {
     }); Pincel.todo(C); $('ruMas').hidden = A.J.length >= 6; Vistas.E.quien = A.J.map(j => j.sab);
   }
   const guarda_ = () => { G.ruAjustes = A; graba(); };
-  function pintaAjustes() { for (const [id, k] of [['ruModo', 'modo'], ['ruMeta', 'meta'], ['ruNiv', 'niv']]) [...$(id).children].forEach(b => { const on = b.dataset.v === String(A[k]); b.setAttribute('aria-pressed', on); Pincel.pinta(b, on ? 'losa:elegida' : 'losa:noche'); }); $('ruRegla').textContent = A.modo === 'contra' ? 'Quien acierta se lleva el medallón de esa asignatura y vuelve a girar, hasta tres veces. Gana quien reúna antes los que hagan falta.' : `Los medallones son de todos y el turno va pasando. Cada fallo enciende una estrella de la calavera, y con ${VIDAS} gana ella.`; pintaJugadores(); guarda_(); }
+  function pintaAjustes() { for (const [id, k] of [['ruModo', 'modo'], ['ruRueda', 'rueda'], ['ruMeta', 'meta'], ['ruNiv', 'niv']]) [...$(id).children].forEach(b => { const on = b.dataset.v === String(A[k]); b.setAttribute('aria-pressed', on); Pincel.pinta(b, on ? 'losa:elegida' : 'losa:noche'); }); $('ruRegla').textContent = A.modo === 'contra' ? 'Quien acierta se lleva el medallón de esa asignatura y vuelve a girar, hasta tres veces. Gana quien reúna antes los que hagan falta.' : `Los medallones son de todos y el turno va pasando. Cada fallo enciende una estrella de la calavera, y con ${VIDAS} gana ella.`; $('ruSiete').innerHTML = entra_().map(k => `<span>${emblema(k)}${de(k).corto}</span>`).join(''); $('ruSortea').hidden = A.rueda !== 'mezcla'; pintaJugadores(); guarda_(); }
   function monta() {
     if ($('ruModo').children.length) return; const pon = (id, k, L) => L.forEach(([v, n]) => { const b = crea('button', 'losa', n); b.dataset.v = v; b.onclick = () => { A[k] = typeof A[k] === 'number' ? +v : v; pintaAjustes(); }; $(id).append(b); });
-    pon('ruModo', 'modo', [['contra', 'Unos contra otros'], ['equipo', 'Todos contra la calavera']]); pon('ruMeta', 'meta', [[4, 'Cuatro'], [7, 'Los siete']]); pon('ruNiv', 'niv', NIV.map((n, i) => [i, n])); $('ruMas').onclick = () => { const l = Object.keys(SABIOS).filter(k => !A.J.some(j => j.sab === k)); A.J.push({ sab: l[floor(Math.random() * l.length)], nom: '' }); pintaAjustes(); };
-    $('ruEmpieza').onclick = () => { if (A.modo === 'contra' && A.J.length < 2) A.J.push({ sab: A.J[0].sab === 'newton' ? 'einstein' : 'newton', nom: '' }); S = { modo: A.modo, meta: A.meta, niv: A.niv, J: A.J.map(j => ({ ...j, med: [], pod: Poder.nuevo(j.sab, 'ruleta') })), i: 0, racha: 0, med: [], fallos: 0, cola: {}, fin: undefined }; mesa(); }; $('ruSigue').onclick = () => { S = G.ruleta; S.mas = false; S.ult = null; S.J.forEach(j => { j.pod ??= Poder.nuevo(j.sab, 'ruleta'); }); mesa(); };
+    pon('ruModo', 'modo', [['contra', 'Unos contra otros'], ['equipo', 'Todos contra la calavera']]); pon('ruRueda', 'rueda', [['mezcla', 'Mezcla'], ['primero', 'Primero'], ['segundo', 'Segundo']]); $('ruSortea').onclick = () => { A.mezcla = sortea(); pintaAjustes(); }; pon('ruMeta', 'meta', [[4, 'Cuatro'], [7, 'Los siete']]); pon('ruNiv', 'niv', NIV.map((n, i) => [i, n])); $('ruMas').onclick = () => { const l = Object.keys(SABIOS).filter(k => !A.J.some(j => j.sab === k)); A.J.push({ sab: l[floor(Math.random() * l.length)], nom: '' }); pintaAjustes(); };
+    $('ruEmpieza').onclick = () => { if (A.modo === 'contra' && A.J.length < 2) A.J.push({ sab: A.J[0].sab === 'newton' ? 'einstein' : 'newton', nom: '' }); S = { modo: A.modo, rueda: [...entra_()], meta: A.meta, niv: A.niv, J: A.J.map(j => ({ ...j, med: [], pod: Poder.nuevo(j.sab, 'ruleta') })), i: 0, racha: 0, med: [], fallos: 0, cola: {}, fin: undefined }; mesa(); }; $('ruSigue').onclick = () => { S = G.ruleta; S.mas = false; S.ult = null; S.J.forEach(j => { j.pod ??= Poder.nuevo(j.sab, 'ruleta'); }); mesa(); };
   }
   // elegir personaje para alguien: las mismas gradas y el mismo carnet que en «Elige personaje»
   const mira = (id, anima) => { const d = $('ruEscoge'); d._id = id; Elenco.marca($('ruElenco'), id); Elenco.carnet($('ruCarnet'), id, { anima, botones: [['Elegir', 'losa:elegida', () => { A.J[d._i].sab = d._id; d.close(); pintaAjustes(); }], ['Ver su poder', 'losa:noche', () => Ensayo.abre(d._id)]] }); };
   const escoge = i => { Sonido.prepara(); const d = $('ruEscoge'), j = A.J[i]; d._i = i; $('ruPara').textContent = j.nom.trim() ? `Personaje para ${j.nom.trim()}` : `Personaje ${i + 1}`; d.showModal(); d.firstElementChild.scrollTop = 0; Elenco.gradas($('ruElenco'), id => { Sonido.toca(id, { espera: 900 }); mira(id, true); }); mira(j.sab); Pincel.todo(d); $('ruElenco').querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'center' }); };
   const pasa = f => { fase = f; $('ruAjustes').hidden = f !== 'ajustes'; $('ruMesa').hidden = f !== 'mesa'; $('ruVidas').hidden = true; scrollTo(0, 0); };
-  function ajustes() { S = null; pasa('ajustes'); A = G.ruAjustes?.J?.every(j => SABIOS[j.sab]) ? G.ruAjustes : nueva(); monta(); $('ruSigue').hidden = !(G.ruleta && G.ruleta.fin === undefined); pintaAjustes(); Pincel.todo($('ruAjustes')); Vistas.pon($('vRuleta'), 'plaza', { quien: A.J.map(j => j.sab) }); }
+  function ajustes() { S = null; pasa('ajustes'); A = G.ruAjustes?.J?.every(j => SABIOS[j.sab]) ? G.ruAjustes : nueva(); if (!['primero', 'segundo'].includes(A.rueda)) A.rueda = 'mezcla'; if (!siete(A.mezcla)) A.mezcla = sortea(); monta(); $('ruSigue').hidden = !(G.ruleta && G.ruleta.fin === undefined); pintaAjustes(); Pincel.todo($('ruAjustes')); Vistas.pon($('vRuleta'), 'plaza', { quien: A.J.map(j => j.sab) }); }
 
   // ---- la partida
   function nombres(z) { const C = $('ruNombres'); if (!S || P.x?.length !== S.J.length) return; C.innerHTML = S.J.map((j, i) => `<span style="left:${P.x[i] * z}px;top:${(P.pie + 3 + (P.dos && i % 2 ? 9 : 0)) * z}px;width:${P.q * z * (P.dos ? 2 : 1) - 4}px" class="${i === S.i && !S.fin ? 'toca' : ''}">${esc(nom(j))}</span>`).join(''); const L = [...C.children], m = document.createRange(), fila = P.dos ? 2 : 1;
@@ -110,7 +116,7 @@ const Ruleta = (() => {
     const aprieta = () => { const R = L.map(e => { e.style.marginLeft = ''; m.selectNodeContents(e); const r = m.getBoundingClientRect(), d = r.width ? max(0, 5 - r.left) - max(0, r.right - innerWidth + 5) : 0; if (d) e.style.marginLeft = d + 'px'; return [r.left + d, r.right + d]; }); return L.some(e => e.scrollWidth > e.clientWidth + 1) || R.some((r, i) => i >= fila && r[0] < R[i - fila][1] + 4); };
     let k = parseFloat(getComputedStyle(L[0]).fontSize); while (aprieta() && k > 13) { k--; L.forEach(e => { e.style.fontSize = k + 'px'; }); }
   }
-  function mesa() { Sonido.prepara(...S.J.map(j => j.sab)); pasa('mesa'); $('ruMando').classList.toggle('conpoder', S.J.some(j => ANTES[j.sab])); W_.gira = false; W_.lamp = 0; fuegos = []; P.gesto = ''; Vistas.pon($('plaza'), 'mesa'); Pincel.todo($('ruMesa')); dice(); }
+  function mesa() { if (!siete(S.rueda)) S.rueda = [...ORDEN.segundo]; RUEDA = [...S.rueda, 'rana']; Sonido.prepara(...S.J.map(j => j.sab)); pasa('mesa'); $('ruMando').classList.toggle('conpoder', S.J.some(j => ANTES[j.sab])); W_.gira = false; W_.lamp = 0; fuegos = []; P.gesto = ''; Vistas.pon($('plaza'), 'mesa'); Pincel.todo($('ruMesa')); dice(); }
   function dice(t) {
     G.ruleta = S; graba(); const j = turno(), b = $('ruGira'); nombres(Vistas.z || Pincel.px()); { const v = $('ruVidas'); v.hidden = S.modo !== 'equipo'; v.innerHTML = rango(VIDAS, i => `<i class="${i < S.fallos ? 'arde' : ''}">${Icono('estrella', 2)}</i>`).join(''); v.setAttribute('aria-label', `Estrellas encendidas de la calavera: ${S.fallos} de ${VIDAS}`); } if (S.fin !== undefined) return final();
     $('ruDice').textContent = t || (S.racha ? `¡Bien! ${nom(j)} vuelve a girar` : `Le toca a ${nom(j)}`); b.hidden = false; b.disabled = false; b.innerHTML = 'Girar'; Pincel.pinta(b, 'losa:elegida'); $('ruOtra').hidden = true; $('ruMando').classList.remove('fin'); P.gesto = ''; W_.quieto = false; W_.palanca = false; W_.lenta = null;
@@ -139,7 +145,7 @@ const Ruleta = (() => {
     if (fase !== 'mesa' || !S || S.fin !== undefined) return; const j = turno(); if (W_.palanca) return mueve(id); if (id === 'rana') return elige(true); if (med(j).includes(id)) return elige(false, id); pregunta(id);
   }
   function elige(rana, ya, titulo) {
-    Pregunta.suelta(); const j = turno(), L = TODAS.filter(k => !med(j).includes(k)), due = k => rana && S.modo === 'contra' ? S.J.filter(x => x !== j && x.med.includes(k)).sort((a, b) => b.med.length - a.med.length)[0] : null;
+    Pregunta.suelta(); const j = turno(), L = TODAS().filter(k => !med(j).includes(k)), due = k => rana && S.modo === 'contra' ? S.J.filter(x => x !== j && x.med.includes(k)).sort((a, b) => b.med.length - a.med.length)[0] : null;
     abre(cabecera(titulo ? PODERES.copernico.n : rana ? 'Ha salido la rana' : `Ya ${S.modo === 'contra' ? 'tienes' : 'tenéis'} ${de(ya).corto}`) + `<h2>${rana ? 'Elige la asignatura que quieras' : 'Elige una de las que faltan'}</h2>${rana ? `<p class="nota">${S.modo === 'contra' ? 'Si aciertas, te llevas el medallón. Si lo tiene un rival, se lo quitas.' : 'Si aciertas, además se apaga una estrella de la calavera.'}</p>` : ''}<div class="lista-as">${L.map(k => { const r = due(k); return `<button type="button" class="losa" data-p="losa:noche" data-k="${k}">${emblema(k)}<span>${de(k).corto}${r ? `<small>La tiene ${esc(nom(r))}</small>` : ''}</span></button>`; }).join('')}</div>`, 'elige');
     $('ruDentro').querySelectorAll('[data-k]').forEach(b => { b.onclick = () => { const r = due(b.dataset.k); pregunta(b.dataset.k, rana, r); }; });
   }
@@ -155,7 +161,7 @@ const Ruleta = (() => {
     } });
   }
   // un medallón más, el que se diga o uno al azar de los que falten
-  function gana(j, id) { const L = TODAS.filter(k => !med(j).includes(k)), k = id && L.includes(id) ? id : baraja(L)[0]; if (!k || med(j).length >= S.meta) return null; med(j).push(k); return k; }
+  function gana(j, id) { const L = TODAS().filter(k => !med(j).includes(k)), k = id && L.includes(id) ? id : baraja(L)[0]; if (!k || med(j).length >= S.meta) return null; med(j).push(k); return k; }
   const lider = () => S.J.filter(x => x !== turno() && x.med.some(k => !turno().med.includes(k))).sort((a, b) => b.med.length - a.med.length)[0];
   // lo que un poder puede hacerle a la partida
   const mesa_ = (id, rana, robo, p, e) => ({
@@ -169,7 +175,7 @@ const Ruleta = (() => {
     calienta() { if (S.modo === 'equipo') { S.fallos = max(0, S.fallos - 1); return 'Y se apaga una estrella de la calavera.'; } const r = lider(); if (!r) return ''; const k = baraja(r.med.filter(x => !turno().med.includes(x)))[0]; r.med = r.med.filter(x => x !== k); turno().med.push(k); return `Y le quitas a ${nom(r)} el de ${de(k).corto}.`; },
   });
   function cierra() {
-    const j = turno(); if (S.sale) { const f = S.sale; S.sale = null; return f(); } if (S.mas && med(j).length < S.meta) { S.mas = false; const L = TODAS.filter(k => !med(j).includes(k)); return pregunta(L[floor(Math.random() * L.length)], false, null, { regalo: true }); }
+    const j = turno(); if (S.sale) { const f = S.sale; S.sale = null; return f(); } if (S.mas && med(j).length < S.meta) { S.mas = false; const L = TODAS().filter(k => !med(j).includes(k)); return pregunta(L[floor(Math.random() * L.length)], false, null, { regalo: true }); }
     const d = $('ruPanel'), u = S.ult; d.close(); Sonido.baja(false); Pregunta.suelta(); S.mas = false; S.ult = null; let t;
     if (med(j).length >= S.meta) { S.fin = true; S.gana = S.modo === 'equipo' ? S.J.map((_, i) => i) : [S.i]; } else if (S.J.some(x => x.med.length >= S.meta)) { S.fin = true; S.gana = [S.J.findIndex(x => x.med.length >= S.meta)]; } else if (!u) t = `Ahora sí: gira ${nom(j)}`; else if (u === 'gira') t = `${nom(j)} vuelve a girar`;
     else if (S.modo === 'equipo') { if (S.fallos >= VIDAS) { S.fin = false; S.gana = null; } else { S.i = (S.i + 1) % S.J.length; t = `${{ mal: 'Fallo', sigue: 'Salvado' }[u] || 'Medallón para el equipo'}. Le toca a ${nom(turno())}`; } }

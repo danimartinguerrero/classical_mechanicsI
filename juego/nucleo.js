@@ -7,7 +7,16 @@ const BARAJAS = [
   { id: 'termodinamica', n: 'Termodinámica', corto: 'Termodinámica', sab: 'boltzmann', d: 'Calor, trabajo y desorden, desde una taza de café hasta un horno lleno de luz.', mesa: '#4f1026', tono: '#a32c40', N: '#2b0913', A: '#82bbff', B: '#ff7f63', C: '#ffd27a', T: '#fff0ef' },
   { id: 'electronica', n: 'Instrumentación Electrónica', corto: 'Electrónica', sab: 'tesla', d: 'Cómo se ve, se filtra y se amplía una señal con cuatro piezas y un osciloscopio.', mesa: '#0b3a2c', tono: '#1f7050', N: '#07281c', A: '#7fd6f5', B: '#ff8a70', C: '#ffe08a', T: '#ecfbf2' },
   { id: 'ecuaciones', n: 'Ecuaciones y símbolos', corto: 'Ecuaciones y símbolos', sab: 'noether', d: 'Las fórmulas y los garabatos de las pizarras. Aquí la carta enseña el símbolo y hay que decir qué es.', mesa: '#28244e', tono: '#5a4f94', N: '#15171d', A: '#8fc2ff', B: '#ff8674', C: '#f8dc93', T: '#f3f2ee' },
+  { id: 'numeros', n: 'Conjuntos, sucesiones y series', corto: 'Sucesiones y series', sab: 'gauss', d: 'Listas que no se acaban, sumas que tampoco y la forma de saber si llegan a alguna parte.', mesa: '#4a3410', tono: '#956d18', N: '#251a0a', A: '#8cc8ff', B: '#ff8f6a', C: '#ffe08a', T: '#fff6e2' },
+  { id: 'calculo', n: 'Cálculo en una variable', corto: 'Cálculo', sab: 'euler', d: 'Cuánto cambia algo y cuánto se acumula: derivadas, integrales y el puente que las une.', mesa: '#0c3a5e', tono: '#2071a5', N: '#08243c', A: '#84d6ff', B: '#ff8a74', C: '#ffdf8e', T: '#ecf8ff' },
+  { id: 'varias', n: 'Cálculo en varias variables', corto: 'Varias variables', sab: 'lagrange', d: 'Montes, valles y corrientes: el cálculo cuando hay más de una dirección en la que moverse.', mesa: '#2f4312', tono: '#5f7a1c', N: '#182408', A: '#8fd4e8', B: '#ff9068', C: '#f2e27c', T: '#f7fbe6' },
+  { id: 'algebra', n: 'Álgebra Lineal', corto: 'Álgebra Lineal', sab: 'hamilton', d: 'Flechas, matrices y espacios enteros que se doblan, se aplastan y se parten en trozos.', mesa: '#561a44', tono: '#b03b83', N: '#2e0d26', A: '#92c8ff', B: '#ff8a8a', C: '#ffd890', T: '#fff0f8' },
+  { id: 'geometria', n: 'Geometría, métricas y tensores', corto: 'Geometría y tensores', sab: 'hilbert', d: 'Con qué se miden las distancias y los ángulos, también donde la regla de siempre no sirve.', mesa: '#4a3226', tono: '#8a6648', N: '#271a14', A: '#8cc6f0', B: '#ff8c66', C: '#fbd792', T: '#fdf3e8' },
+  { id: 'fisica1', n: 'Física\u00a0I', corto: 'Física\u00a0I', sab: 'chatelet', d: 'Lo que se cae, lo que choca, lo que rueda y lo que da vueltas alrededor de otra cosa.', mesa: '#22394a', tono: '#4f6a86', N: '#131f2a', A: '#8ed0ff', B: '#ff8670', C: '#ffdb90', T: '#eef5fa' },
+  { id: 'fisica2', n: 'Física\u00a0II', corto: 'Física\u00a0II', sab: 'joule', d: 'Líquidos, gases y calor: por qué flota un barco, hierve una olla y enfría una nevera.', mesa: '#6a3012', tono: '#b85c1c', N: '#341708', A: '#8ccaff', B: '#ff7a5c', C: '#ffd97e', T: '#fff4e8' },
 ];
+// El orden de la lista es para siempre: de él salen los códigos de examen y la casilla de cada emblema. Lo que se ve, va por cursos
+const CURSOS = { primero: { n: 'Todo primero', d: 'De primero', L: BARAJAS.slice(7).map(b => b.id) }, segundo: { n: 'Todo segundo', d: 'De segundo', L: BARAJAS.slice(0, 7).map(b => b.id) } };
 const NIVELES = ['Para romper el hielo', 'Te sonará', 'Hay que pensar', 'Cosa de físicos', 'Suerte con estas'], RES = ['No la sabía', 'A medias', 'Acertada'];
 const $ = i => document.getElementById(i), esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const crea = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.innerHTML = h; if (t === 'button') e.type = 'button'; return e; };
@@ -116,7 +125,8 @@ const Icono = (() => {
   return (n, k = 2) => { const F = D[n].split('/'), w = max(...F.map(f => f.length)), h = F.length; let d = ''; F.forEach((f, y) => { for (const m of f.matchAll(/#+/g)) d += `M${m.index} ${y}h${m[0].length}v1h-${m[0].length}z`; }); return `<svg class="ico" viewBox="0 0 ${w} ${h}" width="${w * k}" height="${h * k}" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="${d}"/></svg>`; };
 })();
 document.querySelectorAll('[data-i]').forEach(e => { if (e.tagName === 'SPAN') e.innerHTML = Icono(e.dataset.i); });
-const emblema = (id, cl = '') => `<i class="emb ${cl}" style="--c:${id === 'rana' ? 7 : BARAJAS.findIndex(b => b.id === id)};--f:0" aria-hidden="true"></i>`, astro = (k, cl = '') => `<i class="emb ${cl}" style="--c:${k};--f:1" aria-hidden="true"></i>`;
+const casilla = id => { const i = id === 'rana' ? 7 : BARAJAS.findIndex(b => b.id === id); return id === 'rana' || i < 7 ? [i, 0] : [i - 7, 2]; };        // la hoja: siete barajas y la rana, los astros y las siete de primero
+const emblema = (id, cl = '') => { const [c, f] = casilla(id); return `<i class="emb ${cl}" style="--c:${c};--f:${f}" aria-hidden="true"></i>`; }, astro = (k, cl = '') => `<i class="emb ${cl}" style="--c:${k};--f:1" aria-hidden="true"></i>`;
 
 // ---- el pincel: cada botón, letrero o panel se pinta a mano, a trazos, según su tamaño
 const Pincel = (() => {

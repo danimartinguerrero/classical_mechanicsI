@@ -11,7 +11,7 @@ Las pasa todas en unos seis minutos y al final dice cuáles han salido mal. `nod
 | Prueba | Qué comprueba |
 |---|---|
 | `datos.js` | El contenido: cartas, preguntas, respuestas, personajes y fórmulas bien escritos y con todas sus piezas. Tarda un segundo: es la primera que hay que pasar al añadir algo |
-| `cartas.js` | Las 288 cartas, en móvil y en ordenador: la cara, las dos explicaciones, la fórmula y cómo quedan en la mesa |
+| `cartas.js` | Las 526 cartas, en móvil y en ordenador: la cara, las dos explicaciones, la fórmula y cómo quedan en la mesa |
 | `modelos.js` | El modelo de cada carta, con los mandos como vienen, al mínimo y al máximo |
 | `pantallas.js` | Todas las pantallas en cinco tamaños: lo que se sale, se corta o se pisa, letra pequeña y botones pequeños |
 | `preguntas.js` | Las preguntas de test, tal como se ven |

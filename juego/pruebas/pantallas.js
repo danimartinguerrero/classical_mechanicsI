@@ -113,6 +113,8 @@ corre({ reducedMotion: 'reduce' }, async (W, ok) => {
         await p.evaluate(() => { for (let i = 0; i < 48; i++) if (i % 3 !== 1) G.cartas.ecuaciones[i] = i % 3; });
         await va('#ecuaciones');
         await mira('02-mesa', 500);
+        await va('#geometria');
+        await mira('02-mesa-primero', 500);
         await va('#mecanica-31');
         await mira('03-carta');
         await toca('#grande');
@@ -139,13 +141,15 @@ corre({ reducedMotion: 'reduce' }, async (W, ok) => {
         await p.evaluate(() => { ruta.sal = 1; });
         await va('#ruleta');
         await mira('10-ruleta');
+        await toca('#ruRueda [data-v="primero"]');
+        await mira('10-ruleta-primero');
         await toca('#ruMas');
         await toca('#ruMas');
         await toca('#ruEmpieza');
         await mira('11-plaza', 600);
         await p.evaluate(() => Ruleta._.cae('rana'));
         await mira('12-rana', 500);
-        await toca('#ruDentro [data-k="termodinamica"]');
+        await toca('#ruDentro [data-k]');
         await p.waitForSelector('#ruPreg .opcion');
         await mira('13-pregunta', 400);
         await toca('#ruPreg .opcion');
@@ -179,5 +183,5 @@ corre({ reducedMotion: 'reduce' }, async (W, ok) => {
     await p.context().close();
   });
 
-  for (const t of tamanos) ok(!R[t].length && vistas[t] === 19, `${vistas[t]} pantallas a ${t.replace('x', ' × ')}`, [...new Set(R[t])].join('\n          '));
+  for (const t of tamanos) ok(!R[t].length && vistas[t] === 21, `${vistas[t]} pantallas a ${t.replace('x', ' × ')}`, [...new Set(R[t])].join('\n          '));
 });

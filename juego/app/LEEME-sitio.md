@@ -1,6 +1,6 @@
 # Eppur si croa
 
-El juego de Física de la rana de Salamanca: 288 cartas, un examen, una ruleta para jugar con amigos y un salto al día que llega hasta el borde del universo. Con 48 personajes, cada uno con su poder.
+El juego de Física de la rana de Salamanca: 526 cartas, un examen, una ruleta para jugar con amigos y un salto al día que llega hasta el borde del universo. Con 48 personajes, cada uno con su poder.
 
 **Se juega aquí:** __EN__
 

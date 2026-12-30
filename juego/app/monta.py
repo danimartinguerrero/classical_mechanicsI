@@ -4,7 +4,7 @@
 import os, re, sys, json, glob, shutil, hashlib, base64; from urllib.parse import urlparse
 A = os.path.dirname(os.path.abspath(__file__)) + '/'; J = os.path.normpath(A + '..') + '/'; R = sys.argv[1:]
 EN = R.pop(R.index('--en') + 1) if '--en' in R else 'https://eppursicroa.github.io/'; R = [r for r in R if r != '--en']; S = os.path.abspath(R[0] if R else A + 'sitio') + '/'; assert EN.startswith('https://') and EN.endswith('/'), 'La dirección va con https:// delante y / al final'
-QUE = 'El juego de Física de la rana de Salamanca: 288 cartas, un examen, una ruleta para jugar con amigos y un salto al día. Con 48 personajes, cada uno con su poder. Gratis y en español.'
+QUE = 'El juego de Física de la rana de Salamanca: 526 cartas, un examen, una ruleta para jugar con amigos y un salto al día. Con 48 personajes, cada uno con su poder. Gratis y en español.'
 BUSCA = 'Eppur si croa: el juego de Física de la rana de Salamanca'
 if os.path.isdir(S): assert os.path.exists(S + 'sw.js') or not os.listdir(S), f'{S} no parece un sitio montado por aquí'; [shutil.rmtree(S + f) if os.path.isdir(S + f) else os.remove(S + f) for f in os.listdir(S) if f != '.git']
 def cambia(s, *L):

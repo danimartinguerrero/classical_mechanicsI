@@ -30,7 +30,10 @@ const MIDE = async tema => {
 };
 
 corre({ reducedMotion: 'reduce' }, async (W, ok) => {
-  const temas = ['mecanica', 'ecuaciones-diferenciales', 'electromagnetismo', 'laboratorio', 'termodinamica', 'electronica', 'ecuaciones'];
+  const q = await W.nueva(360, 740);
+  await q.goto(W.u);
+  const temas = await q.evaluate(() => BARAJAS.map(b => b.id));
+  await q.context().close();
   let n = 0;
   await reparte(4, temas.flatMap(t => [[t, 360, 740], [t, 1280, 800]]), async ([t, ancho, alto]) => {
     const p = await W.nueva(ancho, alto, { hasTouch: ancho < 800, isMobile: ancho < 800 });

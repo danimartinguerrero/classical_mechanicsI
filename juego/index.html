@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Eppur si croa</title>
-<meta name="claude:search" content="Juego de Física en pixel art, ambientado en Salamanca. Tiene cuatro modos: una baraja de 288 cartas boca abajo con explicación y simulación, un examen tipo test a medida, una ruleta por asignaturas para jugar con amigos y El gran salto, un reto diario en el que puntúa más la respuesta menos obvia. Se juega con uno de 48 personajes, de Arquímedes a Hawking, y cada uno tiene un poder propio con su animación. Tiene música en cada lugar y se puede silenciar. Cubre Mecánica, Ecuaciones Diferenciales, Electromagnetismo I, Laboratorio, Termodinámica, Instrumentación Electrónica y símbolos.">
+<meta name="claude:search" content="Juego de Física en pixel art, ambientado en Salamanca. Tiene cuatro modos: una baraja de 526 cartas boca abajo con explicación y simulación, un examen tipo test a medida, una ruleta por asignaturas para jugar con amigos y El gran salto, un reto diario en el que puntúa más la respuesta menos obvia. Se juega con uno de 48 personajes, de Arquímedes a Hawking, y cada uno tiene un poder propio con su animación. Tiene música en cada lugar y se puede silenciar. Cubre los dos primeros cursos de Física: de primero, sucesiones y series, cálculo en una y en varias variables, Álgebra Lineal, geometría y tensores, Física I y Física II; de segundo, Mecánica, Ecuaciones Diferenciales, Electromagnetismo I, Laboratorio, Termodinámica, Instrumentación Electrónica y, de los dos, ecuaciones y símbolos.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1033">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -23,7 +23,7 @@
   <a id="miSabio" href="#elenco"><span id="miNombre"></span></a>
   <button type="button" id="gramola" data-son></button>
   <nav id="letrero" aria-label="Modos de juego">
-    <a href="#baraja" data-p="cartel:der"><b>La baraja</b><span>288 cartas boca abajo</span></a>
+    <a href="#baraja" data-p="cartel:der"><b>La baraja</b><span>526 cartas boca abajo</span></a>
     <a href="#examen" data-p="cartel:der"><b>El examen</b><span>Tipo test, a tu medida</span></a>
     <a href="#ruleta" data-p="cartel:der"><b>La ruleta</b><span>Con y contra amigos</span></a>
     <a href="#salto" data-p="cartel:der"><b>El gran salto</b><span>El reto de cada día</span></a>
@@ -151,7 +151,7 @@
     <div class="cuerpoPag">
       <button type="button" class="losa grandota" data-p="losa:elegida" id="ruSigue">Seguir la partida que dejasteis</button>
       <div class="ajustes">
-        <div class="resto"><h2 id="hModo">¿Cómo jugáis?</h2><div id="ruModo" role="group" aria-labelledby="hModo"></div><p id="ruRegla"></p><h2 id="hMeta">Medallones para ganar</h2><div id="ruMeta" role="group" aria-labelledby="hMeta"></div><h2 id="hRuNiv">Dificultad</h2><div id="ruNiv" role="group" aria-labelledby="hRuNiv"></div></div>
+        <div class="resto"><h2 id="hModo">¿Cómo jugáis?</h2><div id="ruModo" role="group" aria-labelledby="hModo"></div><p id="ruRegla"></p><h2 id="hRueda">¿Qué entra en la rueda?</h2><div id="ruRueda" role="group" aria-labelledby="hRueda"></div><div id="ruSiete"></div><button type="button" class="plano" id="ruSortea">Sortear otras siete</button><h2 id="hMeta">Medallones para ganar</h2><div id="ruMeta" role="group" aria-labelledby="hMeta"></div><h2 id="hRuNiv">Dificultad</h2><div id="ruNiv" role="group" aria-labelledby="hRuNiv"></div></div>
         <div class="resto"><h2>¿Quién juega?</h2><p class="nota" id="ruAyuda">Toca un personaje para cambiarlo y pon el nombre si quieres. Os vais pasando el móvil.</p><div id="ruJugadores"></div><button type="button" class="plano" id="ruMas">Añadir a alguien</button><button type="button" class="losa grandota" data-p="losa:elegida" id="ruEmpieza">A la plaza</button></div>
       </div>
     </div>
@@ -212,6 +212,13 @@
 <script src="sims/elec.js"></script>
 <script src="sims/elec2.js"></script>
 <script src="sims/ecu.js"></script>
+<script src="sims/num.js"></script>
+<script src="sims/cal.js"></script>
+<script src="sims/var.js"></script>
+<script src="sims/alg.js"></script>
+<script src="sims/geo.js"></script>
+<script src="sims/fis1.js"></script>
+<script src="sims/fis2.js"></script>
 <script src="cartas/mec.js"></script>
 <script src="cartas/edo.js"></script>
 <script src="cartas/em.js"></script>
@@ -219,7 +226,15 @@
 <script src="cartas/termo.js"></script>
 <script src="cartas/elec.js"></script>
 <script src="cartas/ecu.js"></script>
+<script src="cartas/num.js"></script>
+<script src="cartas/cal.js"></script>
+<script src="cartas/var.js"></script>
+<script src="cartas/alg.js"></script>
+<script src="cartas/geo.js"></script>
+<script src="cartas/fis1.js"></script>
+<script src="cartas/fis2.js"></script>
 <script src="datos/preguntas.js"></script>
+<script src="datos/preguntas-1.js"></script>
 <script src="arte.js"></script>
 <script src="nucleo.js"></script>
 <script src="poderes.js"></script>

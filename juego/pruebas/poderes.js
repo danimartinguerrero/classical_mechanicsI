@@ -33,7 +33,7 @@ const JUEGAN = {
         // se empieza con un código, como si lo mandara un amigo
         Examen.entra();
         await ms(5);
-        $('exClave').value = Examen.cifra({ tema: uno(['mecanica', 'termodinamica', 'electromagnetismo']), n: 8, op: 4 + Math.round(Math.random()), niv: 0, resta: Math.random() < 0.5 }, Math.floor(Math.random() * 131072));
+        $('exClave').value = Examen.cifra({ tema: uno(['mecanica', 'calculo', 'electromagnetismo', 'fisica2']), n: 8, op: 4 + Math.round(Math.random()), niv: 0, resta: Math.random() < 0.5 }, Math.floor(Math.random() * 131072));
         $('exCodigo').requestSubmit();
         await ms(30);
         let usos = 0;
@@ -92,7 +92,7 @@ const JUEGAN = {
     const $ = i => document.getElementById(i);
     const uno = L => L[Math.floor(Math.random() * L.length)];
     const R = [];
-    const SECTORES = ['mecanica', 'termodinamica', 'electronica', 'ecuaciones-diferenciales', 'laboratorio', 'electromagnetismo', 'ecuaciones', 'rana'];
+    let SECTORES = [];
     const decide = async () => {
       for (let i = 0; i < 8; i++) {
         const P = Pregunta.viva;
@@ -115,12 +115,13 @@ const JUEGAN = {
         const mal = [];
         const dicho = [];
         const premios = [];
-        G.ruAjustes = { modo: como, J: [{ sab, nom: 'Ana' }, { sab: 'newton', nom: 'Bea' }, { sab: 'curie', nom: 'Leo' }], meta: 7, niv: 0 };
+        G.ruAjustes = { modo: como, rueda: uno(['primero', 'segundo', 'mezcla']), J: [{ sab, nom: 'Ana' }, { sab: 'newton', nom: 'Bea' }, { sab: 'curie', nom: 'Leo' }], meta: 7, niv: 0 };
         Ruleta.entra();
         await ms(20);
         $('ruEmpieza').click();
         await ms(60);
         const _ = Ruleta._;
+        SECTORES = [..._.S.rueda, 'rana'];
         let usos = 0;
         let pasos = 0;
         let dobles = 0;

@@ -3,12 +3,13 @@ const Baraja = (() => {
   let sec = null, abierta = null, M = null;
   const est = id => G.cartas[id];
   const cuenta = id => { const v = Object.entries(est(id)); return { vistas: v.length, puntos: v.reduce((s, [i, r]) => s + MAZOS[id][i].n * r / 2, 0) }; };
+  const conGuion = t => esc(t).replace('Desigualdad', 'Desigual&shy;dad');        // el guion automático no deja sílabas de tres letras, y entera no cabe en el móvil
   const pts = x => String(x).replace('.', ',') + (x === 1 ? ' punto' : ' puntos');
 
-  // ---- los siete mazos
+  // ---- los mazos, por cursos
   function montaMazos() {
-    const L = $('mazos'); if (!L.children.length) BARAJAS.forEach(b => { const a = crea('a', 'mazo', `<span class="monton"><i></i><i></i><img src="arte/naipe-${b.id}.png" alt="" width="62" height="86"></span><b>${b.corto === 'Electromagnetismo' ? 'Electro&shy;magnetismo' : b.corto}</b><small></small>`); a.href = '#' + b.id; a.setAttribute('aria-label', b.n); L.append(a); });
-    let v = 0, p = 0, T = 0; BARAJAS.forEach((b, i) => { const c = cuenta(b.id), N = MAZOS[b.id].length; v += c.vistas; p += c.puntos; T += N; L.children[i].querySelector('small').textContent = c.vistas ? `${c.vistas} de ${N} abiertas` : N + ' cartas'; });
+    const Z = $('mazos'), M_ = {}; if (!Z.children.length) [[CURSOS.primero.d, CURSOS.primero.L], [CURSOS.segundo.d, CURSOS.segundo.L.filter(k => k !== 'ecuaciones')], ['De los dos', ['ecuaciones']]].forEach(([t, I]) => { const L = crea('div', 'fila'); Z.append(crea('h2', '', t), L); I.map(de).forEach(b => { const a = crea('a', 'mazo', `<span class="monton"><i></i><i></i><img src="arte/naipe-${b.id}.png" alt="" width="62" height="86"></span><b>${b.corto === 'Electromagnetismo' ? 'Electro&shy;magnetismo' : b.corto}</b><small></small>`); a.href = '#' + b.id; a.setAttribute('aria-label', b.n); a.dataset.b = b.id; L.append(a); }); }); Z.querySelectorAll('.mazo').forEach(a => { M_[a.dataset.b] = a; });
+    let v = 0, p = 0, T = 0; BARAJAS.forEach(b => { const c = cuenta(b.id), N = MAZOS[b.id].length; v += c.vistas; p += c.puntos; T += N; M_[b.id].querySelector('small').textContent = c.vistas ? `${c.vistas} de ${N} abiertas` : N + ' cartas'; });
     $('total').textContent = v ? `Lleváis ${v} de ${T} cartas y ${pts(p)}.` : 'Una carta acertada vale tantos puntos como su nivel. Si se queda a medias, la mitad.';
   }
 
@@ -18,9 +19,9 @@ const Baraja = (() => {
   const entalla = () => { const e = $('titulo'); e.style.fontSize = ''; let k = parseFloat(getComputedStyle(e).fontSize); while (k > 26 && e.scrollWidth > e.clientWidth) e.style.fontSize = --k + 'px'; };
   function pintaNaipe(b, i, nuevo) {
     const c = MAZOS[sec][i], r = est(sec)[i]; b.className = 'naipe' + (r === undefined ? '' : ' vista'); if (!nuevo) b.style.animation = 'none';
-    if (r === undefined) { b.innerHTML = ''; delete b.dataset.p; delete b.dataset.r; b.setAttribute('aria-label', `Carta boca abajo ${i - MAZOS[sec].findIndex(x => x.n === c.n) + 1}, nivel ${c.n}`); return; }
-    b.dataset.r = r; b.setAttribute('aria-label', `${c.t}. ${RES[r]}`); b.innerHTML = `<span class="n${c.c ? ' eq' : ''}">${c.c ? tex(c.c) : esc(c.t)}</span><span class="r">${Icono(['no', 'menos', 'si'][r], 1.5)}<span class="solo">${RES[r]}</span></span>`; Pincel.pinta(b, 'frente:' + de(sec).tono);
-    if (c.c && encoge(b.querySelector('.n'), [b.clientWidth - 24, b.clientHeight - 58]) < .5) b.querySelector('.n').outerHTML = `<span class="n">${esc(c.t)}</span>`;
+    if (r === undefined) { b.innerHTML = ''; delete b.dataset.p; delete b.dataset.r; b.setAttribute('aria-label', `Carta boca abajo ${MAZOS[sec].slice(0, i + 1).filter(x => x.n === c.n).length}, nivel ${c.n}`); return; }
+    b.dataset.r = r; b.setAttribute('aria-label', `${c.t}. ${RES[r]}`); b.innerHTML = `<span class="n${c.c ? ' eq' : ''}">${c.c ? tex(c.c) : conGuion(c.t)}</span><span class="r">${Icono(['no', 'menos', 'si'][r], 1.5)}<span class="solo">${RES[r]}</span></span>`; Pincel.pinta(b, 'frente:' + de(sec).tono);
+    if (c.c && encoge(b.querySelector('.n'), [b.clientWidth - 24, b.clientHeight - 58]) < .5) b.querySelector('.n').outerHTML = `<span class="n">${conGuion(c.t)}</span>`;
     if (!c.c && c.t.length > 22) { const n = b.querySelector('.n'), h = b.clientHeight - 30 - b.querySelector('.r').offsetHeight; let k = parseFloat(getComputedStyle(n).fontSize); while (k > 14 && n.offsetHeight > h) n.style.setProperty('font-size', --k + 'px', 'important'); }
   }
   function marcador() { const c = cuenta(sec), N = MAZOS[sec].length; $('marca').textContent = c.vistas ? `${c.vistas} de ${N} cartas, ${pts(c.puntos)}` : N + ' cartas por descubrir'; $('limpia').hidden = !c.vistas; $('azar').hidden = c.vistas === N; seguro(false); }
@@ -30,7 +31,7 @@ const Baraja = (() => {
       const f = crea('section', 'nivelfila'), z = crea('div', 'cartas'); f.append(crea('div', 'rotulo', `<h2>Nivel ${n}</h2><p>${NIVELES[n - 1]}</p>`), z); T.append(f); let k = 0;
       MAZOS[id].forEach((c, i) => { if (c.n !== n) return; const q = crea('button', 'naipe'); q.style.setProperty('--i', n < 3 ? k++ : 0); q.dataset.i = i; z.append(q); pintaNaipe(q, i, true); q.addEventListener('click', () => ve(`#${id}-${i + 1}`)); });
     }
-    const O = $('otras'); O.textContent = ''; BARAJAS.forEach(x => { if (x.id !== id) { const a = crea('a', '', `${emblema(x.id)}<span>${x.corto}</span>`); a.href = '#' + x.id; O.append(a); } }); marcador(); entalla(); dondeva();
+    const O = $('otras'); O.textContent = ''; [...CURSOS.primero.L, ...CURSOS.segundo.L].map(de).forEach(x => { if (x.id !== id) { const a = crea('a', '', `${emblema(x.id)}<span>${x.corto}</span>`); a.href = '#' + x.id; O.append(a); } }); marcador(); entalla(); dondeva();
   }
   const naipe = i => $('tablero').querySelector(`[data-i="${i}"]`);
   let armado = false; const seguro = x => { armado = x; $('limpia').textContent = x ? 'Pulsa otra vez para borrar' : 'Empezar de nuevo'; };

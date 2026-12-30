@@ -1,4 +1,4 @@
-# Siete cartas pintadas, 56 × 80: cada asignatura es un cuadrito con su física dentro.
+# Catorce cartas pintadas, 56 × 80: cada baraja es un cuadrito con lo suyo dentro. Con --nuevas=a,b solo guarda esas.
 import sys; from pincel import *
 W, H = 56, 80; P = {}
 def carta(f): P[f.__name__] = f; return f
@@ -85,6 +85,91 @@ def ecuaciones():                                              # constelaciones 
     def fig(Q, cerr=False): linea(t, Q, L_, 1, cerr); [destello(t, x, y, O, 1) for x, y in Q]
     fig([(8, 9), (24, 8), (16, 23)], True); fig([(48, 8), (43, 6), (40, 11), (39, 20), (38, 29), (35, 33), (31, 31)]); fig([(23, 32), (8, 32), (17, 41), (8, 51), (24, 51)]); fig([(36, 42), (49, 41)]); fig([(40, 42), (38, 56)]); fig([(46, 42), (46, 54), (49, 56)])
     monte(t, 70, 4, 16, 6, '#241f4a', '#8a78b8'); monte(t, 75, 2, 10, 9, '#0c0a20', '#4a3f78'); b = Tela(W, H); b.pon(b.poli([(19, 66), (31, 59), (33, 62), (21, 69)]), '#0c0a20'); linea(b, [(25, 66), (20, 76)], '#0c0a20'); linea(b, [(25, 66), (30, 76)], '#0c0a20'); linea(b, [(25, 66), (25, 77)], '#0c0a20'); t.pega(b); linea(t, [(20, 65), (30, 59)], '#b8a0e0'); b = Tela(W, H); b.b(14, 68, 3, 6, '#0c0a20'); b.b(14, 65, 3, 3, '#0c0a20'); t.pega(b); t.px(17, 65, '#b8a0e0'); t.px(17, 69, '#b8a0e0'); return t
+# ---- las de primero
+@carta
+def numeros():                                                 # un claustro que mengua arco a arco y nunca llega a la luz
+    vx, vy = 28, 37; r = RNG(8); t = lienzo(['#d8903c', '#f4c05c', '#ffe08c', '#fff6cc'], 6, 1., 5, .9, (vx, vy, 13, 1.)); O = ['#22121c', '#3c2020', '#603420', '#8c5226', '#b87830', '#dca444']; C = ['#3a2020', '#5a3020', '#84501f', '#b0722c', '#d8993c', '#f0c060']; L = ['#a8662c', '#d08a38', '#eeae4c', '#ffcc70', '#ffe49c', '#fff6cc']
+    for k in range(5, -1, -1):
+        e = .66 ** k; A = 23. * e; B = 16. * e; c = vy - 6 * e; y0 = vy + 40 * e; hueco = np.where(t.Y < c, np.hypot((t.X - vx) / A, (t.Y - c) / (A * 1.12)) < 1, np.abs(t.X - vx) < A) & (t.Y < y0); fuera = (np.abs(t.X - vx) < A / .66 + 1.5) & (t.Y > c - A * 1.12 / .66 - 3) & (t.Y < y0) if k else np.ones((H, W), bool); M = fuera & ~hueco
+        ra = racha(W, H, 20 + k, 3); t.pon(M, O[k]); t.pon(M & (ra > .74), C[k]); an = M & (corre(hueco, 1, 0) | corre(hueco, -1, 0) | corre(hueco, 0, -1) | corre(hueco, 0, 1)); t.pon(an, L[k])
+        if k < 3:
+            for a in np.linspace(.12, 3.02, 11 if k < 2 else 7): linea(t, [(vx + math.cos(a) * (A + 1), c - math.sin(a) * (A * 1.12 + 1)), (vx + math.cos(a) * (A + 5 * e), c - math.sin(a) * (A * 1.12 + 5 * e))], '#1a0e18' if not k else O[k - 1])
+            for s in (-1, 1): t.b(vx + s * (A + 2.6 * e) - 3.4 * e, c, 6.8 * e, max(1, 2.4 * e), L[k]); t.b(vx + s * (A + 2.6 * e) - 3.4 * e, y0 - 4 * e, 6.8 * e, max(1, 2 * e), L[k]); [t.px(vx + s * (A + 2 * e), y, C[k] if y % 3 else L[k]) for y in range(int(c + 3), int(y0 - 4 * e))]
+    u = np.clip((t.Y - vy - 3) / 37, 0, 1); S = (t.Y > vy + 40 * .66 ** 5) & (np.abs(t.X - vx) < 23 * (t.Y - vy) / 40 + .4); t.tonos(S, np.floor((1 - u) * 4.4 + (racha(W, H, 9, 5) - .5) * 1.6), ['#4a2a20', '#84501f', '#c8843a', '#f4c05c', '#fff0b0']); [t.b(vx - 23 * .66 ** k, vy + 40 * .66 ** k, 46 * .66 ** k, 1, '#5a3020' if k < 2 else '#a8662c') for k in range(1, 4)]
+    D = np.hypot(t.X - vx, t.Y - vy); t.pon(D < 2.5, '#ffffff'); destello(t, vx, vy, '#ffffff', 4); [t.px(vx + r.normal(0, 6), vy + r.normal(0, 9), '#ffffff') for _ in range(14)]
+    for a, b, w, h, c in ((20, 73, 17, 2, '#22121c'), (22, 68, 12, 5, '#2f7046'), (21, 70, 2, 3, '#25583c'), (33, 70, 2, 3, '#25583c'), (23, 65, 4, 4, '#3f8a50'), (29, 65, 4, 4, '#3f8a50'), (25, 67, 6, 5, '#25583c')): t.b(a, b, w, h, c)
+    [t.px(x, y, '#d8f49a') for x, y in ((23, 64), (24, 64), (25, 64), (30, 64), (31, 64), (32, 64), (22, 67), (33, 67), (26, 66), (27, 66), (28, 66))]; return t
+@carta
+def calculo():                                                 # la ciudad de Riemann: cada torre sube hasta la curva
+    t = lienzo(['#0a2c58', '#0f4078', '#17609c', '#2888bc', '#58b4d4', '#a8e0e4'], 9, .92); estrellas(t, 26, 4, 24); f = lambda x: 45 - 17 * math.exp(-((x - 17) / 9.5) ** 2) - 25 * math.exp(-((x - 43) / 8.5) ** 2) + 5 * math.sin(x / 9); r = RNG(5)
+    n = bulto(W, H, 17, 6, 3); M = (np.abs(t.Y - 50) < 6 + 9 * (n - .5)) & (n > .42); t.pon(M, '#84cadc'); t.filo(M, 0, -1, '#e4fbf4', .8, 4)
+    monte(t, 60, 4, 15, 3, '#1d6c9c', '#7cc8dc')
+    for i in range(8):
+        x = i * 7; y = min(f(x + .5), f(x + 6.5), f(x + 3.5)); y = max(f(x + .5), f(x + 6.5)); O = ['#0a2348', '#0d2b56'][i % 2]; t.b(x, y, 7, 80 - y, O); t.b(x, y, 7, 1, '#5cb0dc'); t.b(x, y, 1, 80 - y, '#1c5a94')
+        for j in range(int(y) + 3, 76, 4):
+            for a in (2, 4): r.random() < .62 and t.b(x + a, j, 1, 2, ['#ffd98a', '#ffe9b0', '#ffb45c', '#2f7fb4'][int(r.integers(4))])
+    Q = [(x / 4, f(x / 4)) for x in range(-2, 226)]; linea(t, [(a, b - 1) for a, b in Q], '#bfeef4'); linea(t, Q, '#ffffff'); linea(t, [(a, b + 1) for a, b in Q], '#ffd98a'); x0 = 29; [t.px(x, f(x) - 2, '#ffffff') for x in range(0, 56, 5)]
+    x0 = 9.5; d = (f(x0 + .1) - f(x0 - .1)) / .2; linea(t, [(x0 - 9, f(x0) - 9 * d), (x0 + 15, f(x0) + 15 * d)], '#ff9a6c'); destello(t, x0, f(x0), '#ffffff', 2); t.b(x0 - 1, f(x0) - 1, 3, 3, '#ff7f5c'); t.px(x0, f(x0), '#fff3d0'); t.pon(np.hypot(t.X - 28, t.Y - 11) < 4.6, '#fff6d8'); t.pon(np.hypot(t.X - 30, t.Y - 9.6) < 4, '#0a2c58'); return t
+@carta
+def varias():                                                  # un mapa de curvas de nivel que se ha puesto de pie
+    t = lienzo(['#3c5a1c', '#6c8a2c', '#a8b840', '#e4d868', '#fff0a0'], 7, .42); D = np.hypot(t.X - 40, t.Y - 17); t.pon(D < 5.4, '#fffbe0'); t.trazos(t.Y < 24, 22, (4, 12), 0., ['#fff6c0', '#c8cc58', '#e4d868'], 5); monte(t, 27, 5, 15, 6, '#6f8c34', '#e8e084'); h = lambda x, y: 20 * np.exp(-((x - 15) / 13) ** 2 - ((y - 20) / 19) ** 2) + 13 * np.exp(-((x - 45) / 11) ** 2 - ((y - 31) / 16) ** 2) + 2.2 * np.sin(x / 7 + y / 9)
+    R = ['#1c3414', '#2c4c18', '#43681e', '#648628', '#8fa636', '#c0c44c', '#ece078']; top = np.full(W, 999.); ra = racha(W, H, 4, 4); Z = np.full((H, W), -99.)
+    for v in np.arange(66, -1, -.15):
+        x = np.arange(W) + .5; a = h(x, v); y = 26 + v * .86 - a
+        for i in range(W):
+            if y[i] < top[i]:
+                for j in range(int(max(0, math.ceil(y[i]))), int(min(H, math.ceil(top[i] if top[i] < 900 else H)))): g = h(x[i] + .6, v) - h(x[i] - .6, v); Z[j, i] = a[i]; t.px(i, j, R[int(np.clip(a[i] / 3.6 + .8 - g * .9 + (ra[j, i] - .5) * 1., 0, 6))])
+                top[i] = y[i]
+    q = np.floor(Z / 2.9); V = Z > -90; K = V & ((q != corre(q, 0, -1)) & corre(V, 0, -1) | (q != corre(q, -1, 0)) & corre(V, -1, 0) & (np.abs(Z - corre(Z, -1, 0)) < 3)); t.pon(K, '#e8e48c'); t.pon(K & (Z > 9), '#fffbd0'); t.pon(K & (Z < 2.5), '#8fa636'); C_ = V & ~corre(V, 0, 1); t.pon(C_, '#fffbd0')
+    Q = []; x, y = 19., 25.
+    for _ in range(420): gx, gy = (h(x + .1, y) - h(x - .1, y)) / .2, (h(x, y + .1) - h(x, y - .1)) / .2; n = math.hypot(gx, gy) + .02; x -= gx / n * .16; y -= gy / n * .16 - .05; Q.append((x, 26 + y * .86 - h(x, y)))
+    Q = [q for q in Q if q[1] < H + 4]; linea(t, Q, '#ff8a5c'); destello(t, *Q[0], '#ffd0a0', 1); t.b(Q[0][0] - 1, Q[0][1] - 1, 3, 3, '#ff6a4c'); r = RNG(2)
+    for _ in range(13): x, y = r.uniform(0, 56), r.uniform(70, 80); [t.px(x + a, y - b, c) for a, b, c in ((0, 0, '#12240e'), (0, 1, '#1c3414'), (0, 2, '#43681e'), (1, 1, '#8fa636'))]
+    return t
+@carta
+def algebra():                                                 # un campo plantado en filas y columnas: una matriz al atardecer
+    t = lienzo(['#3c1250', '#6c1e6c', '#a83484', '#e05a90', '#ff9a94', '#ffd8a8'], 5, .46); estrellas(t, 18, 6, 14, ('#ffffff', '#ffd0ec')); hy = 34; D = np.hypot(t.X - 20, t.Y - 29); t.pon(D < 6, '#fff4cc'); n = bulto(W, H, 15, 8, 3)
+    for y0, c, l in ((14, '#8c2c7c', '#ff9ab0'), (22, '#c8488c', '#ffd0b8')): M = (np.abs(t.Y - y0) < 3 + 8 * (n - .55)) & (corre(n, 3, 0) > .5); t.pon(M, c); t.filo(M, 0, 1, l, .8, 3)
+    monte(t, 32, 3, 12, 4, '#7a2470', '#ffb0a0'); S = t.Y > hy; u = (t.Y - hy) / (H - hy); t.tonos(S, np.floor(u * 4 + (racha(W, H, 6, 4) - .5) * 1.4), ['#8c2c78', '#6a2068', '#4c1658', '#301046']); r = RNG(4); vx = 33
+    for i in range(20, -1, -1):
+        e = 1 / (1 + .27 * i); y = hy + 43 * e
+        for j in range(-22, 23):
+            x = vx + j * 13.5 * e; a = max(1, 7.4 * e); luz = np.hypot(x - 20, y - 40) < 13
+            if e > .24: t.b(x - a / 2 - .5, y + a * .2, a + 1, a * .45, '#22093a'); t.pon(np.hypot(t.X - x, (t.Y - y + a * .3) * 1.1) < a * .56, '#d8408c' if (i + j) % 3 else '#a8348c'); t.pon(np.hypot(t.X - x + a * .14, (t.Y - y + a * .45) * 1.1) < a * .33, '#ff8ab0' if (i + j) % 3 else '#d878c8'); t.px(x - a * .2, y - a * .5, '#ffe4d8')
+            else: t.px(x, y, '#ffd0b0' if luz else '#e8609c' if r.random() < .75 else '#a8348c')
+    b = Tela(W, H); b.b(44, 25, 2, 10, '#2a0c3c'); b.b(41, 23, 8, 3, '#2a0c3c'); b.pon(np.hypot(b.X - 45, (b.Y - 20) * 1.1) < 5.4, '#4c1658'); b.pon(np.hypot(b.X - 43.4, (b.Y - 18.6) * 1.1) < 3.4, '#8c2c78'); t.pega(b, 0, 4); [t.px(a, c + 4, '#ff9ab0') for a, c in ((41, 17), (42, 16), (43, 16), (40, 19), (44, 17))]; return t
+@carta
+def geometria():                                               # una pirámide, su sombra y un compás de estrellas
+    t = lienzo(['#1c1638', '#3a2648', '#6c4050', '#a46450', '#d89860', '#f8d090'], 6, .62); estrellas(t, 44, 8, 30); cx, cy = 28, 48
+    for R_, c, q in ((41, '#c8a8c0', .34), (33, '#e8d0b0', .5)): [t.px(cx + R_ * math.cos(a), cy - R_ * math.sin(a), c) for a in np.arange(.35, 2.8, .7 / R_) if (a * 20) % 2 < 1.5]; [destello(t, cx + R_ * math.cos(a), cy - R_ * math.sin(a), '#ffe9b0', 1) for a in np.linspace(.7, 2.45, 6 if R_ > 40 else 4)]
+    monte(t, 48, 3, 20, 3, '#8a5444', '#f0b878'); n = campo(W, H, 5, 2, 7, 3); ap = (25, 19); L = t.poli([ap, (2, 58), (33, 62)]); S = t.poli([ap, (33, 62), (54, 55)]); y = t.Y
+    t.tonos(L, np.floor(3.4 + (n - .5) * 5 - (y - 20) * .02), ['#a87048', '#c89058', '#e4b070', '#f8d090', '#ffe9b8']); t.tonos(S, np.floor(1.6 + (n - .5) * 4), ['#3c2438', '#523040', '#6c4048', '#84504c'])
+    for k in range(1, 14): v = k / 14; a, b_, c = (25 - 23 * v, 19 + 39 * v), (25 + 8 * v, 19 + 43 * v), (25 + 29 * v, 19 + 36 * v); r = RNG(k); [t.px(a[0] + (b_[0] - a[0]) * q, a[1] + (b_[1] - a[1]) * q, '#a87048') for q in np.linspace(0, 1, 40) if r.random() < .7]; [t.px(b_[0] + (c[0] - b_[0]) * q, b_[1] + (c[1] - b_[1]) * q, '#34203a') for q in np.linspace(0, 1, 34) if r.random() < .7]
+    linea(t, [ap, (33, 62)], '#ffe9b8'); destello(t, *ap, '#fff6d8', 3); A = y > 55; A &= ~(L | S); ra = racha(W, H, 5, 6); t.tonos(A, np.floor((y - 55) / 25 * 3 + (ra - .5) * 1.8), ['#f0b878', '#d89860', '#b87850', '#905848', '#6c4048']); M = t.poli([(33, 62), (54, 55), (62, 61), (62, 72)]); t.pon(M & ~S, '#54304a'); t.pon(M & ~S & (ra > .7), '#6c4058')
+    _, q = monte(t, 71, 4, 26, 8, '#8a5444', '#f8d090'); monte(t, 76, 3, 17, 12, '#4c2c40', '#c88858'); r = RNG(3)
+    for i in range(3): x, y0 = 9 + i * 6, 70 - i; b = Tela(W, H); b.b(x, y0, 4, 2, '#2a1830'); b.b(x + 1, y0 - 1, 1, 1, '#2a1830'); b.b(x + 4, y0 - 2, 1, 2, '#2a1830'); b.b(x + 4, y0 - 2, 2, 1, '#2a1830'); b.b(x, y0 + 2, 1, 2, '#2a1830'); b.b(x + 3, y0 + 2, 1, 2, '#2a1830'); t.pega(b)
+    return t
+@carta
+def fisica1():                                                 # la manzana y la luna, que caen las dos
+    t = lienzo(['#0c1c2c', '#14304a', '#214a68', '#3a6c88', '#6c9cac', '#b0ccc8'], 8, .95); estrellas(t, 30, 7, 40); D = np.hypot(t.X - 41, t.Y - 15); n = campo(W, H, 6, 5, 4, 3); t.pon((D < 12) & (n > .4), '#2c5a78'); t.pon(D < 9, '#c8dcd8'); t.pon(D < 8, '#f0f6e4'); t.pon((D < 8) & (n < .42), '#bcd0cc'); t.pon((D < 8) & (np.hypot(t.X - 39, t.Y - 13) > 8), '#a4bcc0')
+    [t.px(41 + 33 * math.cos(a) * 1.0, 15 + 33 * math.sin(a), '#8fb4c0') for a in np.arange(1.75, 3.2, .024) if (a * 30) % 2 < 1.1]; monte(t, 58, 4, 16, 5, '#2c5870', '#a0c4c4'); monte(t, 64, 3, 12, 9, '#1a3c54', '#5c8ca0'); r = RNG(6)
+    b = Tela(W, H); T_ = '#101c28'; b.pon(b.poli([(4, 76), (8, 60), (8, 38), (5, 26), (10, 26), (13, 40), (13, 62), (19, 77)]), T_); linea(b, [(11, 42), (20, 31), (29, 27)], T_, 3); linea(b, [(9, 36), (3, 26), (0, 18)], T_, 3); linea(b, [(20, 32), (21, 22), (26, 16)], T_, 2); t.pega(b); [t.px(12 + (y - 40) * .02, y, '#5c8ca0') for y in range(40, 72) if r.random() < .75]
+    H_ = np.zeros((H, W), bool)
+    for x, y, a in ((6, 12, 12), (19, 10, 10), (28, 21, 8), (3, 26, 7), (13, 22, 9), (25, 29, 5)): H_ |= np.hypot(t.X - x, (t.Y - y) * 1.15) < a
+    H_ = hoja_borde(H_, 4, .5); g = eq(campo(W, H, 5, 4, 12, 3)); d = hasta(H_, .7, -.4, 14); t.pon(H_, '#123038'); t.pon(H_ & (g > .4), '#1c4844'); t.pon(H_ & (g > .62) & (d < 9), '#2f6c54'); t.pon(H_ & (g > .74) & (d < 5), '#5c9c68'); t.pon(H_ & (d <= 1.2) & (g > .3), '#b0d8a0'); t.pon(H_ & (g < .1), '#0a1c28')
+    for x, y in ((8, 17), (22, 14), (15, 27), (27, 24), (3, 9)): t.pon(np.hypot(t.X - x, t.Y - y) < 1.9, '#d8483c'); t.px(x - 1, y - 1, '#ffb090')
+    for k, y in enumerate((36, 39, 43, 48)): t.b(33, y, 1, 1 + k // 2, '#a0c4c4'); t.b(36, y - 1, 1, 1 + k // 2, '#6c9cac')
+    t.pon(np.hypot(t.X - 35, t.Y - 54) < 4.4, '#101c28'); t.pon(np.hypot(t.X - 35, t.Y - 54) < 3.6, '#d8483c'); t.pon(np.hypot(t.X - 34, t.Y - 53) < 2.2, '#ff7a5c'); t.px(33, 52, '#ffe0c8'); linea(t, [(35, 50), (36, 48)], '#101c28'); t.b(37, 49, 2, 1, '#7cc865')
+    M = t.Y > 72 + 2 * campo(W, 1, 9, 1, 3, 2)[0][None]; t.pon(M, '#0c1a24'); [[t.px(x + .1 * j * s, 74 - j, c) for j in range(int(r.integers(2, 6)))] for x, s, c in ((r.uniform(0, 56), r.choice([-1, 1]), ['#0c1a24', '#1c4844', '#2f6c54'][int(r.integers(3))]) for _ in range(46))]; [t.b(x, y, 3, 2, '#b83c38') or t.px(x, y, '#ff9a7c') for x, y in ((26, 74), (45, 75))]; return t
+@carta
+def fisica2():                                                 # un globo: aire caliente que pesa menos que el frío
+    t = lienzo(['#5c2048', '#98344c', '#d85c40', '#f89048', '#ffc468', '#ffeaa4'], 3, .78); n = bulto(W, H, 18, 9, 3); r = RNG(9); f = eq(campo(W, H, 7, 4, 6, 3))
+    for y0, a, O, C, L, k in ((49, 14, '#d8643c', '#f08c4c', '#ffe4a0', 0), (59, 13, '#a43c48', '#c85444', '#ffb068', 5)): M = (t.Y > y0 - (corre(n, k, 0) - .5) * a * 1.6) & (t.Y < 72); d = hasta(M, .2, -1, 9); t.pon(M, O); t.pon(M & (f > .5), C); t.pon(M & (d < 1.4 + 3 * f ** 2), L)
+    A = t.Y > 67; t.tonos(A, np.floor((t.Y - 67) / 13 * 3 + (racha(W, H, 4, 6) - .5) * 2), ['#c04c48', '#8c3450', '#5c2048', '#38163c']); t.trazos(A, 24, (3, 9), 0., ['#ffc468', '#f08c4c', '#ffeaa4'], 7); cx, cy = 28, 25; v = np.clip((t.Y - cy) / 20, -1, 1); an = np.where(t.Y < cy + 3, 17 * np.sqrt(np.clip(1 - ((t.Y - cy - 3) / 19) ** 2, 0, 1)), 17 * np.cos(np.clip((t.Y - cy - 3) / 17.5, 0, 1) * 1.18)); M = (np.abs(t.X - cx) < an) & (t.Y > cy - 16) & (t.Y < cy + 20); u = np.arcsin(np.clip((t.X - cx) / np.maximum(an, .1), -1, 1)); g = np.floor((u + math.pi / 2) / math.pi * 7)
+    for k in range(7): c = ['#fff0c0', '#e8503c'][k % 2]; o = ['#e8b888', '#9c2c40'][k % 2]; q = M & (g == k); t.pon(q, c); t.pon(q & (u + (campo(W, H, 5, 7, 5, 2) - .5) * .9 > .55), o); t.pon(q & (k % 2 == 1) & (u + (f - .5) * .5 < -.5), '#ff8054')
+    F_ = M & (np.abs(t.Y - cy - 4) < 2.4); t.pon(F_, '#3c4c8c'); t.pon(F_ & (u > .5), '#28305c'); t.pon(F_ & (np.abs(t.Y - cy - 4) < .8) & (np.floor(t.X) % 4 < 2), '#ffd98a'); t.pon((corre(M, 1, 0) | corre(M, -1, 0) | corre(M, 0, 1) | corre(M, 0, -1)) & ~M, '#4c1838'); t.b(24, 46, 8, 1, '#4c1838'); [linea(t, [(cx + s * 4, 46), (cx + s * 3, 53)], '#4c1838') for s in (-1, 1)]
+    t.b(27, 47, 2, 4, '#ffc040'); t.b(27, 48, 2, 2, '#ffffff'); t.b(24, 53, 9, 6, '#4c1838'); t.b(25, 54, 7, 4, '#b8763c'); t.b(25, 55, 7, 1, '#e8a85c'); t.b(26, 51, 4, 3, '#3f8a50'); t.px(26, 50, '#7cc865'); t.px(29, 50, '#7cc865'); t.px(28, 52, '#25583c')
+    [t.px(x, y, '#4c1838') for x, y in ((8, 34), (9, 35), (10, 34), (7, 33), (11, 33), (47, 40), (48, 41), (49, 40), (50, 39), (46, 39))]; return t
 def marco(t, tono, claro):                                      # canto de cartulina con las esquinas mordidas
     o = Tela(W + 6, H + 6); o.b(0, 0, W + 6, H + 6, '#1a1030'); o.b(1, 1, W + 4, H + 4, '#fff1d0'); o.b(1, H + 3, W + 4, 2, '#e0b890'); o.b(W + 4, 1, 1, H + 4, '#e0b890'); o.b(2, 2, W + 2, H + 2, tono); o.pega(t, 3, 3)
     for x in (0, W + 5):
@@ -94,9 +179,10 @@ def marco(t, tono, claro):                                      # canto de cartu
     for x, y in ((3, 3), (W + 2, 3), (3, H + 2), (W + 2, H + 2)): o.px(x, y, tono)
     for x, y in ((1, 1), (W + 4, 1), (1, H + 4), (W + 4, H + 4)): o.px(x, y, '#1a1030')
     return o
-TONOS = dict(mecanica='#1f3a94', ecuaciones_diferenciales='#6a2f84', electromagnetismo='#0f6268', laboratorio='#a03c34', termodinamica='#821f32', electronica='#124a35', ecuaciones='#403868')
-hechas = lambda: {n.replace('_', '-'): marco(f(), TONOS[n], None) for n, f in P.items()}
+TONOS = dict(mecanica='#1f3a94', ecuaciones_diferenciales='#6a2f84', electromagnetismo='#0f6268', laboratorio='#a03c34', termodinamica='#821f32', electronica='#124a35', ecuaciones='#403868', numeros='#8a5a20', calculo='#17609c', varias='#4c6c20', algebra='#8c2c78', geometria='#84543c', fisica1='#2c5670', fisica2='#a84428')
+hechas = lambda solo=None: {n.replace('_', '-'): marco(f(), TONOS[n], None) for n, f in P.items() if not solo or n in solo}
 if __name__ == '__main__':
-    if sys.argv[1].endswith('/'): [c.guarda(sys.argv[1] + n + '.png') for n, c in hechas().items()]
+    solo = next((a[9:].split(',') for a in sys.argv if a.startswith('--nuevas=')), None)
+    if sys.argv[1].endswith('/'): [c.guarda(sys.argv[1] + ('naipe-' if solo else '') + n + '.png', 64 if solo else None) for n, c in hechas(solo).items()]
     else:
-        L = list(hechas().values()); M = Tela(66 * 4 + 4, 92 * 2, '#141230'); [M.pega(c, 4 + 66 * (i % 4), 4 + 90 * (i // 4)) for i, c in enumerate(L)]; i = M.img().convert('RGB'); i.resize((i.width * 6, i.height * 6), 0).save(sys.argv[1])
+        L = list(hechas(solo).values()); M = Tela(66 * 4 + 4, 92 * -(-len(L) // 4), '#141230'); [M.pega(c, 4 + 66 * (i % 4), 4 + 90 * (i // 4)) for i, c in enumerate(L)]; i = M.img().convert('RGB'); i.resize((i.width * 6, i.height * 6), 0).save(sys.argv[1])

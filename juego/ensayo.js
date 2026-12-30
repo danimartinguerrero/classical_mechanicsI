@@ -2,7 +2,7 @@
 const Ensayo = (() => {
   let sab = '', pod = null, sale = null, avisa = '';
   const caja = () => $('ensayo'), una = (id, n, menos) => { const L = PREGUNTAS[id].filter(p => p.n === n && p !== menos), p = L[floor(Math.random() * L.length)] || PREGUNTAS[id][0]; return { id, p }; };
-  const alguna = () => una(BARAJAS[floor(Math.random() * (BARAJAS.length - 1))].id, 1);
+  const alguna = () => { const L = BARAJAS.filter(b => b.id !== 'ecuaciones'); return una(L[floor(Math.random() * L.length)].id, 1); };
   // lo mismo que hace la mesa del examen, pero sin examen
   const mesa = q => ({
     modo: 'prueba', sab, pod, otra: ({ id, n }) => una(id, n, q.p), cambia: (x, e) => pon({ ...x, ...e }), puesta: () => 3, frio: () => '',
