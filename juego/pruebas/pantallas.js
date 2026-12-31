@@ -1,8 +1,8 @@
-// Pasa por todas las pantallas a cada tamaño y busca lo que se sale, se corta o se pisa, letra de menos de 13 px y botones de menos de 44 px.
+// Pasa por todas las pantallas a cada tamaño y busca lo que se sale, se corta o se pisa, letra de menos de 13 px, la que no se lee sobre su fondo y botones de menos de 44 px.
 //   node pantallas.js                            los cinco tamaños de siempre
 //   node pantallas.js 412x915,320x568            otros
 //   FOTOS=/tmp/fotos node pantallas.js 390x844   además, una captura de cada pantalla
-const { corre, reparte } = require('./comun.js');
+const { corre, reparte, LETRAS } = require('./comun.js');
 
 const TAMANOS = '360x640,390x844,768x1024,844x390,1280x800';
 
@@ -93,7 +93,7 @@ corre({ reducedMotion: 'reduce' }, async (W, ok) => {
     p.setDefaultTimeout(9000);
     const mira = async (nombre, ms = 260) => {
       await p.waitForTimeout(ms);
-      for (const x of await p.evaluate(AUDITA)) R[t].push(`[${nombre}] ${x}`);
+      for (const x of [...(await p.evaluate(AUDITA)), ...(await p.evaluate(LETRAS))]) R[t].push(`[${nombre}] ${x}`);
       vistas[t]++;
       await W.foto(p, `${t}-${nombre}`);
     };

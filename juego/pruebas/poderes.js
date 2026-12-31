@@ -2,7 +2,7 @@
 //   node poderes.js examen | ruleta | salto [parte de 0 a 3]     sin parte, las cuatro a la vez
 //   DETALLE=1 node poderes.js salto 0                            además, lo que dice cada poder
 //   QUIENES=jekyll,nemo node poderes.js examen                   solo esos
-const { corre, reparte, CON_TODOS, EV_TODOS } = require('./comun.js');
+const { corre, reparte, CON_TODOS, EV_TODOS, LETRAS } = require('./comun.js');
 
 const [modo = 'examen', parte] = process.argv.slice(2);
 
@@ -49,6 +49,7 @@ const JUEGAN = {
             P.boton.click();
             usos++;
             await ms(70);
+            mal.push(...LETRAS());
             await decide();
             await ms(30);
             const z = document.querySelector('#exPregunta .lema');
@@ -135,6 +136,7 @@ const JUEGAN = {
             f.click();
             usos++;
             await ms(80);
+            mal.push(...LETRAS());
             dicho.push('antes de girar: ' + ($('ruPanel').open ? $('ruDentro').innerText.replace(/\s+/g, ' ').slice(0, 70) : $('ruDice').textContent));
           }
           if (!$('ruPanel').open) {
@@ -169,6 +171,7 @@ const JUEGAN = {
             P.boton.click();
             usos++;
             await ms(80);
+            mal.push(...LETRAS());
             await decide();
             const z = document.querySelector('#ruPreg .lema');
             dicho.push(!$('ruPanel').open ? 'fuera: ' + $('ruDice').textContent : z && !z.hidden ? z.textContent.trim() : document.querySelector('.quienes span')?.textContent || '');
@@ -242,6 +245,7 @@ const JUEGAN = {
             $('saPoder').click();
             usos++;
             await ms(80);
+            mal.push(...LETRAS());
             for (let i = 0; i < 4; i++) {
               const e = [...document.querySelectorAll('#saDon :is(.elige-uno, .descarga) button:not(:disabled)')];
               if (!seVe($('saDon')) || !e.length || !X.quieto) break;
@@ -320,6 +324,7 @@ corre({ reducedMotion: 'reduce' }, async (W, ok) => {
   const partes = parte === undefined ? [0, 1, 2, 3] : [+parte];
   await reparte(4, partes, async q => {
     const p = await W.nueva(390, 844);
+    await p.addInitScript(`window.LETRAS = ${LETRAS}`);
     await p.addInitScript(x => localStorage.setItem('eppur-1', JSON.stringify(x)), { cielo: CON_TODOS, ev: EV_TODOS });
     await p.goto(`${W.u}#${modo}`);
     await p.waitForTimeout(1000);

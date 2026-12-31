@@ -81,7 +81,7 @@ const PISTAS = {
 };
 
 // ---- los dibujos de las tres monedas, a casillas
-const Moneda = (F, C) => (k = 2) => `<svg class="ico" viewBox="0 0 ${F[0].length} ${F.length}" width="${F[0].length * k}" height="${F.length * k}" shape-rendering="crispEdges" aria-hidden="true">${Object.entries(C).map(([q, c]) => `<path fill="${c}" d="${F.flatMap((f, y) => [...f].map((z, x) => z === q ? `M${x} ${y}h1v1h-1z` : '')).join('')}"/>`).join('')}</svg>`;
+const Moneda = (F, C) => (k = 2) => `<svg class="ico mon" viewBox="0 0 ${F[0].length} ${F.length}" width="${F[0].length * k}" height="${F.length * k}" shape-rendering="crispEdges" aria-hidden="true">${Object.entries(C).map(([q, c]) => `<path fill="${c}" d="${F.flatMap((f, y) => [...f].map((z, x) => z === q ? `M${x} ${y}h1v1h-1z` : '')).join('')}"/>`).join('')}</svg>`;
 const Perseida = Moneda(['..........bb.', '........bBb..', '....o..BBb...', '....y.WBB....', '...oyoWB.....', 'ooyyWWyoo....', '.oyWWWyo.....', '..oyWyo......', '..yyyyy......', '.oyo.oyo.....', '.o.....o.....'], { b: '#5f78d0', B: '#a9c4ff', W: '#ffffff', y: '#ffe08a', o: '#f0a83c' });
 const Prisma = Moneda(['......d......', '.....dWd.....', '.....dcd.....', '....dWccd....', '....dcccd..r.', 'w..dWccmdrrao', '.wwwccwmmaooy', '..dWcccmmdyyg', '..dccccmmdggb', '.dWccccmmmdbv', '.ddddddddddd.'], { d: '#5f78d0', W: '#ffffff', w: '#ffffff', c: '#bcd2ff', m: '#8fa8f0', r: '#ff6a5e', a: '#ff9d4a', o: '#ffb84a', y: '#ffe04a', g: '#6fe07a', b: '#4fb8f0', v: '#b07bff' });
 const Eclipse = Moneda(['.....o.......', '..o..y...o...', '...yyyyyWW...', '...ynnnnWWW..', '.oynnnnnnWy..', '..ynnsnnnyyo.', 'oyynnnnnnyy..', '..ynnnnnnyo..', '...ynnnnyy...', '..oyyyyyy.o..', '.....y..o....'], { o: '#f0a83c', y: '#ffe08a', W: '#ffffff', n: '#0a0a24', s: '#26265a' });

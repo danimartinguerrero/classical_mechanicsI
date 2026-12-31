@@ -14,7 +14,8 @@ const Baraja = (() => {
   }
 
   // ---- tablero
-  const viste = b => { const s = document.documentElement.style; s.setProperty('--mesa', b.mesa); s.setProperty('--tono', b.tono); s.setProperty('--hondo', b.N); s.setProperty('--naipe', `url("arte/naipe-${b.id}.png")`); s.setProperty('--luz', b.C); };
+  const reves = c => css(rgb(c).map(x => 255 - x));   // la letra oscura va escrita al revés: lo explica estilo.css
+  const viste = b => { const s = document.documentElement.style; s.setProperty('--mesa', b.mesa); s.setProperty('--tono', b.tono); s.setProperty('--hondo', b.N); s.setProperty('--odnoh', reves(b.N)); s.setProperty('--onot', reves(b.tono)); s.setProperty('--naipe', `url("arte/naipe-${b.id}.png")`); s.setProperty('--luz', b.C); };
   const encoge = (e, caja) => { const k = e.firstElementChild; if (!k) return; k.style.display = 'inline-block'; k.style.transform = e.style.width = e.style.height = ''; const w = k.offsetWidth, h = k.offsetHeight, z = min(1, caja[0] / w, caja[1] / h); if (z < 1) { k.style.transform = `scale(${z})`; e.style.width = w * z + 'px'; e.style.height = h * z + 'px'; k.style.transformOrigin = '0 0'; } return z; };
   const entalla = () => { const e = $('titulo'); e.style.fontSize = ''; let k = parseFloat(getComputedStyle(e).fontSize); while (k > 26 && e.scrollWidth > e.clientWidth) e.style.fontSize = --k + 'px'; };
   function pintaNaipe(b, i, nuevo) {

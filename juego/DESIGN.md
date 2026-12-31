@@ -34,6 +34,7 @@ Las referencias son cinco paisajes de pixel art: árboles oscuros que enmarcan, 
 
 - De noche: azules de `noche` a `panel`, con la luz en `oro` y `coral`.
 - La acción principal de cada pantalla va en losa dorada; las demás, en azul noche o en piedra.
+- La letra oscura sobre losa, papel o carta se escribe al revés (255 menos el color que se ve) y se le da la vuelta con `filter: invert(1)`. Algunos móviles en modo oscuro aclaran la letra oscura de las webs sin ver que debajo hay piedra pintada, y se quedaba claro sobre claro. Lo explica `estilo.css` y lo vigilan las pruebas.
 - Verde y rojo solo para acierto y fallo, siempre con su marca (✓ o ✗ dibujada), nunca solo con el color.
 - Cada baraja tiene su tono en `BARAJAS` (`nucleo.js`): mesa, marco de la carta y los colores de sus modelos.
 

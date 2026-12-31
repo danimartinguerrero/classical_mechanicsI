@@ -96,6 +96,48 @@ exports.abre = async (opciones = {}) => {
   return { u: s.u, s, b, nueva, foto, fin };
 };
 
+// Corre dentro de la página: la letra que va sobre algo pintado (botones, papel, cartas) tiene que estar escrita en claro, y verse bien una vez dada la vuelta.
+// Los móviles que oscurecen las webs por su cuenta aclaran la letra oscura y no ven que debajo hay un botón dorado. El truco lo explica estilo.css
+exports.LETRAS = () => {
+  const mal = new Set();
+  const raiz = [...document.querySelectorAll('dialog[open]')].pop() || document.querySelector('.pag:not([hidden])');
+  const luz = c => c.map(v => (v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const media = e => {
+    const c = Object.assign(document.createElement('canvas'), { width: e._p.width, height: e._p.height });
+    const g = c.getContext('2d', { willReadFrequently: true });
+    g.drawImage(e._p, 0, 0);
+    const d = g.getImageData(0, 0, c.width, c.height).data;
+    const m = [0, 0, 0];
+    let n = 0;
+    for (let i = 0; i < d.length; i += 4) if (d[i + 3]) for (let j = (n++, 0); j < 3; j++) m[j] += d[i + j];
+    return m.map(v => v / n);
+  };
+  const medias = new Map();
+  const w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT);
+  while (w.nextNode()) {
+    const e = w.currentNode.parentElement;
+    if (!w.currentNode.data.trim() || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || e.closest('.solo, .katex-mathml')) continue;
+    let vueltas = 0;
+    for (let x = e; x && x !== raiz.parentElement; x = x.parentElement) {
+      const s = getComputedStyle(x);
+      if (!x._p && +(s.backgroundColor.match(/[\d.]+/g)[3] ?? 1) > 0.5) break; // con fondo de CSS no hay peligro: el navegador cambia las dos cosas
+      if (/invert\(1\)/.test(s.filter)) vueltas++;
+      if (!x._p) continue;
+      if (!x._p.width || !x.dataset.p) break;
+      const [r, g, b, a = 1] = getComputedStyle(e).color.match(/[\d.]+/g).map(Number);
+      const que = `«${w.currentNode.data.trim().slice(0, 24)}» sobre ${x.dataset.p}`;
+      if (luz([r, g, b]) < 0.2) mal.add(`letra oscura, que un móvil en modo oscuro aclararía: ${que}`);
+      if (!medias.has(x)) medias.set(x, media(x));
+      const f = medias.get(x);
+      const ve = [r, g, b].map((v, i) => (vueltas % 2 ? 255 - v : v) * a + f[i] * (1 - a));
+      const [m, n] = [luz(ve), luz(f)].sort((p, q) => q - p);
+      if ((m + 0.05) / (n + 0.05) < 3) mal.add(`letra que no se lee (contraste ${((m + 0.05) / (n + 0.05)).toFixed(1)}): ${que}`);
+      break;
+    }
+  }
+  return [...mal];
+};
+
 // Lleva la cuenta: ok(bien, qué, detalle). El programa acaba con código 1 si algo sale mal
 exports.cuenta = () => {
   let n = 0;
