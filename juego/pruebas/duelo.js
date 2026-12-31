@@ -1,5 +1,6 @@
 // El duelo: que el reto llegue entero por el enlace y vuelva con el resultado, que cuente bien, que no se pierda nada al cerrar a medias, que un enlace raro no rompa nada y que el combate acabe como debe.
-//   node duelo.js
+//   node duelo.js            todas
+//   node duelo.js elBuzon    solo una parte
 const { corre, aLaVez, CON_TODOS } = require('./comun.js');
 
 corre({}, async (W, ok) => {
@@ -96,12 +97,103 @@ corre({}, async (W, ok) => {
       await a.goto(aqui(vuelve));
       await fase(a, 'fin');
       const dos = await guardada(a);
-      ok(uno.p === 1 && dos.p === 1 && !dos.m.length && dos.h.length === 1, 'abrirlo otra vez lo enseña, pero no cuenta dos veces', dos);
+      ok(uno.p === 1 && dos.p === 1 && dos.m.every(m => m.v) && dos.h.length === 1, 'abrirlo otra vez lo enseña, pero no cuenta dos veces', dos);
       const c = await abre('#duelo');
       await c.goto(aqui(vuelve));
       await fase(c, 'fin');
       ok(/^Gana/.test(await texto(c, '#duGana')) && !(await guardada(c))?.h?.length, 'a un tercero se lo enseña sin apuntárselo', await texto(c, '#duGana'));
       for (const [p, n] of [[a, 'quien reta'], [b, 'quien acepta'], [c, 'quien mira']]) ok(!p.er.length, 'sin errores en la consola de ' + n, p.er);
+    },
+    // el buzón de verdad está en otra web: aquí se imita uno que cumple las reglas de app/buzon/firestore.rules
+    async elBuzon() {
+      const base = new Map();
+      const pide = [];
+      const red = { va: true };
+      const conBuzon = async (h, g, o) => {
+        const p = await abre(h, g, o);
+        await p.route('https://firestore.googleapis.com/**', async r => {
+          const q = r.request();
+          const m = decodeURIComponent(q.url()).match(/projects\/prueba\/databases\/\(default\)\/documents\/duelos\/([0-9a-f]{40})\/r(?:\/([a-z0-9]{16}))?(?:\?(.*))?$/);
+          const pone = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET,POST,DELETE', 'access-control-allow-headers': 'content-type' };
+          if (q.method() === 'OPTIONS') return r.fulfill({ status: 200, headers: pone });
+          pide.push([q.method(), m?.[1], q.postData()]);
+          if (!red.va) return r.abort('internetdisconnected');
+          const da = (status, x) => r.fulfill({ status, headers: pone, contentType: 'application/json', body: JSON.stringify(x) });
+          if (!m) return da(404, {});
+          const caja = base.get(m[1]) || base.set(m[1], new Map()).get(m[1]);
+          if (q.method() === 'GET') return m[3] === 'pageSize=20' ? da(200, caja.size ? { documents: [...caja].map(([k, fields]) => ({ name: `projects/prueba/databases/(default)/documents/duelos/${m[1]}/r/${k}`, fields })) } : {}) : da(403, {});
+          if (q.method() === 'DELETE') return caja.delete(m[2]), da(200, {});
+          const k = m[3].match(/^documentId=([a-z0-9]{16})$/)?.[1];
+          const x = q.postDataJSON();
+          if (!k || Object.keys(x.fields).join() !== 'c' || x.fields.c.stringValue.length >= 4000) return da(403, {});
+          return caja.has(k) ? da(409, {}) : (caja.set(k, x.fields), da(200, {}));
+        });
+        await p.evaluate(() => { Buzon._.caja = 'prueba'; Buzon._.sitio = /./; });
+        return p;
+      };
+      const contesta = async (p, reto, n) => {
+        await p.evaluate(u => { location.hash = u.slice(u.indexOf('#')); }, reto);
+        await p.waitForSelector('#duReto:not([hidden])');
+        await toca(p, '#duAcepta');
+        await p.click('#duYa');
+        await escribe(p, await deRareza(p, 'particulas', [n]));
+        await toca(p, '#duAcabar');
+        await fase(p, 'fin');
+      };
+      const a = await conBuzon('#duelo', { sab: 'curie', nombre: 'Ana', duelo: { aj: { L: ['particulas'] } } });
+      await a.click('#duEmpieza');
+      await a.click('#duYa');
+      await escribe(a, await deRareza(a, 'particulas', [0, 1]));
+      await toca(a, '#duAcabar');
+      await fase(a, 'fin');
+      ok(/una cigüeña te traerá aquí su respuesta/.test(await texto(a, '#duFrase')), 'al mandar el reto dice que la respuesta llegará sola', await texto(a, '#duFrase'));
+      const reto = await copiado(a, '#duBotones .losa');
+
+      const b = await conBuzon('#duelo', { sab: 'tesla', nombre: 'Blas' });
+      await contesta(b, reto, 3);
+      await b.waitForFunction(() => /ya le ha llevado/.test($('duCorreo').textContent));
+      ok((await texto(b, '#duBotones .losa')) === 'Pedir la revancha' && !(await guardada(b)).o.length, 'quien contesta ve que el resultado ya ha salido, y no tiene que mandar nada', await texto(b, '#duNota'));
+      const sobre = pide.find(x => x[0] === 'POST');
+      ok(!/Blas|tesla|Ana|particulas/.test(sobre[2]) && !/Blas|Ana/.test(atob(JSON.parse(sobre[2]).fields.c.stringValue.replace(/-/g, '+').replace(/_/g, '/'))), 'lo que se guarda fuera no lleva nada legible', sobre[2]);
+
+      await a.evaluate(() => Duelo._.recoge(true));
+      await a.waitForSelector('#duCorreo .losa');
+      ok(/Blas ya ha contestado/.test(await texto(a, '#duCorreo')), 'si quien reta sigue en la pantalla del enlace, se entera ahí mismo', await texto(a, '#duCorreo'));
+      ok(![...base.values()].some(c => c.size), 'y el sobre se borra del buzón', [...base.values()].map(c => c.size));
+      await a.goto(W.u + '#');
+      await a.reload();
+      await a.waitForSelector('.lista-ya');
+      ok((await texto(a, '#letrero .llama')) === 'El dueloTe ha contestado Blas', 'al volver a abrir el juego, lo dice el cartel de la portada', await texto(a, '#letrero'));
+      await a.evaluate(() => { location.hash = '#duelo'; });
+      await a.waitForSelector('#duLlegan:not([hidden]) .losa');
+      ok((await texto(a, '#duLlegan h2')) === 'Blas ha contestado' && !/\d a \d/.test(await texto(a, '#duLlegan')), 'y la entrada del duelo, sin decir quién ha ganado', await texto(a, '#duLlegan'));
+      await toca(a, '#duLlegan .losa');
+      await fase(a, 'fin');
+      const ga = await guardada(a);
+      ok((await texto(a, '#duRes')) === '2 a 3' && ga.p === 1 && ga.h.length === 1 && !ga.l.length, 'se ve el combate, cuadra y queda apuntado', [await texto(a, '#duRes'), ga]);
+
+      // el mismo reto, a otra persona que contesta sin conexión
+      const c = await conBuzon('#duelo', { sab: 'gauss', nombre: 'Celia' });
+      red.va = false;
+      await contesta(c, reto, 1);
+      await c.waitForFunction(() => /no ha podido salir/.test($('duCorreo').textContent));
+      await c.waitForTimeout(100);
+      ok((await guardada(c)).o.length === 1, 'sin conexión, la respuesta se queda esperando', await texto(c, '#duNota'));
+      red.va = true;
+      await c.evaluate(async () => { await Duelo._.recoge(true); await Duelo._.recoge(true); });
+      ok(!(await guardada(c)).o.length && [...base.values()].some(x => x.size === 1), 'y sale en cuanto se puede');
+      await a.evaluate(() => { Buzon._.caja = 'prueba'; Buzon._.sitio = /./; $('duAtras').click(); });
+      base.values().next().value.set('basurabasurabasu', { c: { stringValue: 'bm8gZXMgdW4gc29icmUgZGUgdmVyZGFk' } });
+      await a.evaluate(() => Duelo._.recoge(true));
+      await a.waitForSelector('#duLlegan:not([hidden]) .losa');
+      await toca(a, '#duLlegan .losa');
+      await fase(a, 'fin');
+      const dos = await guardada(a);
+      ok((await texto(a, '#duRes')) === '2 a 1' && dos.g === 1 && dos.p === 1 && dos.h.length === 2, 'un reto vale para varios, y un sobre que no es suyo no molesta', dos);
+      for (const [p, n] of [[a, 'quien reta'], [b, 'quien acepta']]) ok(!p.er.length, 'buzón: sin errores en la consola de ' + n, p.er);
+      const d = await abre('#duelo', { duelo: { m: [{ i: 'abcd99', L: ['particulas'], A: { n: '', s: 'curie', r: [[1]] }, B: null, t: Date.now() }] } });
+      await d.waitForTimeout(1800);
+      ok(!d.fuera.some(u => /firestore/.test(u)), 'fuera de su web, el juego no llama al buzón', d.fuera);
     },
     async tresAsaltos() {
       const p = await abre('#duelo', { sab: 'noether' });

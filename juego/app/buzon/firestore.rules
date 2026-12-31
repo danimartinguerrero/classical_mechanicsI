@@ -1,0 +1,12 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{base}/documents {
+    // Un sobre por respuesta, dentro de la dirección de su reto. Quien no sepa la dirección no puede encontrarlo, y no se puede pedir la lista de retos
+    match /duelos/{reto}/r/{sobre} {
+      allow get, delete: if true;
+      allow list: if request.query.limit <= 20;
+      allow create: if reto.matches('^[0-9a-f]{40}$') && sobre.matches('^[a-z0-9]{16}$')
+        && request.resource.data.keys().hasOnly(['c']) && request.resource.data.c is string && request.resource.data.c.size() < 4000;
+    }
+  }
+}

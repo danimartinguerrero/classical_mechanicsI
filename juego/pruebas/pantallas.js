@@ -187,6 +187,11 @@ corre({ reducedMotion: 'reduce' }, async (W, ok) => {
         await p.evaluate(() => { $('duOtroDia').click(); Duelo._.combate({ i: 'abcd99', L: ['particulas'], A: { n: 'Maximiliana de Alba', s: 'curie', r: [[1, 2, 3, 9, 30]] }, B: { n: '', s: 'gauss', r: [[1, 2]] } }, 'A', { como: 'amigo' }); });
         await mira('38-un-duelo-por-enlace', 400);
         await toca('#duAtras');
+        await p.evaluate(() => { G.duelo.l = ['Maximiliana de Alba', ''].map((n, k) => ({ i: 'abcd7' + k, L: ['particulas'], A: { n: '', s: 'curie', r: [[1, 2]] }, B: { n, s: ['gauss', 'curie'][k], r: [[3]] } })); $('duAtras').click(); location.hash = '#elenco'; });
+        await p.waitForTimeout(400);
+        await va('#duelo');
+        await p.evaluate(() => $('duLlegan').scrollIntoView({ block: 'center' }));
+        await mira('53-te-han-contestado', 400);
         await p.evaluate(() => $('hViejos').scrollIntoView());
         await mira('39-tus-duelos', 400);
       } else if (grupo === 'cielo') {
@@ -262,5 +267,5 @@ corre({ reducedMotion: 'reduce' }, async (W, ok) => {
     await p.context().close();
   });
 
-  for (const t of tamanos) ok(!R[t].length && vistas[t] === 52, `${vistas[t]} pantallas a ${t.replace('x', ' × ')}`, [...new Set(R[t])].join('\n          '));
+  for (const t of tamanos) ok(!R[t].length && vistas[t] === 53, `${vistas[t]} pantallas a ${t.replace('x', ' × ')}`, [...new Set(R[t])].join('\n          '));
 });

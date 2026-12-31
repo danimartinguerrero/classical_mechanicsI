@@ -226,6 +226,7 @@ const Paquete = (() => {
   const pon64 = b => btoa(Array.from(b, x => String.fromCharCode(x)).join('')).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), lee64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
   const pasa_ = async (b, F, k) => new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new F(k))).arrayBuffer());
   return {
+    pon64, lee64,
     async mete(o) { const b = new TextEncoder().encode(JSON.stringify(o)); if (typeof CompressionStream !== 'undefined') try { return '1' + pon64(await pasa_(b, CompressionStream, 'deflate-raw')); } catch { /* este navegador no sabe: va sin comprimir */ } return '0' + pon64(b); },
     // null si no hay nada que leer; lo que salga hay que revisarlo entero
     async saca(s, tope = 20000) { if (s.length > tope || !/^[01][\w-]{8,}$/.test(s)) return null; try { let b = lee64(s.slice(1)); if (s[0] === '1') b = await pasa_(b, DecompressionStream, 'deflate-raw'); return b.length > tope * 3 ? null : JSON.parse(new TextDecoder().decode(b)); } catch { return null; } },

@@ -105,6 +105,7 @@
   <section id="duEntrada" class="duCol">
     <div id="duHueco"></div>
     <p id="duAviso" class="duPanel" data-p="noche" role="alert" hidden></p>
+    <div id="duLlegan" class="duPanel" data-p="noche:viva" hidden></div>
     <div id="duReto" class="duPanel" data-p="noche" hidden>
       <h2 id="duQuien"></h2><p class="entrada" id="duPide"></p>
       <label for="duYoReto">¿Con qué nombre firmas?</label><span class="campo" data-p="hueco"><input id="duYoReto" maxlength="20" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="Pon un nombre"></span>
@@ -123,7 +124,7 @@
       <a href="#elenco" class="conquien" data-q="remate"></a>
       <button type="button" class="losa grandota" data-p="losa:elegida" id="duEmpieza">Al puente</button>
     </div>
-    <div id="duReglas" class="duPanel" data-p="noche"><h2>Cuánto pega cada una</h2><ol id="duEscala"></ol><p>Lo que decís los dos choca en el aire: suma igual para ambos y no le duele a nadie. El último golpe lo da el poder de quien gana.</p><h2 id="hViejos">Tus duelos</h2><p id="duCuenta"></p><ul id="duViejos"></ul><textarea id="duCopia0" readonly hidden rows="4" aria-label="El reto, para copiarlo"></textarea></div>
+    <div id="duReglas" class="duPanel" data-p="noche"><h2>Cuánto pega cada una</h2><ol id="duEscala"></ol><p>Lo que decís los dos choca en el aire: suma igual para ambos y no le duele a nadie. El último golpe lo da el poder de quien gana.</p><p id="duCerrada" hidden>La respuesta a un reto viaja cerrada con la llave de su enlace: solo la abre quien lo tenga, y al llegar se borra.</p><h2 id="hViejos">Tus duelos</h2><p id="duCuenta"></p><ul id="duViejos"></ul><textarea id="duCopia0" readonly hidden rows="4" aria-label="El reto, para copiarlo"></textarea></div>
   </section>
   <section id="duJuego" class="duCol" hidden>
     <div id="duPrevia" class="duPanel" data-p="noche"><p class="nota" id="duAntes" hidden></p><h2 id="duPrT"></h2><p class="entrada" id="duPrD"></p><button type="button" class="losa grandota" data-p="losa:elegida" id="duYa">¡Ya!</button></div>
@@ -139,7 +140,7 @@
   </section>
   <section id="duFin" class="duCol" hidden>
     <div id="duHueco2"></div>
-    <div id="duNota" class="duPanel" data-p="noche"><div id="duCaras"></div><p class="rot" id="duRes"></p><h2 id="duGana" tabindex="-1"></h2><p class="entrada" id="duFrase"></p><div class="duDos" id="duBotones"></div><textarea id="duCopia" readonly hidden rows="4" aria-label="El mensaje, para copiarlo"></textarea><div id="duLista"></div></div>
+    <div id="duNota" class="duPanel" data-p="noche"><div id="duCaras"></div><p class="rot" id="duRes"></p><h2 id="duGana" tabindex="-1"></h2><p class="entrada" id="duFrase"></p><p class="nota" id="duCorreo" role="status" hidden></p><div class="duDos" id="duBotones"></div><textarea id="duCopia" readonly hidden rows="4" aria-label="El mensaje, para copiarlo"></textarea><div id="duLista"></div></div>
   </section>
 </main>
 
@@ -360,6 +361,7 @@
 <script src="subida.js"></script>
 <script src="ascenso.js"></script>
 <script src="puente.js"></script>
+<script src="buzon.js"></script>
 <script src="duelo.js"></script>
 <script src="perfil.js"></script>
 <script src="eventos.js"></script>

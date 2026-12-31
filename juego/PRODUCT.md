@@ -1,7 +1,7 @@
 # Eppur si croa
 
 register: brand (un juego: la impresión es el producto)
-platform: web (página estática, sin cuentas ni servidor)
+platform: web (página estática, sin cuentas; lo único que sale fuera es la respuesta a un duelo, cifrada)
 
 ## Qué es
 
@@ -39,7 +39,7 @@ El corrector solo arregla erratas: hay que escribir la respuesta entera. Con «t
 El juez es el toro de piedra del Lazarillo. Los temas y las respuestas son los de El gran salto, y cada una vale según lo rara que sea: enana roja, 1; gigante roja, 2; púlsar, 3; magnetar, 4; kilonova, 5. Fallar no resta y repetir no cuenta.
 
 - **Un asalto o tres,** de un minuto. Los temas los elige quien reta o los sortea el toro, que con tres de la mezcla pone uno para especialistas, y no repite los últimos. El reloj no se para al cerrar el juego.
-- **Por enlace:** quien reta juega primero y manda su parte dentro del enlace, sin servidor. A quien lo recibe se le dice quién le reta, pero no el tema ni los puntos. Al acabar ve el combate y devuelve otro enlace con el resultado. Abrirlo otra vez lo enseña de nuevo, sin contarlo dos veces.
+- **Por enlace:** quien reta juega primero y manda su parte dentro del enlace. A quien lo recibe se le dice quién le reta, pero no el tema ni los puntos. Al acabar ve el combate, y su parte le llega sola a quien retó, por un buzón (`app/buzon/LEEME.md`): se lo dicen la portada y la entrada del duelo, sin destripar quién ha ganado. Un mismo reto vale para varias personas. Si el buzón no está o no hay conexión, se puede mandar el resultado en otro enlace. Abrirlo otra vez lo enseña de nuevo, sin contarlo dos veces.
 - **En el mismo móvil:** se juega por turnos y no cuenta para nadie.
 - **Contra la ciencia:** sale un personaje al azar, que apunta a más puntos con cada duelo ganado y a menos con cada uno perdido.
 - **El combate** va de la respuesta más corriente a la más rara. Lo que han dicho los dos choca en el aire y suma igual para ambos. El último golpe es el poder de quien gana, y quien pierde acaba en el Tormes. Con empate, los dos.

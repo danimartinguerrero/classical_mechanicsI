@@ -12,7 +12,7 @@ const Salto = (() => {
   let X = null, fase = '', cargado = null, vuelo = null, tic = 0, dudas = null, obs = null, cuenta = 0;
   // si se retira una categoría, lo guardado con ella se olvida: sin su lista, las respuestas son números sueltos
   const hay = L => L.every(k => String(k).split('+').every(q => Object.hasOwn(SALTO, q)));
-  const limpia = () => { const S = G.salto, D = G.duelo; for (const h of S ? [S, S.todos, S.esp] : []) { if (h?.fin && !hay(h.fin.r.map(x => x.id))) delete h.fin; if (h?.en && !hay([...h.en.L, ...h.en.r.map(x => x.id)])) delete h.en; } for (const q of ['m', 'h']) if (D?.[q]) D[q] = D[q].filter(d => hay(d.L)); };
+  const limpia = () => { const S = G.salto, D = G.duelo; for (const h of S ? [S, S.todos, S.esp] : []) { if (h?.fin && !hay(h.fin.r.map(x => x.id))) delete h.fin; if (h?.en && !hay([...h.en.L, ...h.en.r.map(x => x.id)])) delete h.en; } for (const q of ['m', 'h', 'l', 'o']) if (D?.[q]) D[q] = D[q].filter(d => hay(d.L)); };
   const datos = () => cargado ??= typeof SALTO !== 'undefined' ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'datos/salto.js'; s.onload = () => { limpia(); ok(); }; s.onerror = () => { cargado = null; no(new Error('sin preguntas')); }; document.head.append(s); });
   const hoy = () => { const d = new Date(); return max(1, round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - DIA1) / 864e5) + 1); };
   const total = r => min(700, r.reduce((a, x) => a + (x.p ?? PTS[x.k]), 0)), S_ = () => G.salto ??= {}, E_ = v => v === 'mezcla' ? S_() : S_()[v] ??= {}, niv_ = () => nivel(S_().niv)[0];   // la racha y el mejor salto son de todos los niveles; lo de hoy, de cada uno

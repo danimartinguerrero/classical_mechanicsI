@@ -28,6 +28,7 @@ Las pasa todas en unos ocho minutos y al final dice cuáles han salido mal. `nod
 | `relevo.js` | Que quien ya jugaba conserve su partida, sus puntos y su personaje. Compara con el último commit, o con el que se le diga |
 | `sonido.js`, `sonido-partidas.js`, `sonido-poderes.js` | Qué suena, cuándo y qué se descarga. Miden tiempos: tienen que ir solas |
 | `sonido-archivos.js` | Los MP3: duración, costura de los bucles y tiras de efectos |
+| `buzon.js` | El buzón de los duelos de verdad, con sus reglas. No va con las demás: usa internet |
 | `vivo.js` | La web ya publicada. No va con las demás: se pasa un par de minutos después de publicar |
 
 ## Para mirar
