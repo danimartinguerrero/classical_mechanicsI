@@ -29,7 +29,7 @@ Vive en dos sitios y se ponen al día a la vez, porque los códigos de examen y 
 - **Ya se probó y no gustó:** la rana más grande, más redonda o con ojos de anime; científicos cabezones o con la misma cara; árboles y nubes como manchas sólidas; música genérica.
 - **Pixel art como pintado a mano,** a trazos sueltos, con mucho detalle. Lo plano parece hecho con prisa.
 - **El móvil, primero.** Que nada se pise, se corte ni cueste leerlo.
-- **Los dieciséis personajes de primero salen de una máquina de cápsulas,** «El cielo de Salamanca», a cambio de perseidas, la moneda que se gana jugando y con logros. Nunca sale un repetido, no se compra nada y los otros 48 están abiertos para todos.
+- **La rareza de un personaje es su banda del espectro,** de radio a gamma. Los ocho de radio están desde el principio; de los otros 56, 14 vienen con un logro y 42 salen de una máquina de cápsulas, «El cielo de Salamanca». Las monedas son las perseidas, los prismas (eligen disciplina) y los eclipses (solo bandas altas). Nunca sale un repetido y no se compra nada. Quien ya jugaba antes conserva a los que había usado.
 - **El duelo viaja en su enlace,** con la parte de quien reta dentro. Las respuestas van por su número en la lista de `datos/salto.js`, así que ahí solo se añade al final.
 - **El perfil no es una cuenta.** El juego no tiene servidor ni guarda datos de nadie: la partida se lleva a otro aparato en un enlace.
 - **Contenido:** en las cartas y en las preguntas, solo lo que se da en la carrera, primero y segundo. Los puntos de Lagrange y Noether se quedan. En El gran salto y el duelo, cuantas más respuestas válidas, mejor.

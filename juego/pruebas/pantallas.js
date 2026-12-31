@@ -191,11 +191,19 @@ corre({ reducedMotion: 'reduce' }, async (W, ok) => {
         await mira('39-tus-duelos', 400);
       } else if (grupo === 'cielo') {
         await mira('19-cielo');
-        await p.evaluate(() => $('ciGradas').scrollIntoView());
-        await mira('20-quien-hay-dentro');
+        await toca('#ciMonedas [data-v="prisma"]');
+        await p.evaluate(() => $('ciMonedas').scrollIntoView({ block: 'center' }));
+        await mira('40-con-un-prisma');
+        await toca('#ciMonedas [data-v="eclipse"]');
+        await mira('41-con-un-eclipse');
+        await p.evaluate(() => $('ciQuien').scrollIntoView());
+        await toca('#ciGradas [data-id="oppenheimer"]');
+        await mira('20-quien-falta');
         await p.evaluate(() => $('ciCaen').scrollIntoView());
-        await mira('21-como-caen');
-        await p.evaluate(() => { scrollTo(0, 0); Cielo._.C().s.push('riemann'); Cielo._.revela('riemann', 0); });
+        await mira('21-como-se-ganan');
+        await p.evaluate(() => scrollBy(0, innerHeight * 0.7));
+        await mira('42-prismas-y-eclipses');
+        await p.evaluate(() => { scrollTo(0, 0); Cielo._.C().s.push('kovalevskaya'); Cielo._.revela('kovalevskaya', 2); });
         await mira('22-capsula-abierta', 500);
         await p.evaluate(() => $('revela').close());
         await va('#perfil');
@@ -208,6 +216,10 @@ corre({ reducedMotion: 'reduce' }, async (W, ok) => {
         await va('#elenco');
         await toca('#gradas [data-id="leibniz"]');
         await mira('26-en-sombra');
+        await toca('#elOrden [data-v="banda"]');
+        await toca('#gradas [data-id="kepler"]');
+        await p.evaluate(() => document.querySelectorAll('#gradas .gremio')[3].scrollIntoView());
+        await mira('43-por-rareza');
       } else {
         await mira('15-salto');
         await toca('#saLibre');
@@ -237,5 +249,5 @@ corre({ reducedMotion: 'reduce' }, async (W, ok) => {
     await p.context().close();
   });
 
-  for (const t of tamanos) ok(!R[t].length && vistas[t] === 42, `${vistas[t]} pantallas a ${t.replace('x', ' × ')}`, [...new Set(R[t])].join('\n          '));
+  for (const t of tamanos) ok(!R[t].length && vistas[t] === 46, `${vistas[t]} pantallas a ${t.replace('x', ' × ')}`, [...new Set(R[t])].join('\n          '));
 });

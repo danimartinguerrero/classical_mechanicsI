@@ -141,7 +141,7 @@ corre({}, async (W, ok) => {
       ok(!p.er.length, 'sin errores', p.er);
     },
     async enElMismoMovil() {
-      const p = await abre('#duelo', { nombre: 'Eva', sab: 'gauss' });
+      const p = await abre('#duelo', { nombre: 'Eva', sab: 'gauss', cielo: CON_TODOS });
       await toca(p, '#duComo [data-v="aqui"]');
       ok(await p.$eval('#duOtro', e => !e.hidden), 'para jugar en el mismo móvil se elige también al rival');
       await toca(p, '#duOtroCara');

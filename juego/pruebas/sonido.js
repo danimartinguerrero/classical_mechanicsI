@@ -1,6 +1,6 @@
 // Cómo se comporta el sonido: cuándo empieza, el botón de silenciar, qué se descarga en cada sitio y qué pasa sin red, sin permiso o sin altavoz.
 //   node sonido.js [caso …]     mide tiempos: mejor sin nada más a la vez
-const { corre, reparte } = require('./comun.js');
+const { corre, reparte, CON_TODOS } = require('./comun.js');
 const { espia } = require('./espia.js');
 
 // Lo que mide el archivo de cada bucle: su duración y medio segundo de margen
@@ -110,7 +110,7 @@ corre({ isMobile: true, hasTouch: true }, async (W, ok) => {
       return p;
     },
     async cadaLugar() {
-      const p = await abre();
+      const p = await abre({ cielo: CON_TODOS });
       await entra(p);
       await boton(p);
       await hasta(p, e => e.vivas.length);
@@ -234,7 +234,7 @@ corre({ isMobile: true, hasTouch: true }, async (W, ok) => {
       return p;
     },
     async lasTiras() {
-      const p = await abre({ sab: 'born' });
+      const p = await abre({ sab: 'born', cielo: CON_TODOS });
       const tiras = () => orden(p.baja.filter(x => /sabios|poderes/.test(x)));
       await entra(p);
       await boton(p);
@@ -247,7 +247,7 @@ corre({ isMobile: true, hasTouch: true }, async (W, ok) => {
       return p;
     },
     async laMesa() {
-      const p = await abre({ sab: 'einstein', ruAjustes: { modo: 'contra', J: [{ sab: 'gauss', nom: '' }, { sab: 'bohr', nom: '' }], meta: 4, niv: 0 } });
+      const p = await abre({ sab: 'einstein', cielo: CON_TODOS, ruAjustes: { modo: 'contra', J: [{ sab: 'gauss', nom: '' }, { sab: 'bohr', nom: '' }], meta: 4, niv: 0 } });
       await p.goto(W.u + '#ruleta');
       await p.waitForTimeout(1900);
       await boton(p);
@@ -258,7 +258,7 @@ corre({ isMobile: true, hasTouch: true }, async (W, ok) => {
       return p;
     },
     async primeroUnPersonaje() {
-      const p = await abre({ sab: 'wu' });
+      const p = await abre({ sab: 'wu', cielo: CON_TODOS });
       await p.goto(W.u + '#elenco');
       await p.waitForTimeout(1500);
       await p.locator('.pose:not(:has([data-oculto]))').nth(40).click();

@@ -47,7 +47,7 @@ El juez es el toro de piedra del Lazarillo. Los temas y las respuestas son los d
 
 ## Personajes y poderes
 
-Hay 64 científicos y científicas, en ocho gremios: 48 están desde el principio y dieciséis salen de la máquina. Cada uno tiene un poder sacado de lo que hizo de verdad, con un efecto distinto en las preguntas (examen y ruleta) y en El gran salto.
+Hay 64 científicos y científicas, en ocho disciplinas y seis bandas: ocho están desde el principio y los demás hay que conseguirlos. Cada uno tiene un poder sacado de lo que hizo de verdad, con un efecto distinto en las preguntas (examen y ruleta) y en El gran salto.
 
 - Se empieza con el poder cargado. Se gasta de una vez y se recarga con cuatro aciertos en el examen y con tres en la ruleta y en el salto (a Joule le bastan dos).
 - Ayuda, pero no gana la partida: quita opciones, da tiempo, perdona un fallo o cambia lo que vale el riesgo.
@@ -55,24 +55,42 @@ Hay 64 científicos y científicas, en ocho gremios: 48 están desde el principi
 - En la baraja no hay poderes: ahí nadie corrige, lo que vale es lo que se cuentan los dos.
 - «Ver su poder», en la página de personajes, lo enseña con una pregunta de prueba que no cuenta.
 
-## Perseidas, logros y la máquina
+## Bandas, monedas y la máquina
 
-Los dieciséis personajes de primero de carrera están dentro de «El cielo de Salamanca» (`#cielo`), una máquina de cápsulas con el fresco del cielo pintado en la cúpula. La moneda son las **perseidas**: a una estrella fugaz se le pide un deseo, y aquí cada deseo cuesta 50.
+La rareza de cada personaje es una **banda del espectro**: a más frecuencia, menos frecuente. Dice lo que cuesta encontrarlo, no lo que vale; los poderes no son mejores arriba.
 
-| De dónde caen | Cuántas |
+| Banda | Cuántos | Quiénes |
+|---|---|---|
+| Radio | 8 | De todos desde el principio, uno por disciplina. Se empieza con Galileo |
+| Infrarrojo | 18 | Los que antes aparecen |
+| Visible | 14 | |
+| Ultravioleta | 12 | |
+| Rayos X | 8 | |
+| Gamma | 4 | Einstein, Newton, Noether y Hawking |
+
+De los 56 que hay que conseguir, 14 vienen con un logro y 42 están en «El cielo de Salamanca» (`#cielo`), una máquina de cápsulas con el fresco del cielo pintado en la cúpula. Hay tres monedas, y cada una pide un deseo distinto:
+
+| Moneda | Qué hace | Cómo se gana |
+|---|---|---|
+| **50 perseidas** | Sale cualquiera. Infrarrojo 50 %, visible 27 %, ultravioleta 15 %, rayos X 6 % y gamma 2 %; si una banda se vacía, el reparto se rehace, y siempre se enseña el de ahora | Jugando y con cualquier logro |
+| **1 prisma** | Separa la luz: se elige la disciplina, y ahí todos tienen la misma probabilidad | Diez logros, y uno cada tres días como mucho por un 9 en un examen de diez preguntas o más, las siete del salto del día, ganarle a la calavera o ganar un duelo |
+| **1 eclipse** | Tapa el Sol y deja ver la corona: solo salen de ultravioleta para arriba, todos por igual | Nueve logros difíciles, y uno por cada siete días seguidos de salto del día |
+
+| De dónde caen las perseidas | Cuántas |
 |---|---|
 | La baraja | Una por carta levantada por primera vez. Empezar de nuevo una baraja no vuelve a pagar |
 | El examen | Una por acierto, y 3, 5 o 10 de propina con un 5, un 7 o un 9 |
 | La ruleta | Dos por medallón, hasta 30 |
 | El gran salto | Una por cada 50 puntos, y 10 más con el salto del día, que se cobra una vez |
 | El duelo | Una por cada cuatro puntos, hasta 15, y 5 más al ganar. En el mismo móvil solo cobra quien empieza |
-| Los logros | De 10 a 100. Son 38 y suman 1320 |
+| Los logros | De 10 a 100. Son 43 y suman 1670 |
 
-- Nunca sale un repetido, todos tienen la misma probabilidad y se dice cuántos quedan. El primer deseo está pagado. Con lo que dan los logros basta para sacarlos a todos.
-- No se compran, y no se comprarán. Los 48 de siempre no se cierran a nadie.
-- El deseo se decide y se guarda al pedirlo: si se cierra a medias, la cápsula espera en la bandeja.
+- Nunca sale un repetido y se dice cuántos quedan. El primer deseo está pagado. Vaciar la máquina lleva unas dos semanas jugando a todo cada día y algo más de un mes jugando tres días por semana.
+- No se compra nada, ni se comprará.
+- El deseo se decide y se guarda al pedirlo: si se cierra a medias, la cápsula espera en la bandeja. La de un logro cae sola al entrar.
+- Hasta que se consigue, un personaje es una silueta llena de estrellas con sus fechas, su banda, una pista y cómo llegar a él. No se puede elegir, tampoco en la ruleta. Poincaré sí puede sacar su poder, y contra la ciencia, en el duelo, sale cualquiera.
+- **Quien ya jugaba** cuando 48 estaban abiertos conserva a los que hubiera usado, al que llevaba y a los que hubiera sacado (`migra`, en `cielo.js`). También con un enlace de los de antes.
 - Lo jugado antes de que existieran las perseidas también cuenta.
-- Hasta que sale, un personaje es una silueta llena de estrellas con sus fechas y una pista. No se puede elegir, tampoco en la ruleta. Poincaré sí puede sacar su poder.
 
 ## Perfil
 
@@ -100,8 +118,8 @@ Después de añadir algo, `node pruebas/datos.js` dice en un segundo si está bi
 - **El gran salto** (`datos/salto.js`): cada categoría lleva cinco líneas, de la respuesta que dice todo el mundo (10 puntos) a la que no dice nadie (100). Las respuestas se separan con `;`, los sinónimos con `|` y la explicación con `~`. La línea que empieza por `!` recoge las que no valen y por qué. El enunciado tiene que decir sin dudas qué vale y qué no. El corrector (`busca.js`) usa esa misma lista. Al final del archivo, `NOMBRES` son los nombres de pila que se pueden escribir delante de un apellido, y `PALABRAS`, las corrientes que no son erratas de nada («tierra» no es «sierra» mal escrita): esa lista la hace `fuente-temas/`. Lo que se añade a una categoría ya publicada va en la lista del final del archivo, que lo pone detrás: las partidas guardan cada respuesta por su número. La `g` es «Para todos» y la `t`, «Para especialistas». El número de las primeras tiene que ser múltiplo de 8 y el de las segundas, de 6: así el reparto de cada día (`NIVELES`, en `ascenso.js`) sale exacto. También hay que poner al día `CUANTOS`, en `duelo.js`. El duelo usa estas mismas listas. Una categoría nueva cambia el salto de los días siguientes; para no cambiar el del día en que se publica, los ya jugados se apuntan en `PRIMEROS`.
 - **Personajes:** nombre, fechas y nombre corto en `SABIOS` (`nucleo.js`); su frase en `DICEN` y su gremio en `GREMIOS` (`elenco.js`); el dibujo en `fuente-arte/cabezas.txt` y `cientificos.py`; el sonido en `fuente-sonido/poderes.py`.
 - **Poderes:** el nombre, el color, la fórmula y los textos en `poderes.js`; lo que hace en una pregunta, en `poderes-pregunta.js`; lo que hace en el salto, en `poderes-salto.js`; y la animación, en `efectos-mec.js`, `efectos-cal.js`, `efectos-cua.js` o `efectos-mat.js`.
-- **Un personaje que salga de la máquina:** además de todo lo anterior, su pista en `PISTAS` (`elenco.js`). Los que no están en esa lista son de todos desde el principio.
-- **Logros** (`LOGROS`, en `cielo.js`): código, nombre, qué hay que hacer, cuántas perseidas y una función que dice cuánto se lleva. El código no se cambia nunca, porque es lo que se guarda. Lo que se gana en cada modo está justo debajo, en `Gana`.
+- **La rareza de un personaje** (`bandas.js`): su código en la banda que le toque y su pista en `PISTAS`. Los de radio no llevan pista: son de todos. Sale de la máquina, salvo que un logro lo traiga.
+- **Logros** (`LOGROS`, en `cielo.js`): código, nombre, qué hay que hacer, cuántas perseidas, una función que dice cuánto se lleva y, si da algo más, `{ prisma: 1 }`, `{ eclipse: 1 }` o `{ trae: 'galois' }`. El código no se cambia nunca, porque es lo que se guarda. Lo que se gana en cada modo está justo debajo, en `Gana`.
 - **Música y efectos** (`sonido/`): salen de `fuente-sonido/`; su `LEEME.md` explica cómo cambiarlos y a quién hay que citar.
 
 ## Fuera de Claude

@@ -38,7 +38,7 @@ const Duelo = (() => {
     X = null; juega(); pasa('entrada'); const S = D_(), a = S.aj, r = reto, en = S.en && !r; $('duReto').hidden = !r; $('duAjustes').hidden = !!r; $('duSigue').hidden = !en; $('duReglas').hidden = false; avisa('');
     if (r) { $('duQuien').textContent = `${nombre(r.A)} te reta`; $('duPide').textContent = `${r.L.length > 1 ? 'Tres asaltos de un minuto' : 'Un asalto de un minuto'}. ${r.A.n ? 'Ya ha jugado su parte' : 'Su parte ya está jugada'}: los temas salen al empezar y su puntuación, en el combate.`; }
     if (en) $('duSigue').textContent = `Seguir el duelo a medias`;
-    if (!a.otro.sab || !Cielo.tiene(a.otro.sab)) a.otro.sab = G.sab === 'newton' ? 'galileo' : 'newton'; Puente.quienes(G.sab, r ? r.A.s : a.como === 'aqui' ? a.otro.sab : null); ajustes(); viejos();
+    if (!a.otro.sab || !Cielo.tiene(a.otro.sab)) a.otro.sab = G.sab === 'curie' ? 'galileo' : 'curie'; Puente.quienes(G.sab, r ? r.A.s : a.como === 'aqui' ? a.otro.sab : null); ajustes(); viejos();
   }
   const cabe = (a, k) => Salto.nivel(a.niv)[3].some(q => q[0] === SALTO[k]?.g), temas = a => a.L.filter(k => typeof SALTO === 'undefined' || cabe(a, k)).slice(0, a.n), corto = k => typeof SALTO === 'undefined' ? '' : SALTO[k].t;
   function ajustes() {

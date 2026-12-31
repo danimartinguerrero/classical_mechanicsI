@@ -2,7 +2,7 @@
 //   node mirar/efectos.js examen einstein,wu               deja efectos-examen.png en la carpeta donde se ejecuta
 //   node mirar/efectos.js salto wu 8 390x844               cuántos momentos y tamaño de la pantalla
 //   node mirar/efectos.js examen hawking 6 390x844 breve   la animación corta, la que sale cuando el poder sigue activo
-const { abre } = require('../comun.js');
+const { abre, CON_TODOS } = require('../comun.js');
 
 const [modo = 'examen', quienes = 'einstein', n = '6', tamano = '390x844', extra = ''] = process.argv.slice(2);
 const [ancho, alto] = tamano.split('x').map(Number);
@@ -80,7 +80,7 @@ const PREPARA = async ([modo, extra]) => {
 (async () => {
   const W = await abre();
   const p = await W.nueva(ancho, alto);
-  await p.addInitScript(() => localStorage.setItem('eppur-1', JSON.stringify({ sab: 'einstein', sonido: false })));
+  await p.addInitScript(cielo => localStorage.setItem('eppur-1', JSON.stringify({ sab: 'einstein', sonido: false, cielo })), CON_TODOS);
   await p.goto(`${W.u}#${modo}`);
   await p.waitForTimeout(700);
   await p.evaluate(PREPARA, [modo, extra]);

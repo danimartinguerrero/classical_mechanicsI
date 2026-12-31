@@ -119,6 +119,8 @@ corre({}, async (W, ok) => {
       'PODERES (poderes.js)': Object.keys(PODERES),
       'DICEN (elenco.js)': Object.keys(DICEN),
       'GREMIOS (elenco.js)': GREMIOS.flatMap(x => x[1]),
+      'BANDAS (bandas.js)': BANDAS.flatMap(b => b.q),
+      'las pistas o la banda de radio (bandas.js)': [...Object.keys(PISTAS), ...BANDAS[0].q],
       'los poderes en una pregunta (poderes-pregunta.js)': Object.keys(Poder.P),
       'los poderes en el salto (poderes-salto.js)': Object.keys(Poder.S),
       'las animaciones (efectos-*.js)': Object.keys(Efecto.D),
@@ -136,6 +138,7 @@ corre({}, async (W, ok) => {
       for (const c of ['n', 'c', 'f', 'p', 'r', 's']) if (!q[c]) R.personajes.push(`al poder de ${k} le falta «${c}»`);
       if (q.f && formula(q.f)) R.personajes.push(`${k}: ${formula(q.f)}`);
     }
+    for (const [id, q] of Object.entries(Cielo._.TRAE)) if (!PISTAS[id]) R.personajes.push(`el logro «${q[1]}» trae a ${id}, que ya es de todos`);
     for (const n of repetidos(Object.values(PODERES).map(q => q.n))) R.personajes.push(`dos poderes se llaman «${n}»`);
     await Arte.carga('elenco');
     const { width, height } = Arte.L.elenco;

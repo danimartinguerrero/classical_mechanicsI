@@ -1,6 +1,6 @@
 // El juego solo con el teclado: el foco siempre a la vista, el botón de volver del navegador y las animaciones desactivadas.
 //   node teclado.js
-const { corre, aLaVez } = require('./comun.js');
+const { corre, aLaVez, CON_TODOS } = require('./comun.js');
 
 corre({}, async (W, ok) => {
   const foco = p =>
@@ -16,10 +16,11 @@ corre({}, async (W, ok) => {
         aLaVista: r.width > 0 && r.bottom > 0 && r.top < innerHeight,
       };
     });
-  const abre = async (h, o = {}) => {
+  const abre = async (h, { guardado, ...o } = {}) => {
     const p = await W.nueva(1280, 800, o);
     p.setDefaultTimeout(9000);
     p.on('pageerror', e => ok(false, 'error en la página', e.message));
+    if (guardado) await p.addInitScript(g => { if (!localStorage.getItem('eppur-1')) localStorage.setItem('eppur-1', JSON.stringify(g)); }, guardado);
     await p.goto(W.u + h);
     await p.waitForTimeout(1300);
     return p;
@@ -80,7 +81,7 @@ corre({}, async (W, ok) => {
       ok(!(await p.$eval('#carta', e => e.open)) && (await p.$eval('#seccion', e => !e.hidden)), 'y otra vez atrás, a la mesa');
     },
     async personajes() {
-      const p = await abre('#elenco');
+      const p = await abre('#elenco', { guardado: { cielo: CON_TODOS } });
       await enfoca(p, '#gradas .pose[data-id="noether"]');
       await p.keyboard.press('Enter');
       await p.waitForTimeout(400);

@@ -4,7 +4,7 @@ const { chromium } = require('playwright'), fs = require('fs'), path = require('
 const S = path.resolve(process.argv[2] || path.join(__dirname, 'sitio')), D = path.join(__dirname, 'capturas'), SOLO = (process.argv[3] || '').split(',').filter(Boolean);
 const TIPO = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.png': 'image/png', '.woff2': 'font/woff2', '.json': 'application/json' };
 const JUEGAN = [['curie', ['mecanica', 'termodinamica']], ['einstein', ['electromagnetismo']], ['tesla', ['electronica', 'ecuaciones']]].map(([sab, med]) => ({ sab, nom: '', med })), espera = (p, ms) => p.waitForTimeout(ms);
-const pon = (p, o) => p.evaluate(o => { Object.assign(G, o); graba(); miSabio(); }, o), va = async (p, h) => { await p.evaluate(h => { location.hash = h; }, h); await espera(p, 1200); };
+const pon = (p, o) => p.evaluate(o => { Object.assign(G, { cielo: { v: 2, k: Object.keys(PISTAS) } }, o); graba(); miSabio(); }, o), va = async (p, h) => { await p.evaluate(h => { location.hash = h; }, h); await espera(p, 1200); };
 const TOMAS = {
   async portada(p) { await pon(p, { sab: 'einstein' }); await espera(p, 1500); },
   async salto(p) {

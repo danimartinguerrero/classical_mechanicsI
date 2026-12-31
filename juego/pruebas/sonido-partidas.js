@@ -1,7 +1,7 @@
 // Partidas con el sonido puesto: qué suena y en qué orden en una carta, un examen, la ruleta, el salto, la ruptura dieléctrica, la portada, la máquina de cápsulas y el duelo.
 //   node sonido-partidas.js [caso …]              mide tiempos: mejor sin nada más a la vez
 //   GRABA=/tmp/sonido node sonido-partidas.js     además, un .wav de cada caso
-const { corre, aLaVez } = require('./comun.js');
+const { corre, aLaVez, CON_TODOS } = require('./comun.js');
 const { espia, graba } = require('./espia.js');
 
 corre({ isMobile: true, hasTouch: true }, async (W, ok) => {
@@ -167,6 +167,7 @@ corre({ isMobile: true, hasTouch: true }, async (W, ok) => {
     },
     async portada() {
       const p = await prepara(await W.nueva(390, 844));
+      await p.addInitScript(cielo => localStorage.setItem('eppur-1', JSON.stringify({ cielo })), CON_TODOS);
       await p.goto(W.u);
       await p.waitForTimeout(1900);
       await p.locator('#gramola').click();
@@ -192,11 +193,11 @@ corre({ isMobile: true, hasTouch: true }, async (W, ok) => {
       await p.waitForFunction(() => /Abrir/.test(document.getElementById('ciPide').textContent));
       await p.waitForTimeout(300);
       await p.click('#ciPide');
-      await p.waitForTimeout(3200);
+      await p.waitForTimeout(5600);
       // cada llamada, con su efecto detrás: que no se quede ninguno sin cargar
       const L = await p.evaluate(() => ESPIA.L.flatMap((x, i, L) => (x[0] === 'toca' ? [[x[1], L[i + 1]?.[0] === 'efecto']] : [])));
-      const id = await p.evaluate(() => G.cielo.s[0]);
-      ok(L.filter(x => x[0] !== 'fugaz').map(x => x[0]).join() === `pide,manivela,rueda,tic,desvela,${id}` && L.every(x => x[1]), `máquina: las perseidas, la manivela, la cápsula y ${id}`, L);
+      const [id, b] = await p.evaluate(() => [G.cielo.s[0], BANDA[G.cielo.s[0]]]); // un tic por cada banda que sube la onda
+      ok(L.filter(x => x[0] !== 'fugaz').map(x => x[0]).join() === `pide,manivela,rueda,${'tic,'.repeat(b)}desvela,${b >= 4 ? 'brote,' : ''}${id}` && L.every(x => x[1]), `máquina: las perseidas, la manivela, la cápsula y ${id}`, L);
       return p;
     },
     async duelo() {

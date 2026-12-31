@@ -31,13 +31,13 @@ const prosa = s => s.split('$').map((p, i) => i % 2 ? tex(p) : esc(p)).join('');
 
 // ---- partida guardada
 const CLAVE = 'eppur-1';
-let G = { cartas: {}, sab: 'einstein' };
+let G = { cartas: {}, sab: 'galileo' }, estrena = true;                                  // estrena: no había ninguna partida guardada
 const graba = () => { try { localStorage.setItem(CLAVE, JSON.stringify(G)); } catch { /* sin almacenamiento, la partida dura lo que la visita */ } };
 function recupera(d) {
   let g = d; try { g ??= JSON.parse(localStorage.getItem(CLAVE)); if (!g) { const v = JSON.parse(localStorage.getItem('baraja-fisica-2')); if (v) g = { cartas: v }; } } catch { /* sin almacenamiento */ }
-  if (g && typeof g === 'object') G = { ...G, ...g }; const c = G.cartas || {}; G.cartas = {};
+  if (g && typeof g === 'object') { G = { ...G, ...g }; estrena = false; } const c = G.cartas || {}; G.cartas = {};
   for (const b of BARAJAS) { G.cartas[b.id] = {}; for (const i in c[b.id] || {}) if (MAZOS[b.id][i] && [0, 1, 2].includes(c[b.id][i])) G.cartas[b.id][i] = c[b.id][i]; }
-  if (!Object.hasOwn(SABIOS, G.sab)) G.sab = 'einstein';
+  if (!Object.hasOwn(SABIOS, G.sab)) G.sab = 'galileo';
 }
 // con quién se juega: el personaje de la partida que está en marcha, que no se cambia hasta que acaba, o el elegido si no hay ninguna
 let enPartida = null; const quien = () => enPartida || G.sab;

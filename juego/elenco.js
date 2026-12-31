@@ -1,4 +1,4 @@
-// El elenco: los sesenta y cuatro posan en las gradas, por gremios, y el que se toca pasa al carnet.
+// El elenco: los sesenta y cuatro posan en las gradas, por disciplinas o por bandas, y el que se toca pasa al carnet.
 const DICEN = {
   einstein: 'Se preguntó qué vería si persiguiera un rayo de luz, y el tiempo dejó de ser igual para todos.',
   newton: 'La historia de la manzana la contó él mismo. Que le diera en la cabeza ya es cosa nuestra.',
@@ -65,25 +65,6 @@ const DICEN = {
   germain: 'Firmaba sus cartas como «señor Le Blanc» para que la tomaran en serio. Gauss tardó años en enterarse.',
   avogadro: 'Dijo que volúmenes iguales de gas tienen las mismas moléculas. Cuántas son no lo supo nunca, y el número lleva su nombre.',
 };
-// Los que hay que sacar de «El cielo de Salamanca» (cielo.js), con la pista que se enseña mientras tanto. Los demás se tienen desde el principio
-const PISTAS = {
-  leibniz: 'Estiró una S y ya nadie ha vuelto a escribirla corta.',
-  cauchy: 'Nunca te cree a la primera.',
-  riemann: 'Todo lo corta en tiras. Y luego, en más tiras.',
-  cantor: 'Cuenta infinitos, y no le salen todos iguales.',
-  fourier: 'Siempre tiene frío y siempre hace ondas.',
-  taylor: 'Se acerca. Luego se acerca un poco más. Y otro poco.',
-  agnesi: 'La llaman bruja por culpa de un traductor.',
-  green: 'Huele a harina recién molida.',
-  stokes: 'Tira bolitas en glicerina y saca el cronómetro.',
-  euclides: 'Regla, compás y cinco postulados. No necesita más.',
-  hipatia: 'Corta conos en Alejandría.',
-  grassmann: 'Cambió los vectores por el sánscrito.',
-  galois: 'Veinte años, una carta y un duelo.',
-  hooke: 'Estira muelles y se lleva mal con Newton.',
-  germain: 'Firmaba las cartas con nombre de señor.',
-  avogadro: 'Compra los huevos por moles.',
-};
 const GREMIOS = [
   ['Mecánica', 'arquimedes galileo hooke newton chatelet bernoulli lagrange hamilton kovalevskaya'],
   ['Cielo y relatividad', 'copernico kepler poincare lorentz einstein payne rubin hawking'],
@@ -96,12 +77,13 @@ const GREMIOS = [
 ].map(([n, l]) => [n, l.split(' ')]);
 const Elenco = (() => {
   const paso = () => parseInt(getComputedStyle(document.documentElement).getPropertyValue('--px')) || 2, claro = c => { let b = rgb(c); while ((.2126 * b[0] + .7152 * b[1] + .0722 * b[2]) / 255 < .58) b = mixc(b, [255, 255, 255], .06); return css(b); };
-  // medallón de la Plaza Mayor, con el cielo dentro
-  function medallon(cv, W = 60, H = 50) {
-    cv.width = W; cv.height = H; const g = cv.getContext('2d'), r = dado(21), cx = W / 2, cy = H / 2 - .5, a = W / 2 - 1, b = H / 2 - 1; const F = (c, x, y, w = 1, h = 1) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+  // medallón de la Plaza Mayor, con el cielo dentro. El aro es de piedra para los de radio y del color de su banda para los demás
+  const aro = (b, u) => { if (!b) return ['#ffe3a8', '#5a2a3c', '#ffc98a', '#f0b070', '#d98f4f', '#c87a48', '#8f4a42', '#7a3b40']; const c = b === 2 ? ARCOIRIS[floor(u * 7) % 7] : BANDAS[b].c, m = (x, k) => css(mixc(c, x, k)); return [m('#ffffff', .6), m('#1c1038', .82), m('#ffffff', .15), m('#1c1038', .06), m('#1c1038', .26), m('#1c1038', .36), m('#1c1038', .58), m('#1c1038', .66)]; };
+  function medallon(cv, banda = 0, W = 60, H = 50) {
+    if (cv._b === banda) return; cv._b = banda; const AROS = rango(7, i => aro(banda, i / 7)); cv.width = W; cv.height = H; const g = cv.getContext('2d'), r = dado(21), cx = W / 2, cy = H / 2 - .5, a = W / 2 - 1, b = H / 2 - 1; const F = (c, x, y, w = 1, h = 1) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-      const u = (x + .5 - cx) / a, v = (y + .5 - cy) / b, d = sqrt(u * u + v * v) + (r() - .5) * .018, luz = (-u * .55 - v * .83) / max(d, .01); if (d > 1) continue;
-      let c; if (d > .955) c = luz > .1 ? '#ffe3a8' : '#5a2a3c'; else if (d > .86) c = luz > .45 ? (r() < .7 ? '#ffc98a' : '#f0b070') : luz > -.1 ? (r() < .7 ? '#d98f4f' : '#c87a48') : (r() < .7 ? '#8f4a42' : '#7a3b40'); else if (d > .82) c = luz > .1 ? '#5a2a3c' : '#ffc98a'; else c = v > .55 ? '#2a2f7a' : v > .1 ? '#1c2463' : '#141a4c';
+      const u = (x + .5 - cx) / a, v = (y + .5 - cy) / b, d = sqrt(u * u + v * v) + (r() - .5) * .018, luz = (-u * .55 - v * .83) / max(d, .01); if (d > 1) continue; const A = AROS[floor((atan2(v, u) / TAU + 1.06) * 7) % 7];
+      let c; if (d > .955) c = luz > .1 ? A[0] : A[1]; else if (d > .86) c = luz > .45 ? A[r() < .7 ? 2 : 3] : luz > -.1 ? A[r() < .7 ? 4 : 5] : A[r() < .7 ? 6 : 7]; else if (d > .82) c = luz > .1 ? A[1] : A[2]; else c = v > .55 ? '#2a2f7a' : v > .1 ? '#1c2463' : '#141a4c';
       F(c, x, y);
     }
     for (let i = 0; i < 60; i++) { const y = 6 + floor(r() * (H - 14)), l = 3 + floor(r() * 9), x = 10 + floor(r() * (W - 20 - l)); if (((x - cx) / a) ** 2 + ((y - cy) / b) ** 2 < .58 && ((x + l - cx) / a) ** 2 + ((y - cy) / b) ** 2 < .58) F(['#1f2a70', '#18205a', '#26358a', '#1a2260'][floor(r() * 4)], x, y, l, 1); }
@@ -113,21 +95,21 @@ const Elenco = (() => {
     g.fillStyle = '#7a3f40'; g.fillRect(0, y - 3, w, h); Pincel.vetas(g, r, 0, y - 3, w, 4, ['#8f4f48', '#a35c4a', '#6e3740'], w / 5, 4, 20); Pincel.canto(g, r, 0, y - 3, w, false, '#c4735a', .7, 14);
     Pincel.canto(g, r, 0, y + 1, w, false, '#ffd9a0', .95, 16); Pincel.canto(g, r, 0, y + 2, w, false, '#f0b070', .8, 12); g.fillStyle = '#5b2f40'; g.fillRect(0, y + 3, w, h - y - 3); Pincel.vetas(g, r, 0, y + 3, w, h - y - 3, ['#653547', '#53293c', '#6e3b4a', '#4d2539'], w * (h - y) / 16, 5, 26); for (let x = floor(r() * 30); x < w; x += 26 + floor(r() * 30)) { g.fillStyle = '#3f1e34'; g.fillRect(x, y + 3, 1, h - y - 4); } g.fillStyle = '#2a1230'; g.fillRect(0, h - 1, w, 1);
   }
-  // las gradas: cada gremio en su tramo, con las filas repartidas por igual. Se vuelven a montar si cambia lo que cabe en una
+  // las gradas: cada disciplina o cada banda en su tramo, con las filas repartidas por igual. Se vuelven a montar si cambia lo que cabe en una
   function gradas(C, toca, R = GREMIOS) {
-    const q = crea('i', 'sonda'); C.append(q); const n = lim(floor(q.offsetWidth / (paso() === 2 ? 80 : 104)), 4, 8); q.remove();
-    if (C._n !== n) {
-      C._n = n; C.textContent = ''; let k = 0; for (const [t, L] of R) {
+    const q = crea('i', 'sonda'); C.append(q); const n = lim(floor(q.offsetWidth / (paso() === 2 ? 80 : 110)), 4, 8); q.remove();
+    if (C._n !== n || C._R !== R) {
+      C._n = n; C._R = R; C.textContent = ''; let k = 0; for (const [t, L] of R) {
         const z = crea('section', 'gremio', `<h2>${t}</h2>`), m = ceil(L.length / ceil(L.length / n)); z.style.setProperty('--n', min(n, max(m, 4)));
-        for (let i = 0; i < L.length; i += m) { const f = crea('div', 'grada', '<canvas class="fondo" aria-hidden="true"></canvas>'); f.dataset.n = ++k; for (const id of L.slice(i, i + m)) { const b = crea('button', 'pose', `${Arte.ficha(id)}<span>${SABIOS[id].corto}</span>`); b.dataset.id = id; b.onclick = () => toca(id); f.append(b); } z.append(f); } C.append(z);
+        for (let i = 0; i < L.length; i += m) { const f = crea('div', 'grada', '<canvas class="fondo" aria-hidden="true"></canvas>'); f.dataset.n = ++k; for (const id of L.slice(i, i + m)) { const b = crea('button', 'pose', `${Arte.ficha(id)}<span>${SABIOS[id].corto}</span>${Onda(BANDA[id])}`); b.dataset.id = id; b.onclick = () => toca(id); f.append(b); } z.append(f); } C.append(z);
       }
     }
-    C.querySelectorAll('.grada').forEach(grada); C.querySelectorAll('.pose').forEach(b => { const id = b.dataset.id, no = !Cielo.tiene(id); b.firstElementChild.toggleAttribute('data-oculto', no); b.lastElementChild.textContent = no ? '¿?' : SABIOS[id].corto; b.setAttribute('aria-label', no ? `Personaje por descubrir. ${Cielo.pista(id)}` : `${SABIOS[id].n}. ${PODERES[id].n}`); });      // los que aún no han salido de la máquina, en sombra
+    C.querySelectorAll('.grada').forEach(grada); C.querySelectorAll('.pose').forEach(b => { const id = b.dataset.id, no = !Cielo.tiene(id); b.firstElementChild.toggleAttribute('data-oculto', no); b.querySelector('span').textContent = no ? '¿?' : SABIOS[id].corto; b.setAttribute('aria-label', `${no ? `Personaje por descubrir. ${Cielo.pista(id)}` : `${SABIOS[id].n}. ${PODERES[id].n}.`} ${BANDAS[BANDA[id]].n}`); });      // los que aún no se tienen, en sombra
   }
   // el carnet: quién es, cómo se llama su poder y qué hace. pie: los botones que lleva debajo
   function carnet(F, id, { anima, botones = [] } = {}) {
-    const s = SABIOS[id], q = PODERES[id]; if (!F.firstElementChild?.nextElementSibling) { F.insertAdjacentHTML('beforeend', '<div class="retrato"><canvas class="med" aria-hidden="true"></canvas><canvas class="sab" width="41" height="32" data-modo="numero" aria-hidden="true"></canvas></div><div class="quienEs" aria-live="polite"><h2></h2><p class="fechas"></p><p class="don"></p></div><p class="frase"></p><div class="formu" aria-hidden="true"></div><p class="hace"></p><p class="hace salto"></p><div class="botones"></div>'); medallon(F.querySelector('.med')); const B = F.querySelector('.botones'); botones.forEach(([t, k, f]) => { const b = crea('button', 'losa', t); b.dataset.p = k; b.onclick = f; B.append(b); }); B.append(crea('a', 'losa', 'Ir a la máquina')); B.lastElementChild.href = '#cielo'; B.lastElementChild.dataset.p = 'losa:elegida'; }
-    const e = c => F.querySelector(c), no = !Cielo.tiene(id), R = e('.retrato .sab'); R.dataset.sab = id; R.toggleAttribute('data-oculto', no); F.classList.toggle('velado', no); F.style.setProperty('--c', claro(q.c)); e('h2').textContent = s.n.replace('-', '-\u2060'); e('.fechas').textContent = s.f; e('.don').textContent = q.n; e('.frase').textContent = DICEN[id]; e('.formu').innerHTML = tex(q.f, true); e('.hace').textContent = q.p; e('.salto').innerHTML = `<b>En El gran salto</b> ${esc(q.s)}`; if (no) { e('h2').textContent = '¿?'; e('.don').textContent = 'Aún está en el cielo'; e('.frase').textContent = ''; e('.formu').textContent = ''; e('.hace').textContent = `«${PISTAS[id].slice(0, -1)}». Para que salga, pide un deseo en El cielo de Salamanca.`; } Pincel.todo(F); Pincel.pinta(F); cabe(e('.formu'));
+    const s = SABIOS[id], q = PODERES[id]; if (!F.firstElementChild?.nextElementSibling) { F.insertAdjacentHTML('beforeend', '<div class="retrato"><canvas class="med" aria-hidden="true"></canvas><canvas class="sab" width="41" height="32" data-modo="numero" aria-hidden="true"></canvas></div><div class="quienEs" aria-live="polite"><h2></h2><p class="fechas"></p><p class="rareza"></p><p class="don"></p></div><p class="frase"></p><div class="formu" aria-hidden="true"></div><p class="hace"></p><p class="hace salto"></p><div class="botones"></div>'); const B = F.querySelector('.botones'); botones.forEach(([t, k, f]) => { const b = crea('button', 'losa', t); b.dataset.p = k; b.onclick = f; B.append(b); }); B.append(crea('a', 'losa')); B.lastElementChild.dataset.p = 'losa:elegida'; }
+    const e = c => F.querySelector(c), no = !Cielo.tiene(id), R = e('.retrato .sab'); R.dataset.sab = id; R.toggleAttribute('data-oculto', no); F.classList.toggle('velado', no); F.style.setProperty('--c', claro(q.c)); e('h2').textContent = s.n.replace('-', '-\u2060'); medallon(e('.med'), BANDA[id]); e('.rareza').innerHTML = rotuloBanda(BANDA[id]); e('.fechas').textContent = s.f; e('.don').textContent = q.n; e('.frase').textContent = DICEN[id]; e('.formu').innerHTML = tex(q.f, true); e('.hace').textContent = q.p; e('.salto').innerHTML = `<b>En El gran salto</b> ${esc(q.s)}`; if (no) { e('h2').textContent = '¿?'; e('.don').textContent = ''; e('.frase').textContent = ''; e('.formu').textContent = ''; e('.hace').textContent = `«${PISTAS[id].replace(/\.$/, '')}». ${Cielo.via(id)}`; const A = e('.botones a'), l = Cielo._.TRAE[id] && !Cielo.cerrada(id); A.textContent = l ? 'Ver los logros' : Cielo.cerrada(id) ? 'Abrir su cápsula' : 'Ir a la máquina'; A.href = l ? '#perfil' : '#cielo'; A._q = ''; } Pincel.todo(F); Pincel.pinta(F); cabe(e('.formu'));
     if (anima && !calma.matches) for (const x of F.children) if (!x.matches('.fp, .retrato, .botones')) x.animate([{ opacity: 0, transform: 'translateX(8px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'ease-out' });
   }
   const cabe = e => { e.style.fontSize = ''; if (!e.offsetWidth) return; let k = parseFloat(getComputedStyle(e).fontSize); while (k > 11 && e.scrollWidth > e.clientWidth + 1) e.style.fontSize = --k + 'px'; };
@@ -135,6 +117,9 @@ const Elenco = (() => {
   // ---- la página
   const pinta = anima => { marca($('gradas'), G.sab); carnet($('carnet'), G.sab, { anima, botones: [['Ver su poder', 'losa:elegida', () => Ensayo.abre(G.sab)]] }); };
   const elige = id => { if (!Cielo.tiene(id)) { Sonido.toca('madera', { vol: .6 }); marca($('gradas'), id); return carnet($('carnet'), id, { anima: true }); } Sonido.toca(id, { espera: 900 }); if (id === G.sab) return pinta(); G.sab = id; graba(); miSabio(); pinta(true); };
-  addEventListener('resize', () => { if (!$('elenco').hidden) { gradas($('gradas'), elige); pinta(); } });
-  return { entra() { gradas($('gradas'), elige); pinta(); }, sale() { Ensayo.cierra(); }, medallon, gradas, carnet, marca, claro, cabe };
+  // por disciplina o por rareza
+  let orden = 'gremio'; const POR = { gremio: GREMIOS, banda: BANDAS.map(b => [`<span class="banda" style="--b:${b.c}">${Onda(b.i, 1.5)}${b.n}</span><small>${b.d}</small>`, b.q]) }, monta = () => gradas($('gradas'), elige, POR[orden]);
+  const ordena = () => { for (const b of $('elOrden').children) { const on = b.dataset.v === orden; b.setAttribute('aria-pressed', on); Pincel.pinta(b, on ? 'losa:elegida' : 'losa:noche'); } }; for (const b of $('elOrden').children) b.onclick = () => { orden = b.dataset.v; Sonido.toca('tecla'); ordena(); monta(); pinta(); };
+  addEventListener('resize', () => { if (!$('elenco').hidden) { monta(); pinta(); } });
+  return { entra() { ordena(); monta(); pinta(); $('elVan').textContent = Cielo.cuantos() === Object.keys(SABIOS).length ? 'Los tienes a todos.' : `Tienes ${Cielo.cuantos()} de ${Object.keys(SABIOS).length}. Los que están en sombra salen de la máquina o vienen con un logro.`; }, sale() { Ensayo.cierra(); }, medallon, gradas, carnet, marca, claro, cabe };
 })();

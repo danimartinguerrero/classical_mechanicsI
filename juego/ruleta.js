@@ -8,7 +8,7 @@ const Ruleta = (() => {
   // siete al azar, tres o cuatro de cada curso, y en el orden en que menos se parezcan los colores que se tocan
   const sortea = () => { const n = 3 + floor(Math.random() * 2), L = [...baraja(ORDEN.primero).slice(0, n), ...baraja(ORDEN.segundo).slice(0, 7 - n)]; let mejor = L, m = -1; for (let i = 0; i < 90; i++) { const o = baraja(L), c = [...o, 'rana'], d = min(...c.map((k, j) => lejos(k, c[(j + 1) % 8]))); if (d > m) { m = d; mejor = o; } } return mejor; };
   const siete = L => Array.isArray(L) && L.length === 7 && new Set(L).size === 7 && L.every(k => de(k)), entra_ = () => A.rueda === 'mezcla' ? A.mezcla : ORDEN[A.rueda];
-  const nueva = () => ({ modo: 'contra', J: [{ sab: G.sab, nom: '' }, { sab: G.sab === 'newton' ? 'einstein' : 'newton', nom: '' }], meta: 4, niv: 0 });
+  const pareja = id => id === 'curie' ? 'galileo' : 'curie', nueva = () => ({ modo: 'contra', J: [{ sab: G.sab, nom: '' }, { sab: pareja(G.sab), nom: '' }], meta: 4, niv: 0 });
   let A = null, S = null, fase = ''; const W_ = { a: .2, w: 0, dir: 1, def: 0, pasa: false, gira: false, lamp: 0 };
   const nom = j => j.nom.trim() || SABIOS[j.sab].corto, med = j => S.modo === 'equipo' ? S.med : j.med, turno = () => S.J[S.i];
 
@@ -102,7 +102,7 @@ const Ruleta = (() => {
   function monta() {
     if ($('ruModo').children.length) return; const pon = (id, k, L) => L.forEach(([v, n]) => { const b = crea('button', 'losa', n); b.dataset.v = v; b.onclick = () => { A[k] = typeof A[k] === 'number' ? +v : v; pintaAjustes(); }; $(id).append(b); });
     pon('ruModo', 'modo', [['contra', 'Unos contra otros'], ['equipo', 'Todos contra la calavera']]); pon('ruRueda', 'rueda', [['mezcla', 'Mezcla'], ['primero', 'Primero'], ['segundo', 'Segundo']]); $('ruSortea').onclick = () => { A.mezcla = sortea(); pintaAjustes(); }; pon('ruMeta', 'meta', [[4, 'Cuatro'], [7, 'Los siete']]); pon('ruNiv', 'niv', NIV.map((n, i) => [i, n])); $('ruMas').onclick = () => { const l = Object.keys(SABIOS).filter(k => Cielo.tiene(k) && !A.J.some(j => j.sab === k)); A.J.push({ sab: l[floor(Math.random() * l.length)], nom: '' }); pintaAjustes(); };
-    $('ruEmpieza').onclick = () => { if (A.modo === 'contra' && A.J.length < 2) A.J.push({ sab: A.J[0].sab === 'newton' ? 'einstein' : 'newton', nom: '' }); S = { modo: A.modo, rueda: [...entra_()], meta: A.meta, niv: A.niv, J: A.J.map(j => ({ ...j, med: [], pod: Poder.nuevo(j.sab, 'ruleta') })), i: 0, racha: 0, med: [], fallos: 0, cola: {}, fin: undefined }; mesa(); }; $('ruSigue').onclick = () => { S = G.ruleta; S.mas = false; S.ult = null; S.J.forEach(j => { j.pod ??= Poder.nuevo(j.sab, 'ruleta'); }); mesa(); };
+    $('ruEmpieza').onclick = () => { if (A.modo === 'contra' && A.J.length < 2) A.J.push({ sab: pareja(A.J[0].sab), nom: '' }); S = { modo: A.modo, rueda: [...entra_()], meta: A.meta, niv: A.niv, J: A.J.map(j => ({ ...j, med: [], pod: Poder.nuevo(j.sab, 'ruleta') })), i: 0, racha: 0, med: [], fallos: 0, cola: {}, fin: undefined }; mesa(); }; $('ruSigue').onclick = () => { S = G.ruleta; S.mas = false; S.ult = null; S.J.forEach(j => { j.pod ??= Poder.nuevo(j.sab, 'ruleta'); }); mesa(); };
   }
   // elegir personaje para alguien: las mismas gradas y el mismo carnet que en «Elige personaje»
   const mira = (id, anima) => { const d = $('ruEscoge'); d._id = id; Elenco.marca($('ruElenco'), id); Elenco.carnet($('ruCarnet'), id, { anima, botones: [['Elegir', 'losa:elegida', () => { d.close(); d._ok(d._id); }], ['Ver su poder', 'losa:noche', () => Ensayo.abre(d._id)]] }); };

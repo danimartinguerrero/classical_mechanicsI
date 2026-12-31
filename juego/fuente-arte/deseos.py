@@ -1,5 +1,5 @@
 # La máquina de «El cielo de Salamanca»: base de piedra de Villamayor y, bajo el cristal, la bóveda que se pintó para la Universidad, con sus constelaciones.
-# Los sacados: la máquina, el cristal que va por encima de las cápsulas, la manivela en dieciséis posturas, las cápsulas rodando y las dos mitades de la grande.
+# Los sacados: la máquina, el cristal que va por encima de las cápsulas, la manivela en dieciséis posturas, las cápsulas rodando, las dos mitades de la grande, el prisma y el eclipse.
 #   python3 deseos.py muestra.png        la monta junta; arma.py se queda con las piezas
 import sys; from pincel import *
 from escena import Obra, ST, NE
@@ -68,20 +68,41 @@ def manivela(k):                                                    # un brazo d
     q = np.hypot(X, Y); t.pon(q < 5.6, ORO[1]); t.pon(q < 4.8, ORO[4]); t.pon((q < 4.8) & (X + Y < -1), ORO[6]); t.pon(q < 1.7, ORO[2])
     for d, C in ((1, ['#5a1430', '#c8323a', '#ff7a5e', '#ffd0b0']), (-1, ['#3a2a10', '#b0722a', '#ffc257', '#fff4c4'])): x, y = 12.6 * c * d, 12.6 * s * d; q = np.hypot(X - x, Y - y); t.pon(q < 4.6, C[0]); t.pon(q < 3.8, C[1]); t.pon((q < 3.6) & (X - x + Y - y < .6), C[2]); t.px(17.5 + x - 1.5, 17.5 + y - 1.8, C[3]); t.px(17.5 + x - .5, 17.5 + y - 1.8, C[3])
     return t
-CAPS = [['#0f2c6a', '#2458b8', '#4f8ef0', '#a8d4ff'], ['#6a1230', '#c02f45', '#ff6f5e', '#ffc4a8'], ['#7a4408', '#d98a1e', '#ffc94d', '#fff2b8'], ['#0f4a3c', '#1f8f68', '#5fd09a', '#ccffe0'], ['#3a1868', '#7a3fc0', '#b98cff', '#ecd8ff']]
+# una cápsula por banda, del infrarrojo a los gamma. La de la luz visible lleva el arcoíris
+CAPS = [['#4a0c18', '#b02a2c', '#ff6e42', '#ffc79a'], ['#5a2a4a', '#d98a2e', '#ffd860', '#fff6c8'], ['#2a1068', '#6636cc', '#a87cff', '#e9d8ff'], ['#0b3658', '#1c80b4', '#62d4f4', '#e4fbff'], ['#0a3d2c', '#149060', '#5cec9a', '#e8fff0']]
+IRIS = [['#7a1430', '#e0403e', '#ff7a66', '#ffc4b4'], ['#7a3408', '#e8822a', '#ffa850', '#ffdcae'], ['#6e5406', '#e0b428', '#ffdc58', '#fff6c0'], ['#165a34', '#3cb060', '#7ce082', '#d8ffd8'], ['#0c4a70', '#2c94d0', '#62ccf0', '#d4f6ff'], ['#3a1c78', '#7850d8', '#a884ff', '#e8dcff']]
+def tinte(t, m, k, i, v):                                           # el color de la cápsula: uno, o seis franjas si es la visible
+    if i != 1: return t.tonos(m, k, CAPS[i])
+    f = np.clip(np.floor(v * 6), 0, 5); [t.tonos(m & (f == j), k, IRIS[j]) for j in range(6)]
 def capsula(k, a, r=7):                                             # media de color y media de nácar, con la junta en medio
-    t = Tela(2 * r + 1, 2 * r + 1); C = CAPS[k]; X, Y = t.X - r - .5, t.Y - r - .5; q = np.hypot(X, Y); v = -X * math.sin(a) + Y * math.cos(a); luz = -(X * .6 + Y * .8) / r; m = q < r + .1; t.pon(m, '#160c2c'); m = q < r - .7
-    t.tonos(m & (v < 0), np.clip(1.4 + luz * 1.7, 0, 3), C); t.tonos(m & (v >= 0), np.clip(1.7 + luz * 1.8, 0, 3), ['#8a6a7a', '#d8bca8', '#fff0d8', '#ffffff']); t.pon(m & (np.abs(v) < .75), C[0]); t.pon((np.hypot(X + r * .38, Y + r * .45) < r * .17 + .3), '#ffffff'); x, y = math.sin(a) * r * .5, -math.cos(a) * r * .5; t.px(r + x, r + y, '#ffffff') ; return t
+    t = Tela(2 * r + 1, 2 * r + 1); C = CAPS[k]; X, Y = t.X - r - .5, t.Y - r - .5; q = np.hypot(X, Y); v = -X * math.sin(a) + Y * math.cos(a); u = X * math.cos(a) + Y * math.sin(a); luz = -(X * .6 + Y * .8) / r; m = q < r + .1; t.pon(m, '#160c2c'); m = q < r - .7
+    tinte(t, m & (v < 0), np.clip(1.4 + luz * 1.7, 0, 3), k, (u + r) / (2 * r)); t.tonos(m & (v >= 0), np.clip(1.7 + luz * 1.8, 0, 3), ['#8a6a7a', '#d8bca8', '#fff0d8', '#ffffff']); t.pon(m & (np.abs(v) < .75), C[0]); t.pon((np.hypot(X + r * .38, Y + r * .45) < r * .17 + .3), '#ffffff'); x, y = math.sin(a) * r * .5, -math.cos(a) * r * .5; t.px(r + x, r + y, '#ffffff') ; return t
 def mitad(k, arriba, r=30):                                         # la grande, partida: por dentro se ve el hueco
     t = Obra(2 * r + 3, r + 12, 4 + k); C = CAPS[k]; X, Y = t.X - r - 1.5, (t.Y - r - 1) if arriba else (t.Y - 10); q = np.hypot(X, Y); luz = -(X * .6 + Y * .8) / r + (t.nh - .5) * .34; m = (q < r) & (Y < 0 if arriba else Y > 0); P = C if arriba else ['#8a6a7a', '#d8bca8', '#fff0d8', '#ffffff']; e = (X / r) ** 2 + (Y / 8) ** 2 < 1; t.pon((q < r + 1) & (Y < 1 if arriba else Y > -1), '#160c2c')
-    t.pon((X / (r + 1)) ** 2 + (Y / 9) ** 2 < 1, '#160c2c'); t.tonos(m, np.clip((1.3 if arriba else 1.9) + luz * 1.7, 0, 3), P)
+    t.pon((X / (r + 1)) ** 2 + (Y / 9) ** 2 < 1, '#160c2c'); tinte(t, m, np.clip(1.3 + luz * 1.7, 0, 3), k, (X + r + 1.6 * np.sin(Y * .5)) / (2 * r)) if arriba else t.tonos(m, np.clip(1.9 + luz * 1.7, 0, 3), P)
     if arriba: t.tonos(e & (Y >= 0), 0 * X, [C[0]]); t.pon(e & (Y >= 0) & ((X / (r - 3)) ** 2 + (Y / 6) ** 2 < 1), '#160c2c'); [dib(t, r + 1 + x, 1 + y, F, {'#': '#ffffff', '+': C[3]}) for x, y, F in ((-12, 9, ['..+..', '..#..', '+###+', '..#..', '..+..']), (8, 16, ['.+.', '+#+', '.+.']), (2, 6, ['#']), (-3, 21, ['#']), (15, 8, ['#']))]
     else: t.tonos(e, 0 * X, [P[0]]); t.pon((X / (r - 3)) ** 2 + (Y / 6) ** 2 < 1, C[0]); t.pon(((X / (r - 3)) ** 2 + (Y / 6) ** 2 < 1) & (Y > -1), '#160c2c'); t.pon((X / (r - 9)) ** 2 + ((Y - 1) / 3.6) ** 2 < 1, C[1])
     return t
+VI = ['#1c2a5e', '#3c5598', '#6d8fd6', '#a8c8ff', '#dcebff', '#ffffff']
+def prisma():                                                       # un prisma de vidrio de canto: dos caras, un filo de luz y los reflejos de dentro
+    t = Obra(37, 34, 8); C = [(18.5, 1), (36, 31.5), (1, 31.5)]; m = t.poli(C); n = t.nh * .6 + t.nv * .4
+    t.pon(m, VI[1]); izq = m & ((t.X - 18.5) * 1.0 < (t.Y - 1) * .12 - 1.5); t.tonos(izq, 1.2 + 2.2 * n + (t.Y < 12), VI); t.tonos(m & ~izq, .6 + 1.7 * n + (t.X > 27) * .5, VI)
+    for x0, y0, l, c in ((14, 9, 13, 5), (12, 14, 12, 4), (17, 6, 8, 4), (20, 12, 9, 3), (23, 18, 8, 3), (9, 21, 7, 4), (26, 24, 5, 4)): [t.px(x0 - i * .56 if x0 < 19 else x0 + i * .56, y0 + i, VI[c]) for i in range(l) if t.solido()[min(33, int(y0 + i)), int(np.clip(x0 - i * .56 if x0 < 19 else x0 + i * .56, 0, 36))]]
+    so = t.solido(); bor = so & ~(corre(so, 1, 0) & corre(so, -1, 0) & corre(so, 0, 1) & corre(so, 0, -1)); t.pon(bor, VI[2]); t.pon(bor & (t.X < 19), VI[5]); t.pon(bor & (t.Y > 30.4), VI[1]); t.b(3, 30, 31, 1, VI[3])
+    for q, c in enumerate(('#ff8a7a', '#ffc46a', '#ffef8a', '#9af0a0', '#8ad8ff', '#c8a4ff')): [t.px(24 + i, 17.5 + q * 1.5 + i * (.1 * q - .1), c) for i in range(5 - abs(q - 2) // 2) if so[int(17.5 + q * 1.5), min(36, 24 + i)]]
+    [t.px(18 + a, 1 + b, '#ffffff') for a, b in ((0, 0), (0, 1), (-1, 2), (0, 2))]; return t
+def corona():                                                       # el Sol tapado: la Luna, el anillo, los penachos de la corona y dos protuberancias
+    N = 85; c = N / 2; t = Obra(N, N, 12); X, Y = t.X - c, t.Y - c; q = np.hypot(X, Y); th = np.arctan2(Y, X); r = RNG(6); R0 = 13.
+    alto = 6 + 13 * np.abs(np.cos(th)) ** 1.6                       # más larga por el ecuador que por los polos, como en los años de Sol tranquilo
+    for a0, w, h in [(r.uniform(-math.pi, math.pi), r.uniform(.05, .17), r.uniform(3, 11)) for _ in range(34)]: d = np.angle(np.exp(1j * (th - a0 - .004 * q * math.cos(a0 * 3)))); alto = alto + h * np.exp(-(d / w) ** 2) * (.45 + .55 * abs(math.cos(a0)))
+    u = (q - R0) / alto; fil = eq(campo(N, N, 2.2, 2.2, 21, 2)) * .22 + .12 * np.sin(th * 46 + q * .2)
+    for lim, col, al in ((1.25, '#5a4fb0', 60), (.95, '#8f8ae0', 105), (.68, '#c4c8ff', 160), (.42, '#eef0ff', 215), (.18, '#ffffff', 250)): t.a[(u + fil < lim) & (q >= R0 - 1)] = (*rgb(col), al)
+    t.pon(q < R0 + .9, '#fff4d0'); [t.px(c + math.cos(a) * (R0 + d), c + math.sin(a) * (R0 + d), k) for a0, s in ((-.62, 1), (2.5, .8), (1.15, .6)) for a in np.linspace(a0 - .09 * s, a0 + .09 * s, 9) for d, k in ((1.2, '#ff7a8a'), (2.2, '#ff5a7a'))]
+    m = q < R0 - .2; t.pon(m, '#070618'); t.trazos(m, 26, (2, 6), 0., ['#0c0a24', '#100d2e', '#0a081e'], 9); return t
 def piezas():
     m = Image.new('RGBA', (35 * 8 + 7, 71)); [m.paste(manivela(k).img(), (k % 8 * 36, k // 8 * 36)) for k in range(16)]; c = Image.new('RGBA', (8 * 16, 5 * 16)); [c.paste(capsula(k, a * math.pi / 4).img(), (a * 16, k * 16)) for k in range(5) for a in range(8)]
     g = Image.new('RGBA', (5 * 64, 2 * 43)); [g.paste(mitad(k, not j).img(), (k * 64, j * 43)) for k in range(5) for j in range(2)]
-    return [('maquina', maquina().img()), ('vidrio', cristal().img()), ('manivela', m), ('capsulas', c), ('mitades', g)]
+    return [('maquina', maquina().img()), ('vidrio', cristal().img()), ('manivela', m), ('capsulas', c), ('mitades', g), ('prisma', prisma().img()), ('corona', corona().img())]
 if __name__ == '__main__':
     P = dict(piezas()); o = Image.new('RGBA', (470, 200), '#141a4c'); o.alpha_composite(P['maquina'], (6, 4)); r = RNG(3)
     for i in range(16): x, y = 6 + 22 + (i % 6) * 14 + (i // 6 % 2) * 5, 4 + 74 - (i // 6) * 12; o.alpha_composite(P['capsulas'].crop((int(r.integers(0, 8)) * 16, i % 5 * 16, 0, 0)) if 0 else P['capsulas'].crop((a := int(r.integers(0, 8)) * 16, i % 5 * 16, a + 15, i % 5 * 16 + 15)), (x, y))

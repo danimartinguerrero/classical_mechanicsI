@@ -1,7 +1,7 @@
 // Lo que tarda en pintarse cada cuadro de la animación de cada poder, con el procesador frenado para parecerse a un móvil. No cuenta la tarjeta gráfica.
 //   node mirar/fluidez.js                      los 64, con el procesador cuatro veces más lento
 //   node mirar/fluidez.js einstein,wu 6        solo esos, seis veces más lento. Mejor sin nada más a la vez
-const { abre, reparte } = require('../comun.js');
+const { abre, reparte, CON_TODOS } = require('../comun.js');
 
 const [quienes = '', freno = '4', tamano = '390x844'] = process.argv.slice(2);
 const [ancho, alto] = tamano.split('x').map(Number);
@@ -15,7 +15,7 @@ const [ancho, alto] = tamano.split('x').map(Number);
   const R = [];
   await reparte(2, [0, 1], async q => {
     const p = await W.nueva(ancho, alto);
-    await p.addInitScript(() => localStorage.setItem('eppur-1', JSON.stringify({ sab: 'einstein', sonido: false })));
+    await p.addInitScript(cielo => localStorage.setItem('eppur-1', JSON.stringify({ sab: 'einstein', sonido: false, cielo })), CON_TODOS);
     await p.goto(W.u + '#examen');
     await p.waitForTimeout(700);
     await p.evaluate(() => document.getElementById('exEmpieza').click());
