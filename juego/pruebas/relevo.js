@@ -47,6 +47,7 @@ corre({ isMobile: true, hasTouch: true, reducedMotion: 'reduce' }, async (W, ok)
   // ---- en la versión de antes
   let p = await abre('#elenco');
   await p.evaluate(() => {
+    if (typeof Cielo !== 'undefined') Cielo._.C().s.push('tesla'); // desde que hay bandas, a Tesla hay que conseguirlo
     G.sab = 'tesla';
     G.cartas.mecanica[3] = 2;
     G.cartas.termodinamica[5] = 1;

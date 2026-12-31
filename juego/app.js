@@ -1,6 +1,6 @@
-// Las páginas y sus rutas: #baraja, #mecanica, #mecanica-14, #examen, #ruleta, #salto, #duelo, #elenco, #cielo, #perfil. Con #partida=… llega una partida de otro aparato, y con #duelo=…, un reto o su resultado. El paso de una a otra es un fundido corto.
-const PAGS = { portada: Portada, casa: Baraja.mazos, seccion: Baraja.tablero, examen: typeof Examen === 'undefined' ? null : Examen, ruleta: typeof Ruleta === 'undefined' ? null : Ruleta, salto: typeof Salto === 'undefined' ? null : Salto, duelo: typeof Duelo === 'undefined' ? null : Duelo, elenco: typeof Elenco === 'undefined' ? null : Elenco, cielo: Cielo, perfil: Perfil };
-const TITULOS = { casa: 'La baraja', examen: 'El examen', ruleta: 'La ruleta', salto: 'El gran salto', duelo: 'El duelo', elenco: 'Elige personaje', cielo: 'El cielo de Salamanca', perfil: 'Tu perfil' };
+// Las páginas y sus rutas: #baraja, #mecanica, #mecanica-14, #examen, #ruleta, #salto, #duelo, #elenco, #cielo, #evento, #perfil. Con #partida=… llega una partida de otro aparato, y con #duelo=…, un reto o su resultado. El paso de una a otra es un fundido corto.
+const PAGS = { portada: Portada, casa: Baraja.mazos, seccion: Baraja.tablero, examen: typeof Examen === 'undefined' ? null : Examen, ruleta: typeof Ruleta === 'undefined' ? null : Ruleta, salto: typeof Salto === 'undefined' ? null : Salto, duelo: typeof Duelo === 'undefined' ? null : Duelo, elenco: typeof Elenco === 'undefined' ? null : Elenco, cielo: Cielo, evento: Eventos, perfil: Perfil };
+const TITULOS = { casa: 'La baraja', examen: 'El examen', ruleta: 'La ruleta', salto: 'El gran salto', duelo: 'El duelo', elenco: 'Elige personaje', cielo: 'El cielo de Salamanca', get evento() { return Eventos.titulo(); }, perfil: 'Tu perfil' };
 let pag = null, turno = 0;
 const ve = h => { if (location.hash === h) ruta(); else location.hash = h; };
 const REMATE = 'Será el golpe final, si ganas el duelo.';
@@ -16,7 +16,7 @@ async function ruta() {
   if (v) z.querySelector('h1')?.focus({ preventScroll: true }); if (b && i !== null) Baraja.carta(i);
 }
 function empieza(d) {
-  recupera(d && d.G); Cielo.alDia(); miSabio(); Arte.vive(); $('cuadro').onclick = Portada.toca; $('miSabio').onmouseenter = () => Portada.sobre(true); $('miSabio').onmouseleave = () => Portada.sobre(false); document.body.style.backgroundImage = Pincel.pano('#0b1033', 1.2); addEventListener('hashchange', ruta); ruta();
+  recupera(d && d.G); Cielo.alDia(); Eventos.alDia(); miSabio(); Arte.vive(); $('cuadro').onclick = Portada.toca; $('miSabio').onmouseenter = () => Portada.sobre(true); $('miSabio').onmouseleave = () => Portada.sobre(false); document.body.style.backgroundImage = Pincel.pano('#0b1033', 1.2); addEventListener('hashchange', ruta); ruta();
 }
 window.claude?.hot?.snapshot?.(() => ({ G }));
 if (window.claude?.hot?.ready) window.claude.hot.ready(empieza); else empieza(window.claude?.hot?.data);

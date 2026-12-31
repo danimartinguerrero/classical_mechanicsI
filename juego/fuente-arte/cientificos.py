@@ -1,4 +1,4 @@
-# Sesenta y cuatro científicos de cuerpo entero, casilla a casilla: pelazo, cara pequeña, cuerpo delgado, colores lisos y contorno.
+# Sesenta y cuatro científicos de cuerpo entero, y detrás los de las colaboraciones, casilla a casilla: pelazo, cara pequeña, cuerpo delgado, colores lisos y contorno.
 # Cada figura ocupa 41 × 32 casillas (centro en x = 20). Doce cuadros:
 # 0-1 respira, 2 parpadea, 3-8 su número, 9-10 celebra, 11 le explota el experimento.
 import math, sys
@@ -7,8 +7,8 @@ W, HH, CX, PIE = 41, 32, 20, 30          # PIE: última fila de los zapatos
 K, BL = '#16203a', '#f8f7f5'
 OJ, BO, LE = '#18213c', '#a5323f', '#e8606a'
 CI, MA = '#8df0ff', '#24407e'
-PI = dict(claro='#fbd0a6', rosado='#ffd5bb', medio='#eeb684', palido='#ffe3cc')
-SO = dict(claro='#dd9f74', rosado='#eaa188', medio='#c98855', palido='#ecb799')
+PI = dict(venda='#f3efe4', sirio='#cdd6ff', moreno='#a8683f', claro='#fbd0a6', rosado='#ffd5bb', medio='#eeb684', palido='#ffe3cc')
+SO = dict(venda='#e88f8a', sirio='#93a2e6', moreno='#7d482a', claro='#dd9f74', rosado='#eaa188', medio='#c98855', palido='#ecb799')
 AZ, VE, RJ, ORO, LI, NA = '#8df0ff', '#74e07f', '#ea4f52', '#ffcb45', '#a99bff', '#ff9a4d'
 M = {}
 for b in open(__file__.replace('cientificos.py', 'cabezas.txt')).read().split('@')[1:]:
@@ -27,6 +27,7 @@ def rostro(p, d, e, dy):
     cej, oj, bo = (e.get(k, d.get(k)) for k in ('cejas', 'ojos', 'boca')); g = d.get('gafas')
     if d.get('nariz'): p.p({'punta': [(CX, o + 1)], 'larga': [(CX, o), (CX, o + 1)], 'gancho': [(CX, o), (CX + 1, o + 1)], 'bola': [(CX - 1, o + 1), (CX, o + 1), (CX + 1, o + 1)]}[d['nariz']], so)
     if d.get('col'): p.p([(I - 1, m), (D + 1, m)], '#ff9c92')
+    if d.get('corte'): p.p([(I - 1, m), (D + 2, o - 2), (D + 1, m + 1), (I, o - 3)], d['corte'])      # tiznajos
     if d.get('lunar'): p.p([(D + 1, m + 1)], OJ)
     if d.get('pecas'): p.p([(I - 1, m), (I + 1, m), (D - 1, m), (D + 1, m)], so)
     if g:
@@ -56,7 +57,7 @@ def rostro(p, d, e, dy):
     c = d.get('labios', BO)
     if d.get('bigote'):
         h = d.get('Bi', d.get('B', d['H'])); k = d['bigote']; p.p({'fino': [(x, m) for x in range(CX - 1, CX + 2)], 'puntas': [(CX - 2, m - 0), (CX - 1, m), (CX, m), (CX + 1, m), (CX + 2, m)], 'poblado': [(x, m) for x in range(CX - 2, CX + 3)] + [(CX - 2, m + 1), (CX + 2, m + 1)]}[k], h); m += 1
-    if bo: 
+    if bo and not d.get('vendado'): 
         L = {'linea': [(CX - 1, m), (CX, m), (CX + 1, m)], 'sonrisa': [(CX - 1, m), (CX, m + 1), (CX + 1, m)], 'sonrisita': [(CX - 1, m + 1), (CX, m + 1), (CX + 1, m)], 'media': [(CX - 1, m + 1), (CX, m + 1), (CX + 1, m + 1), (CX + 2, m)], 'triste': [(CX - 1, m + 1), (CX, m), (CX + 1, m + 1)], 'labios': [(CX - 1, m), (CX, m)], 'o': [(CX, m), (CX, m + 1)], 'punto': [(CX, m + 1)], 'onda': [(CX - 2, m + 1), (CX - 1, m), (CX, m + 1), (CX + 1, m), (CX + 2, m + 1)]}
         if bo in L: p.p(L[bo], c)
         elif bo == 'abierta': p.r(CX - 1, m, CX + 1, m, BO); p.p([(CX, m + 1)], LE)
@@ -115,7 +116,7 @@ def brazo(d, s, q):
     a = F(); y = B + 1; X = lambda v: CX + s * v; bata, S = d.get('bata', BL), PI[d['piel']]; C, Hh = {
         'abajo': ([(4, y + 2), (4, y + 3)], [(4, y + 4), (5, y + 4)]), 'cadera': ([(4, y + 2), (5, y + 3)], [(4, y + 4)]), 'lado': ([(4, y + 1), (5, y + 2)], [(6, y + 2), (7, y + 2)]), 'sujeta': ([(4, y + 2), (5, y + 3)], [(6, y + 3), (7, y + 3), (8, y + 3)]),
         'alza': ([(4, y + 1), (5, y), (6, y)], [(7, y - 1), (7, y - 2)]), 'alto': ([(4, y + 1), (5, y)], [(6, y - 1), (7, y - 1)]), 'arriba': ([(4, y + 1), (5, y), (6, y - 1)], [(7, y - 2), (7, y - 3)]), 'hombro': ([(4, y + 2), (5, y + 1)], [(5, y), (6, y)])}[q]
-    a.p([(X(x), v) for x, v in C], bata); a.p([(X(x), v) for x, v in Hh], S); a.borde(K); return a
+    a.p([(X(x), v) for x, v in C], bata); a.p([(X(x), v) for x, v in Hh], '#dfe5f3' if s < 0 and d.get('garfio') else S); a.borde(K); return a
 # ---- los números: cada uno dibuja su objeto (mano derecha en x = 26-28, y = B+4) y devuelve (objeto delante, brazos, gesto)
 y0 = B + 1
 def sinc(k, n=6): return math.sin(2 * math.pi * k / n)
@@ -277,6 +278,73 @@ def n_avogadro(k, p, s):
     X, Y = CX + 13, y0 + 5; [p.r(X - w, Y - 12 + j, X + w, Y - 12 + j, '#dff3fb') for j, w in enumerate((3, 2, 2, 2, 3, 4, 5, 5, 6, 6, 6, 6, 5))]; [p.r(X - w + 1, Y - 12 + j, X + w - 1, Y - 12 + j, '#2f6f7a') for j, w in enumerate((3, 2, 2, 2, 3, 4, 5, 5, 6, 6, 6, 6)) if j > 3]
     G = [(-3, -2), (2, -3), (0, -5), (-4, -4), (4, -2), (1, -1), (-1, -7), (-2, -1), (3, -5), (-1, -3)]; [p.r(X + x, Y + y + (i + k) % 2 * -1, X + x + 1, Y + y + (i + k) % 2 * -1, (ORO if k == 5 else (AZ, RJ, VE)[i % 3])) for i, (x, y) in enumerate(G[:2 * k + 1 if k < 5 else 10])]
     k == 5 and s([(X - 8, Y - 9), (X + 8, Y - 10), (X + 5, Y - 14), (X - 5, Y - 14)], ORO); return SU, dict(boca='risa', cejas='altas') if k > 3 else dict(ojos='lado')
+# ---- los de las novelas, para «El gran apagón»: todos existen en un libro, y el libro ya es de todos
+def n_nemo(k, p, s):                                        # el submarino se hunde, con su foco y sus burbujas
+    X, Y = CX + 13, y0 - 9 + (0, 2, 4, 6, 7, 7)[k]; s([(x, y0 - 10 + (x + k) % 3 // 2) for x in range(CX + 6, CX + 21)], '#8df0ff')
+    p.r(X - 4, Y - 1, X + 4, Y + 1, '#7f8fb8'); p.r(X - 5, Y, X + 6, Y, '#5a6a98'); p.r(X - 4, Y - 1, X + 3, Y - 1, '#c3cdf5'); p.r(X - 1, Y - 2, X + 1, Y - 2, '#7f8fb8'); p.p([(X - 6, Y - 1), (X - 6, Y + 1)], ORO); p.p([(X, Y - 2)], ORO); p.p([(X + 2, Y), (X - 1, Y)], ORO)
+    k > 1 and s([(X + 7 + i, Y + j) for i in range(0, 5) for j in range(-(i // 2), i // 2 + 1) if X + 7 + i < W], '#fff1b5'); s([(X - 3 + 3 * (i % 2), Y - 4 - 2 * i - k % 2) for i in range(3) if k > 0 and Y - 4 - 2 * i > y0 - 10], '#ffffff'); return SU, dict(cejas='planas', boca='sonrisita') if k > 3 else dict(ojos='lado')
+def n_smith(k, p, s):                                       # dos cristales de reloj se juntan, hacen de lente y prenden la yesca
+    X, Y = CX + 13, y0 - 5; d = (3, 2, 1, 0, 0, 0)[k]
+    for q in (-1, 1): p.p([(X + i, Y + q * (d + (1 if abs(i) < 3 else 0))) for i in range(-5, 6)], '#8fd0f0' if q > 0 else '#dff6ff')
+    if k > 2: p.r(X - 5, Y, X + 5, Y, '#dff6ff'); [linea(SB, X + 4 * q, Y - 7, X + 4 * q, Y - 2, ORO, 2) for q in (-1, 0, 1)]; [linea(SB, X + 4 * q, Y + 2, X, Y + 10, '#fff1b5') for q in (-1, 0, 1)]
+    p.r(X - 3, Y + 12, X + 3, Y + 13, '#a8683a'); p.p([(X - 4, Y + 13), (X + 4, Y + 13)], '#8a4b2a'); k == 4 and s([(X, Y + 11), (X + 1, Y + 9), (X, Y + 7)], '#dfe5f3'); k == 5 and (p.p([(X - 1, Y + 11), (X, Y + 11), (X + 1, Y + 11), (X, Y + 10), (X, Y + 9)], NA), p.p([(X, Y + 11)], ORO)); return SU, dict(ojos='feliz') if k == 5 else dict(ojos='lado', cejas='una')
+def n_lidenbrock(k, p, s):                                  # el cronómetro en la mano: la voz va por la galería, da en la roca y vuelve
+    X, Y = CX + 9, y0 + 1; disco(p, X, Y, 3, ORO); disco(p, X, Y, 2, '#ffffff'); p.p([(X, Y - 4)], ORO); a = -math.pi / 2 + 2 * math.pi * k / 6; linea(p, X, Y, X + 2 * math.cos(a), Y + 2 * math.sin(a), RJ)
+    [p.p([(CX + 19 + (j * 5) % 3 // 2 + i, y0 - 14 + j) for i in range(3)], ('#8a6a78', '#6a4f60', '#a98a92')[j % 3]) for j in range(24)]; x = (7, 10, 13, 13, 10, 7)[k]; q = 1 if k < 3 else -1; s([(CX + x + q * (1 if abs(j) < 2 else 0), y0 - 9 + j) for j in range(-2, 3)], AZ if q > 0 else NA); s([(CX + x - 3 * q + q * (1 if abs(j) < 1 else 0), y0 - 9 + j) for j in range(-1, 2)], AZ if q > 0 else NA); return SU, dict(brillo=k + 1, boca='o' if k < 2 else 'linea' if k < 5 else 'risa', cejas='altas')
+def n_maston(k, p, s):                                   # el cañón enterrado, el disparo y la bala camino de la Luna
+    X, Y = CX + 11, y0 + 5; x, y = CX + 17, y0 - 14; disco(p, x, y, 3, '#fff1b5'); p.p([(x - 1, y - 1), (x + 1, y + 1), (x + 1, y)], '#d9b96a'); p.r(X - 4, Y, X + 4, Y + 4, '#5a6484'); p.r(X - 3, Y, X + 3, Y, '#aeb8d6'); p.r(X - 1, Y, X + 1, Y + 1, K)
+    a, b = ((X, Y - 1), (X, Y - 5), (X + 1, Y - 9), (X + 2, Y - 13), (X + 4, Y - 16), None)[k] or (None, None)
+    if a: p.r(a - 1, b - 1, a + 1, b + 2, '#dfe5f3'); p.p([(a, b - 2)], '#ffffff'); p.r(a - 1, b + 1, a + 1, b + 1, RJ)
+    k == 1 and s([(X + i, Y - 1 - j) for i in range(-3, 4) for j in range(3) if abs(i) + j < 4], ORO); k in (1, 2, 3) and s([(X + i, Y - 3 - (i * i) % 3) for i in (-4, -2, 2, 4)], '#c8cde0'); k == 5 and s([(x + round(5 * math.cos(t)), y + round(5 * math.sin(t))) for t in (0, 1.05, 2.1, 3.14, 4.2, 5.2)], '#ffffff'); return (('cadera', 'alto') if k < 2 else ('abajo', 'alza')), dict(boca='sonrisa', ojos='arriba') if k > 1 else dict(ojos='lado')
+def n_fausto(k, p, s):                                     # mueve el candil, y su sombra hace lo que le da la gana
+    X, Y = CX + 8, y0 + 1; p.r(X - 1, Y, X + 1, Y + 1, ORO); p.p([(X + 2, Y)], ORO); s([(X, Y - 2), (X, Y - 1), (X, Y - 3 - k % 2)], NA); s([(X, Y - 2)], '#ffffff'); x, y = CX + 15, y0; C = '#2a2350'; q = [(0, 0), (1, 0), (1, -1), (2, -2), (1, -1), (0, 0)][k]
+    x += q[0]; y += q[1]; disco(SB, x, y - 5, 3, C); s([(x - 3, y - 8), (x + 3, y - 8), (x + 4, y - 7), (x + 5, y - 6), (x + 5, y - 4)], C); SB.r(x - 2, y - 1, x + 2, y + 6, C); SB.r(x - 3, y + 5, x + 3, y + 6, C); SB.r(x - 2, y + 7, x - 1, B + 11, C); SB.r(x + 1, y + 7, x + 2, B + 11, C)
+    A = ([(-3, 1), (-4, 2), (3, 1), (4, 2)], [(-3, 0), (-4, -1), (3, 1), (4, 2)], [(-3, 0), (-4, -1), (-5, -2), (3, 0), (4, -1), (5, -2)], [(-3, 0), (-4, -1), (-5, -3), (3, 0), (4, -1), (5, -3)], [(-3, 0), (-4, 0), (-5, 0), (3, 0), (4, 0), (5, 0)], [(-3, 1), (-4, 2), (3, 1), (4, 2)])[k]; s([(x + a, y + b) for a, b in A], C); s([(x - 1, y - 6), (x + 1, y - 6)] + ([(x - 1, y - 4), (x, y - 3), (x + 1, y - 4)] if k in (2, 3, 4) else []), '#8f7ae0'); return SU, dict(ojos='lado' if k < 4 else 'ladoi', boca='linea', cejas='una')
+def n_emperatriz(k, p, s):                                  # el telescopio de los hombres-oso: enfoca, y donde había una estrella salen dos
+    x, y = CX + 6, y0 - 1; [p.p([(x + i, y - (i + 1) // 2 + j) for j in ((0, 1) if i < 5 else (-1, 0, 1, 2))], '#c9743a' if i < 5 else '#e8b84a') for i in range(9)]; p.p([(x + 8, y - 4 + j) for j in range(4)], '#d8f6ff'); linea(p, x + 3, y + 1, x + 2, y + 9, '#8a4b2a'); linea(p, x + 5, y, x + 8, y + 9, '#8a4b2a')
+    X, Y = CX + 17, y0 - 13; d = (0, 0, 1, 2, 3, 3)[k]; [chisp(p, X + q * d, Y + (q > 0) * d // 2, c, k % 2 or k > 3) for q, c in ((-1, '#fff1b5'), (1, AZ))][:2]; return SU, dict(ojos=('punto', 'cierra'), boca='sonrisa' if k > 3 else 'punto', cejas='una')
+def n_lagado(k, p, s):                                      # del pepino tiene que salir un rayo de sol. A la quinta, casi
+    X, Y = CX + 12, y0 + 2; p.r(X - 4, Y + 3, X + 4, Y + 7, '#dff6ff'); p.r(X - 3, Y + 4, X + 3, Y + 6, '#bfe6c8'); p.r(X - 1, Y + 1, X + 1, Y + 3, '#dff6ff'); [p.r(X - 3 + j, Y + 4 + (j + 1) // 3, X - 1 + j, Y + 5 + (j + 1) // 3, '#3f8a4a' if j % 2 else '#5fb85f') for j in range(5)]
+    if k == 1: s([(X, Y - 1), (X + 1, Y - 3)], '#8d93ad')
+    if k == 2: s([(X - 1, Y - 1), (X + 1, Y - 2), (X, Y - 4), (X + 2, Y - 5)], '#8d93ad')
+    if k > 2: q = k - 2; disco(SB, X, Y - 3 - q, 1 + q // 2, ORO); s([(X + round((3 + q) * math.cos(t)), Y - 3 - q + round((3 + q) * math.sin(t))) for t in [i * math.pi / 4 for i in range(8)]], '#fff1b5' if k % 2 else ORO)
+    return SU, dict(ojos='susto', boca='risa', cejas='altas') if k > 3 else dict(ojos='lado', boca='linea')
+def n_micromegas(k, p, s):                                  # en la mano le cabe la Tierra, con la Luna dando vueltas
+    X, Y = CX + 13, y0 - 3; disco(p, X, Y, 4, '#4f8cff'); T = [(-2, -2), (-1, -2), (-2, -1), (0, 0), (1, 0), (1, 1), (0, 1), (3, -1), (3, 0), (-3, 1), (2, 3), (-1, 3)]; p.p([(X + (a + k + 4) % 8 - 4, Y + b) for a, b in T if ((a + k + 4) % 8 - 4) ** 2 + b * b <= 16], '#5fcf7a'); p.p([(X - 2, Y - 3), (X - 1, Y - 3)], '#ffffff')
+    a = 2 * math.pi * k / 6 - .5; x, y = X + round(6.6 * math.cos(a)), Y + round(3 * math.sin(a)); (p.r if math.sin(a) > -.2 or abs(math.cos(a)) > .7 else SB.r)(x, y, x + 1, y + 1, '#f3f0e0'); s([(CX + 6, y0 - 14), (CX + 18, y0 - 15), (CX + 12, y0 - 13)], '#ffffff' if k % 2 else AZ); return SU, dict(ojos='abajo' and 'lado', boca='o' if k in (1, 2) else 'sonrisita', cejas='altas')
+def n_frankenstein(k, p, s):                                # la pila de Volta, la chispa y las ancas de una rana
+    X, Y = CX + 8, y0 + 8; [p.r(X - 2, Y - i, X + 2, Y - i, ('#c9743a', '#dfe5f3', '#5a6484')[i % 3]) for i in range(11)]; p.r(X - 3, Y + 1, X + 3, Y + 1, '#8a4b2a'); p.p([(X, Y - 11)], ORO); x, y = CX + 16, y0 + 7; j = (0, 0, 2, 4, 3, 0)[k]; on = k in (1, 2, 3, 4)
+    p.r(x - 3, Y + 1, x + 3, Y + 1, '#8a4b2a'); p.r(x - 2, y - 2 - j, x + 2, y - j, VE); p.p([(x - 2, y - 3 - j), (x + 2, y - 3 - j)], VE); p.p([(x - 2, y - 3 - j), (x + 2, y - 3 - j)], '#ffffff' if on else '#3f8a4a'); p.p([(x - 3, y + (1 if j else 0) - j), (x + 3, y + (1 if j else 0) - j)], '#3f8a4a'); j and p.p([(x - 3, y + 2 - j), (x + 3, y + 2 - j)], '#3f8a4a')
+    if on: Z = [(X + 1, Y - 12), (X + 2, Y - 14 + k % 2), (X + 4, Y - 13), (X + 5, Y - 15 + k % 2), (X + 7, Y - 13), (x, Y - 11), (x + k % 2, Y - 9), (x, y - 5 - j)]; [linea(SB, *Z[i], *Z[i + 1], AZ) for i in range(7)]; s([Z[1], Z[3], Z[5]], '#ffffff')
+    return SU, dict(ojos='susto', boca='abierta', cejas='altas') if k in (2, 3, 4) else dict(ojos='lado', boca='linea')
+def n_griffin(k, p, s):                                     # la gata del experimento: se va borrando hasta que solo quedan los ojos
+    X, Y = CX + 12, y0 + 4; G = [(-3, -5), (3, -5), (-3, -4), (-2, -4), (2, -4), (3, -4)] + [(i, j) for j in range(-3, 0) for i in range(-3, 4)] + [(i, j) for j in range(0, 6) for i in range(-2 - (j > 1), 3 + (j > 1))] + [(4, 5), (5, 5), (6, 4), (6, 3), (6, 2)]
+    if k < 2: (p.p if k == 0 else s)([(X + a, Y + b) for a, b in G], '#f8f7f5' if k == 0 else '#b9c6ee')
+    elif k < 4: s([(X + a, Y + b) for a, b in G if (a + b * 3 + 40) % (2 if k == 2 else 4) == 0], '#8fa4e0' if k == 2 else '#7388cc')
+    (p.p if k == 0 else s)([(X - 1, Y - 2), (X + 1, Y - 2)] if k != 4 else [(X - 2, Y - 2), (X - 1, Y - 2), (X + 1, Y - 2), (X + 2, Y - 2)], '#3f8a4a' if k < 2 else VE); k < 2 and (p.p if k == 0 else s)([(X, Y - 1)], '#ff8fb8'); return SU, dict(brillo=k + 1)
+def n_jekyll(k, p, s):                                      # la copa cambia de color, como en la novela: roja, morada y verde. Y cambia algo más
+    X, Y = CX + 12, y0 - 3; [p.r(X - w, Y + j, X + w, Y + j, '#dff6ff') for j, w in enumerate((4, 4, 4, 4, 3, 2, 0, 0, 0, 2))]; h = (1, 1, 1, 1, 3, 4)[k]; C = ('#d8404f', '#c03a6a', '#8a3fb8', '#7a4fd0', '#4fd07a', '#4fd07a')[k]; [p.r(X - w + 1, Y + j, X + w - 1, Y + j, C) for j, w in enumerate((4, 4, 4, 4, 3, 2)) if j >= h]; h < 4 and p.p([(X - 2, Y + h), (X, Y + h)], '#ffffff')
+    s([(X - 2 + (i * 3 + k) % 5, Y - 2 - (i * 2 + k) % 5) for i in range(4)], C); k == 5 and s([(CX - 9, 6), (CX - 10, 9), (CX + 10, 6), (CX + 9, 3), (CX - 7, 3)], VE)
+    return SU, dict(ojos='susto', cejas='enfado', boca='dientes') if k == 5 else dict(ojos='mareo', cejas='pena', boca='onda') if k == 4 else dict(ojos='lado', boca='punto')
+def n_rappaccini(k, p, s):                                  # la planta morada del jardín, que solo le hace caso a ella
+    X, Y = CX + 12, y0 + 8; p.r(X - 3, Y, X + 3, Y + 1, '#c9743a'); p.r(X - 2, Y - 1, X + 2, Y - 1, '#ffb27a'); t = (4, 7, 9, 11, 11, 11)[k]; linea(p, X, Y - 2, X, Y - 1 - t, '#3f8a4a'); [p.p([(X + q * 1, Y - 3 - j), (X + q * 2, Y - 4 - j), (X + q * 3, Y - 4 - j)], VE) for j, q in ((0, 1), (2, -1), (5, 1), (6, -1)) if j + 4 < t]
+    x, y = X, Y - 2 - t; r_ = (1, 1, 2, 3, 3, 3)[k]; [p.p([(x + i, y + j)], '#c46bff' if (i + j) % 2 else '#8a3fd0') for i in range(-r_, r_ + 1) for j in range(-r_, r_ + 1) if abs(i) + abs(j) <= r_ + (k > 3)]; p.p([(x, y)], ORO); k > 2 and s([(x - 6 + (i * 5 + k) % 13, y - 5 + (i * 7 + k * 2) % 10) for i in range(4)], '#e8c2ff'); return SU, dict(ojos='feliz', boca='sonrisa') if k > 3 else dict(ojos='lado')
+def n_cavor(k, p, s):                                       # la esfera cierra las persianas, deja de pesar y sube hacia la Luna
+    X, Y = CX + 12, y0 + 4 - (0, 0, 2, 6, 10, 13)[k]; x, y = CX + 18, y0 - 15; k < 5 and (disco(p, x, y, 2, '#fff1b5'), p.p([(x, y)], '#d9b96a')); disco(p, X, Y, 4, '#aeb8d6'); disco(p, X, Y, 3, '#5f7cf0'); [p.r(X - w, Y + j, X + w, Y + j, '#dfe5f3') for j, w in ((-3, 2), (-1, 3), (1, 3), (3, 2))[:min(4, k + 1)]]; p.p([(X - 2, Y - 2)], '#ffffff')
+    if 1 < k: s([(X + i, Y + 6 + (i * i + k) % 3) for i in (-3, -1, 1, 3)], AZ)
+    k == 5 and s([(X + q * (6 + d), Y + j) for q in (-1, 1) for d in (0, 2) for j in (-1, 0, 1)], VE); return ('cadera', 'sujeta') if k < 2 else ('abajo', 'alza'), dict(boca='risa', ojos='arriba', cejas='altas') if k > 1 else dict(boca='punto')
+def n_viajero(k, p, s):                                     # la maqueta: palanca, y en un momento ya no está
+    X, Y = CX + 12, y0 + 5; T_ = (p, p, p, SB, SB, SB)[k]; c1, c2, c3 = ((ORO, '#dff6ff', '#c9743a'), (ORO, '#dff6ff', '#c9743a'), (ORO, '#dff6ff', '#c9743a'), ('#d8b86a', '#a8c4e8', '#8f7a9a'), ('#7a80b8', '#8fa4e0', '#5f6cb0'), ('#5f6cb0', '#5f6cb0', '#4f5ca0'))[k]; q = lambda L, c: T_.p([(a, b) for a, b in L if k < 4 or (a * 3 + b * 5 + k) % (3 if k == 4 else 7) == 0], c)
+    q([(X + i, Y + 3) for i in range(-6, 7)] + [(X - 7, Y + 2), (X + 7, Y + 2)], c1); q([(X + i, Y) for i in range(-3, 3)] + [(X - 3, Y + j) for j in (-3, -2, -1, 1, 2)] + [(X + 3, Y + 1), (X + 3, Y + 2)], c3); q([(X + 4, Y - j) for j in range(5)] + [(X + 5, Y - 4)], c2)
+    a = k * 1.05; q([(X - 5 + round(4 * math.cos(t + a) * .6), Y - 3 + round(4 * math.sin(t + a))) for t in [i * math.pi / 6 for i in range(12)]], c1); q([(X - 5, Y - 3)], c2); k in (2, 3, 4) and s([(X - 9 + (i * 5 + k * 3) % 19, Y - 7 + (i * 7) % 11) for i in range(6)], AZ); k > 0 and s([(CX + 6 + 3 * k, y0 - 13 + abs(3 - k))], ORO); return SU, dict(ojos='susto', boca='o', cejas='altas') if k > 3 else dict(ojos='lado', boca='sonrisita')
+def n_moriarty(k, p, s):                                    # una red con mil hilos, y él en el centro
+    X, Y = CX + 13, y0 - 2; [linea(SB, X, Y, X + 8 * math.cos(t), Y + 9 * math.sin(t), '#aab4dc') for t in [i * math.pi / 4 + .2 for i in range(8)][:min(8, 3 + 2 * k)]]
+    for R in range(1, min(k, 4) + 1): Q = [(X + 2 * R * math.cos(t), Y + 2.2 * R * math.sin(t)) for t in [i * math.pi / 4 + .2 for i in range(9)]]; [linea(SB, *Q[i], *Q[i + 1], '#dfe5f3') for i in range(8)]
+    x, y = X + (0, 1, -1, 2, 1, 0)[k], Y + (0, 0, 1, 1, 0, 0)[k]; p.r(x - 1, y - 1, x, y, '#2a2038'); p.p([(x - 1, y - 1)], RJ); s([(x - 3, y - 2), (x + 2, y - 2), (x - 3, y + 1), (x + 2, y + 1)], '#2a2038'); k == 5 and s([(X + 6, Y - 6), (X - 6, Y + 6), (X + 7, Y + 5)], RJ); return SU, dict(ojos='lado', cejas='una', boca='sonrisita') if k > 3 else dict(ojos='medio')
+def n_sara(k, p, s):                                        # el espejo recoge el sol y lo manda todo al mismo punto
+    X, Y = CX + 9, y0 + 3; [p.p([(X + round(j * j / 7), Y + j), (X + round(j * j / 7) - 1, Y + j)], '#dfe5f3' if (j + k) % 3 else '#ffffff') for j in range(-6, 7)]; p.r(X - 1, Y + 1, X, Y + 6, '#8a4b2a'); f = (X + 6, Y - 1); n = (1, 2, 4, 5, 6, 6)[k]
+    for j in ((-5, 5, -3, 3, -1, 1)[:n]): x = X + round(j * j / 7) + 1; linea(SB, CX + 20, Y + j, x, Y + j, ORO, 2); k > 0 and linea(SB, x, Y + j, *f, '#fff1b5')
+    chisp(p, *f, '#ffffff' if k > 3 else ORO, k > 1); k > 3 and s([(f[0] + a, f[1] + b) for a, b in ((2, -2), (-2, -2), (2, 2), (0, -3), (3, 0))], ORO); return SU, dict(ojos='feliz', boca='risa') if k > 3 else dict(ojos='lado')
 NUM = {f[2:]: g for f, g in list(globals().items()) if f.startswith('n_')}
 def num(n, k):
     global SB
@@ -416,6 +484,22 @@ D = {
  'hooke': C(n='Robert Hooke', H='#9a7d62', h='#75593f', ancha=7, piel='palido', ojos='iris', iris='#93a0b8', cejas='pena', ceja='#75593f', nariz='punta', boca='triste', cuello='valona', ropa='#5e6a4a', pant='#454f36', medias=1),
  'germain': C(n='Sophie Germain', H='#8a5232', h='#b87a4a', R='#5fa8ff', piel='rosado', ojos='pestana', pecas=1, boca='sonrisa', cuello='broche', co='#3a8a72', ropa='#3a8a72', pant='#256352', falda=1),
  'avogadro': C(n='Amedeo Avogadro', H='#3b2f2c', h='#5c4a44', piel='medio', ojos='punto', cejas='gordas', ceja='#3b2f2c', nariz='gancho', boca='media', cuello='alto', co='#f8f7f5', bata='#5a3a3a', solapas='#7a5450', ropa='#2f9a8c', pant='#3f3a46'),
+ 'frankenstein': C(n='Victor Frankenstein', H='#4a2f28', h='#7a5244', piel='palido', ojos='medio', cejas='pena', ceja='#4a2f28', boca='triste', bata='#3f5a4e', solapas='#7fa892', ropa='#f8f7f5', cuello='chorrera', pant='#4a4038', zapato='#2a2420'),
+ 'griffin': C(n='Griffin', H='#d5ccb8', h='#bdb29c', T='#6a4a3a', t='#4a3226', R='#2f2430', piel='venda', gafas=('#3f63d8', '#1c2a66'), nariz='punta', vendado=1, cejas=None, boca=None, bata='#6f5a48', solapas='#a08a70', ropa='#f3efe4', cuello='bufanda', co='#4f8a9a', pant='#3f3a46', zapato='#2a2420'),
+ 'jekyll': C(n='Henry Jekyll', H='#3a3038', h='#8a8a98', piel='claro', ojos='punto', cejas='planas', ceja='#3a3038', boca='sonrisita', bata='#2f3448', solapas='#5a6284', ropa='#f8f7f5', cuello='pajarita', co='#4fae6a', botones='#5a6284', pant='#5f6478', zapato='#1f2030'),
+ 'rappaccini': C(n='Beatrice Rappaccini', H='#5a2432', h='#8a3f50', R='#c46bff', T='#ffcb45', piel='medio', ojos='pestana', cejas='altas', ceja='#5a2432', boca='labios', labios='#b8305a', bata='#2f8a5f', solapas='#8fe0a8', ropa='#2f8a5f', cuello='broche', co='#c46bff', pant='#256f4c', falda=1),
+ 'nemo': C(n='Capitán Nemo', H='#1f2233', h='#3a4060', B='#1f2233', b='#3a4060', T='#6a4a36', t='#4a3226', R='#ffcb45', piel='moreno', ojos='punto', cejas='planas', ceja='#1f2233', cejaY=1, boca='linea', labios='#e0909a', bata='#22386e', solapas='#4f6cb0', ropa='#dfe5f3', cuello='alto', co='#ffcb45', botones='#ffcb45', pant='#1c2a50', zapato='#4a3226'),
+ 'smith': C(n='Cyrus Smith', H='#8f939f', h='#6a6e7c', piel='medio', ojos='iris', iris='#4f7ae0', cejas='gordas', ceja='#6a6e7c', bigote='poblado', Bi='#6a6e7c', boca='linea', bata='#3f63a8', solapas='#7f9ad8', ropa='#f1e4c8', cuello='bufanda', co='#e8583f', pant='#7a6a50', zapato='#4a3020'),
+ 'lidenbrock': C(n='Otto Lidenbrock', H='#ffd766', h='#e0a83a', piel='rosado', gafas=('#dff6ff', '#3f4a78'), cejas='una', ceja='#c98a2b', cejaY=1, nariz='larga', boca='abierta', bata='#8a5a34', solapas='#c08a54', ropa='#4f8a6a', cuello='pajarita', co='#ffd766', pant='#5a4634', zapato='#3a2a20'),
+ 'maston': C(n='J. T. Maston', H='#c9cdd8', h='#969cb0', B='#c9cdd8', b='#969cb0', T='#a8683a', t='#7a4526', piel='rosado', ojos='gordo', cejas='gordas', ceja='#969cb0', bigote='puntas', Bi='#c9cdd8', boca='risa', bata='#33416e', solapas='#6a7cb8', ropa='#f8f7f5', cuello='pajarita', co='#d8404f', botones='#ffcb45', pant='#7a7f9a', zapato='#22243a', garfio=1),
+ 'fausto': C(n='Fausto', H='#2b2230', h='#4a3a50', B='#2b2230', T='#a3324a', t='#6f1f34', R='#ffcb45', piel='palido', ojos='lado', cejas='una', ceja='#2b2230', bigote='fino', Bi='#2b2230', boca='sonrisita', labios='#e0909a', bata='#4a2f7a', solapas='#8f6ad0', ropa='#ffcb45', cuello='alto', co='#ffcb45', pant='#332052', zapato='#2a1a3a'),
+ 'emperatriz': C(n='La Emperatriz', H='#a8683f', h='#d08f5a', T='#f3f0ff', t='#c3c9f0', R='#ffb53d', piel='rosado', ojos='pestana', cejas='altas', ceja='#a8683f', boca='labios', labios='#c0394a', bata='#e9ecff', solapas='#b9c2f5', ropa='#ffffff', cuello='gorguera', banda=0, pant='#2f9a72', falda=1),
+ 'lagado': C(n='Académico de Lagado', H='#8a7a66', h='#5f5244', B='#8a7a66', b='#5f5244', piel='medio', ojos='gordo', cejas='una', ceja='#5f5244', corte='#8a6248', boca='abierta', bata='#a8906e', solapas='#7f6a4e', ropa='#c0a884', cuello='no', pant='#8f7a5c', zapato='#5f4a34'),
+ 'micromegas': C(n='Micromegas', H='#ffffff', h='#b9d4ff', piel='sirio', ojos='iris', iris='#3f6fff', cejas='altas', ceja='#8fa4f0', boca='sonrisita', labios='#5f6cd0', bata='#5a3fb0', solapas='#a99bff', ropa='#ffcb45', cuello='chorrera', botones='#ffcb45', pant='#3a2a7a', medias=1, zapato='#ffcb45'),
+ 'cavor': C(n='Cavor', H='#a86a3a', h='#7f4c26', T='#f3e4bc', t='#c03a44', R='#c03a44', piel='rosado', ojos='gordo', cejas='altas', ceja='#7f4c26', col=1, nariz='bola', boca='punto', bata='#7a7f9a', solapas='#b0b6cc', ropa='#e8c24a', cuello='pajarita', co='#c03a44', pant='#8a6a44', medias=1, zapato='#4a3020'),
+ 'viajero': C(n='El Viajero del Tiempo', H='#7a5230', h='#a8743f', piel='claro', ojos='iris', iris='#8fa0b8', cejas='una', ceja='#7a5230', bigote='fino', Bi='#7a5230', boca='sonrisita', bata='#8a2f3f', solapas='#c9606a', ropa='#e8c98a', cuello='alto', co='#f8f7f5', botones='#ffcb45', pant='#4a4454', zapato='#2f2630'),
+ 'moriarty': C(n='James Moriarty', H='#b0b4c4', h='#7f849c', piel='palido', ojos='medio', cejas='enfado', ceja='#7f849c', cejaY=1, nariz='larga', boca='linea', bata='#26283c', solapas='#4c5074', ropa='#f8f7f5', cuello='corbata', co='#6a3f9a', pant='#3a3c54', zapato='#16182a'),
+ 'sara': C(n='Hermana Sara', H='#1f1a26', h='#4a3f5a', R='#ffcb45', piel='moreno', ojos='pestana', cejas='altas', ceja='#1f1a26', boca='sonrisa', labios='#8f2438', bata='#ff9a3d', solapas='#ffd08a', ropa='#e0456a', cuello='broche', co='#ffcb45', banda=1, pant='#ff9a3d', falda=1),
 }
 def cuadros(i, d):
     d = {**d, 'id': i}

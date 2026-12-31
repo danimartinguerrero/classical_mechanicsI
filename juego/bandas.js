@@ -9,13 +9,16 @@ const BANDAS = [
   { n: 'Rayos X', hz: '10¹⁸ Hz', c: '#8fe9ff', l: 4, p: 6, d: 'Atraviesan casi cualquier cosa. Encontrarlos cuesta.', q: 'schrodinger dirac poincare euler kepler hilbert rubin feynman' },
   { n: 'Gamma', hz: '10²⁰ Hz', c: '#9dffb8', l: 2, p: 2, d: 'Lo más energético que hay, y lo que menos se ve.', q: 'einstein newton noether hawking' },
 ].map((b, i) => ({ ...b, i, q: b.q.split(' ') }));
+// Fuera del espectro están los de las colaboraciones: no es luz, así que no entran en las cuentas de las seis bandas ni salen de la máquina
+const GRAVI = { n: 'Gravitacional', hz: '10² Hz', c: '#ff9fdc', l: 0, p: 0, i: 6, d: 'No es luz: es el propio espacio el que vibra. Solo se nota cuando hay un evento de los gordos.', q: [] };
+const banda = i => BANDAS[i] || GRAVI;
 const BANDA = Object.fromEntries(BANDAS.flatMap(b => b.q.map(id => [id, b.i]))), ARCOIRIS = ['#ff6a5e', '#ff9d4a', '#ffd84a', '#7fe07a', '#4fd0e8', '#6f8dff', '#b07bff'];
 // La onda de cada banda, dibujada con su longitud: así se distinguen también sin el color
 const Onda = (i, k = 1, W = 26) => {
-  const b = BANDAS[i], y = x => round(3 + 3 * sin(TAU * x / b.l + (b.l === 2 ? PI / 2 : 0))), P = {}; for (let x = 0; x < W; x++) { const p = y(x), q = x ? y(x - 1) : p, a = p > q ? q + 1 : p, z = p < q ? q - 1 : p, c = i === 2 ? ARCOIRIS[floor(x / W * 7)] : b.c; (P[c] ??= []).push(`M${x} ${min(a, p)}h1v${max(z, p) - min(a, p) + 1}h-1z`); }
+  const b = banda(i), y = b.l ? x => round(3 + 3 * sin(TAU * x / b.l + (b.l === 2 ? PI / 2 : 0))) : x => { const u = x / (W * .77), q = u < 1 ? .3 + .7 * u ** 3 : max(0, 1 - (u - 1) * 5.5); return round(3 + 3 * q * sin(u < 1 ? 26 - 26 * (1 - u) ** .62 : 26 + (x - W * .77) * 2.2)); }, P = {}; for (let x = 0; x < W; x++) { const p = y(x), q = x ? y(x - 1) : p, a = p > q ? q + 1 : p, z = p < q ? q - 1 : p, c = i === 2 ? ARCOIRIS[floor(x / W * 7)] : b.c; (P[c] ??= []).push(`M${x} ${min(a, p)}h1v${max(z, p) - min(a, p) + 1}h-1z`); }
   return `<svg class="onda" viewBox="0 0 ${W} 7" width="${W * k}" height="${7 * k}" shape-rendering="crispEdges" aria-hidden="true">${Object.entries(P).map(([c, d]) => `<path fill="${c}" d="${d.join('')}"/>`).join('')}</svg>`;
 };
-const rotuloBanda = (i, k = 1) => `<span class="banda" style="--b:${BANDAS[i].c}">${Onda(i, k)}${BANDAS[i].n}</span>`;
+const rotuloBanda = (i, k = 1) => `<span class="banda" style="--b:${banda(i).c}">${Onda(i, k)}${banda(i).n}</span>`;
 
 // Lo que se sabe de cada uno mientras no ha salido. Los que no están aquí son los de radio
 const PISTAS = {

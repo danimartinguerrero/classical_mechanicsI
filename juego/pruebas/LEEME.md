@@ -15,9 +15,10 @@ Las pasa todas en unos ocho minutos y al final dice cuáles han salido mal. `nod
 | `modelos.js` | El modelo de cada carta, con los mandos como vienen, al mínimo y al máximo |
 | `pantallas.js` | Todas las pantallas en cinco tamaños: lo que se sale, se corta o se pisa, letra pequeña y botones pequeños |
 | `preguntas.js` | Las preguntas de test, tal como se ven |
-| `personajes.js` | Las 64 fichas y lo que enseña cada poder en El gran salto |
+| `personajes.js` | Todas las fichas y lo que enseña cada poder en El gran salto |
 | `cielo.js` | Las tres monedas, los logros, el reparto por bandas, la máquina de cápsulas, las partidas de antes y el enlace con la partida |
-| `poderes.js` | Los 64 poderes en partidas enteras de examen, ruleta y salto |
+| `eventos.js` | Las colaboraciones: el calendario, los pasos de cada personaje, encenderlo, su examen, su salto, su duelo y cómo viajan en el enlace |
+| `poderes.js` | Los 80 poderes en partidas enteras de examen, ruleta y salto |
 | `partidas.js`, `salto.js` | Partidas enteras: notas, códigos, turnos, retomar a medias, rachas, los tres niveles, el reloj y el texto para compartir |
 | `duelo.js` | El duelo: el reto que va y viene por enlace, los enlaces rotos, retomar a medias, el rival, el combate y el golpe final |
 | `rueda.js` | La física de la ruleta: que se pare siempre y que salgan todos los sectores por igual |
@@ -42,6 +43,6 @@ Con `FOTOS=carpeta` delante, `pantallas.js` guarda además una captura de cada p
 ## Si se añade algo
 
 - Una pantalla nueva se apunta en `pantallas.js`; un sonido, un personaje o una carta los encuentran solas.
-- Una partida recién empezada solo tiene a los ocho de radio. Para probar con todos se guarda `cielo: CON_TODOS`, que está en `comun.js`.
+- Una partida recién empezada solo tiene a los ocho de radio. Para probar con todos se guardan `cielo: CON_TODOS` y `ev: EV_TODOS`, que están en `comun.js`.
 - Si aparece un fallo que ninguna cazaba, primero se escribe la comprobación, se ve que falla y luego se arregla.
 - Lo que miran es el navegador de un ordenador haciéndose pasar por un móvil. Un teléfono de verdad hay que probarlo a mano.

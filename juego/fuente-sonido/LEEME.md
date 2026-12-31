@@ -33,7 +33,7 @@ Después, `node ../pruebas/sonido-archivos.js` comprueba que los archivos nuevos
 - **Una pieza:** se retoca en `piezas.py` y se exporta. Si cambia lo que dura, hay que cambiarlo también en `VUELTA` (`sonido.js`).
 - **Poner otra canción:** un MP3 que ya sea un bucle, con un cuarto de segundo de más por cada lado, y su duración en `VUELTA`. Solo canciones propias o con licencia para publicarlas.
 - **Un efecto nuevo:** se añade a `JUEGO` en `efectos.py`, se exporta la tira `efectos` y se llama con `Sonido.toca('nombre')`.
-- **El sonido de un personaje:** es la función que lleva su nombre, en `efectos.py` o en `poderes.py`. Después se exporta su tira: van de doce en doce, de `sabios1` a `sabios6`.
+- **El sonido de un personaje:** es la función que lleva su nombre, en `efectos.py` o en `poderes.py`. Después se exporta su tira: van de doce en doce, de `sabios1` a `sabios6`. Los de las colaboraciones, de ocho en ocho desde `sabios7`: así solo se descargan si hacen falta.
 - **El sonido de un poder:** las texturas están en `TEXTURAS` (`poderes.py`), y cada animación las llama con `K.son('nombre', segundo)`.
 
 La página solo descarga las tiras que hacen falta: `efectos` siempre, `poderes` al empezar a jugar, las de personajes según quién juegue, `cielo` solo en la máquina de cápsulas y `golpes` solo en el duelo.

@@ -1,4 +1,4 @@
-# Catorce cartas pintadas, 56 × 80: cada baraja es un cuadrito con lo suyo dentro. Con --nuevas=a,b solo guarda esas.
+# Quince cartas pintadas, 56 × 80: cada baraja es un cuadrito con lo suyo dentro. Con --nuevas=a,b solo guarda esas.
 import sys; from pincel import *
 W, H = 56, 80; P = {}
 def carta(f): P[f.__name__] = f; return f
@@ -170,6 +170,21 @@ def fisica2():                                                 # un globo: aire 
     F_ = M & (np.abs(t.Y - cy - 4) < 2.4); t.pon(F_, '#3c4c8c'); t.pon(F_ & (u > .5), '#28305c'); t.pon(F_ & (np.abs(t.Y - cy - 4) < .8) & (np.floor(t.X) % 4 < 2), '#ffd98a'); t.pon((corre(M, 1, 0) | corre(M, -1, 0) | corre(M, 0, 1) | corre(M, 0, -1)) & ~M, '#4c1838'); t.b(24, 46, 8, 1, '#4c1838'); [linea(t, [(cx + s * 4, 46), (cx + s * 3, 53)], '#4c1838') for s in (-1, 1)]
     t.b(27, 47, 2, 4, '#ffc040'); t.b(27, 48, 2, 2, '#ffffff'); t.b(24, 53, 9, 6, '#4c1838'); t.b(25, 54, 7, 4, '#b8763c'); t.b(25, 55, 7, 1, '#e8a85c'); t.b(26, 51, 4, 3, '#3f8a50'); t.px(26, 50, '#7cc865'); t.px(29, 50, '#7cc865'); t.px(28, 52, '#25583c')
     [t.px(x, y, '#4c1838') for x, y in ((8, 34), (9, 35), (10, 34), (7, 33), (11, 33), (47, 40), (48, 41), (49, 40), (50, 39), (46, 39))]; return t
+@carta
+def apagon():                                                  # la ciudad a oscuras, la aurora que lo ha fundido todo y la única bombilla que queda
+    t = lienzo(['#070b22', '#0c1436', '#13204e', '#1d3168', '#2c4a84', '#4470a0'], 31, .74); estrellas(t, 60, 32, 46); n = campo(W, H, 9, 26, 33, 3); r = RNG(34)
+    for k, (y0, a, R) in enumerate(((20, 17, ['#0e3a4a', '#14606a', '#2c9a88', '#7fe0b0']), (31, 13, ['#2a1e58', '#5a2c80', '#a83c90', '#f07fa8']))):
+        for x in range(W):
+            y = y0 + 5 * math.sin(x * .13 + k * 2.1) + 2.4 * math.sin(x * .31 + k); al = a * (.55 + .75 * n[8 + 20 * k, x])
+            for j in range(int(al)): u = 1 - j / al; (r.random() < .35 + .65 * u) and t.px(x, y - j, R[min(3, int(u * u * 3.2 + r.random() * .9))])
+    monte(t, 58, 3, 14, 35, '#101a40', '#5a8cb0'); b = Tela(W, H); T_ = '#060919'; L_ = '#1c2a52'
+    b.b(0, 62, W, 18, T_); [b.b(x, 62 - h, w, h + 2, T_) for x, w, h in ((0, 6, 5), (6, 5, 3), (11, 7, 7), (18, 4, 4), (36, 6, 5), (42, 5, 8), (47, 5, 4), (52, 4, 6))]          # los tejados y la catedral
+    b.b(22, 46, 13, 18, T_); b.pon((np.hypot((b.X - 28.5) * 1., b.Y - 46) < 6.4) & (b.Y < 47), T_); b.b(27, 34, 3, 7, T_); b.b(28, 30, 1, 5, T_); b.b(14, 40, 5, 24, T_); b.pon(b.poli([(13, 41), (16.5, 30), (20, 41)]), T_); b.b(16, 27, 1, 4, T_); t.pega(b)
+    [t.px(28.5 + 6 * math.cos(a), 46 - 6 * math.sin(a), '#2f6a78') for a in np.arange(1.7, 3.0, .12)]; [t.px(14, y, '#2f5a70') for y in range(42, 62) if r.random() < .6]; [t.px(x, y, L_) for x, y in ((3, 60), (8, 62), (39, 59), (44, 57), (49, 61), (54, 59), (25, 52), (32, 52), (28, 56))]
+    D = np.hypot(t.X - 41, t.Y - 66); m = campo(W, H, 5, 3, 36, 2)                                                                       # la bombilla y el charco de luz que deja
+    for q, c in ((15, '#1a1836'), (11.5, '#3a2440'), (8.8, '#6a3a40'), (6.8, '#a8603c')): t.pon((D + (m - .5) * 6 < q) & (t.Y > 50), c)
+    t.pon(np.hypot(t.X - 41, t.Y - 65) < 5.4, '#ffb53d'); t.pon(np.hypot(t.X - 41, t.Y - 65) < 4.4, '#ffd873'); t.pon(np.hypot(t.X - 40, t.Y - 64) < 2.7, '#fff6d0'); linea(t, [(39, 67), (40, 64), (41, 66), (42, 64), (43, 67)], '#f08a2c'); t.px(38, 62, '#ffffff'); t.b(39, 70, 5, 1, '#aeb8d6'); t.b(39, 71, 5, 1, '#6d7aa6'); t.b(39, 72, 5, 1, '#aeb8d6'); t.b(40, 73, 3, 2, '#3a4468')
+    linea(t, [(41, 75), (40, 77), (34, 78), (22, 77), (12, 78), (0, 76)], '#2a1c30'); return t
 def marco(t, tono, claro):                                      # canto de cartulina con las esquinas mordidas
     o = Tela(W + 6, H + 6); o.b(0, 0, W + 6, H + 6, '#1a1030'); o.b(1, 1, W + 4, H + 4, '#fff1d0'); o.b(1, H + 3, W + 4, 2, '#e0b890'); o.b(W + 4, 1, 1, H + 4, '#e0b890'); o.b(2, 2, W + 2, H + 2, tono); o.pega(t, 3, 3)
     for x in (0, W + 5):
@@ -179,7 +194,7 @@ def marco(t, tono, claro):                                      # canto de cartu
     for x, y in ((3, 3), (W + 2, 3), (3, H + 2), (W + 2, H + 2)): o.px(x, y, tono)
     for x, y in ((1, 1), (W + 4, 1), (1, H + 4), (W + 4, H + 4)): o.px(x, y, '#1a1030')
     return o
-TONOS = dict(mecanica='#1f3a94', ecuaciones_diferenciales='#6a2f84', electromagnetismo='#0f6268', laboratorio='#a03c34', termodinamica='#821f32', electronica='#124a35', ecuaciones='#403868', numeros='#8a5a20', calculo='#17609c', varias='#4c6c20', algebra='#8c2c78', geometria='#84543c', fisica1='#2c5670', fisica2='#a84428')
+TONOS = dict(mecanica='#1f3a94', ecuaciones_diferenciales='#6a2f84', electromagnetismo='#0f6268', laboratorio='#a03c34', termodinamica='#821f32', electronica='#124a35', ecuaciones='#403868', numeros='#8a5a20', calculo='#17609c', varias='#4c6c20', algebra='#8c2c78', geometria='#84543c', fisica1='#2c5670', fisica2='#a84428', apagon='#1d2a5e')
 hechas = lambda solo=None: {n.replace('_', '-'): marco(f(), TONOS[n], None) for n, f in P.items() if not solo or n in solo}
 if __name__ == '__main__':
     solo = next((a[9:].split(',') for a in sys.argv if a.startswith('--nuevas=')), None)

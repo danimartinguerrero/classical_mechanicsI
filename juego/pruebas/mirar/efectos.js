@@ -41,7 +41,7 @@ const PREPARA = async ([modo, extra]) => {
       const malas = P.B.filter(q => q !== buena);
       const deUna = breve ? 1 : 0;
       // cuántas respuestas falsas se lleva cada cual
-      const quita = { newton: 1, kepler: 1, noether: 1, joule: 1, fermi: 1, rutherford: 1, planck: deUna, hawking: deUna, einstein: deUna, carnot: deUna, curie: 2, tesla: 2, lorentz: 2, maxwell: 2, gibbs: 2, faraday: 2, wu: 2, heisenberg: 2, gauss: 2, arquimedes: 2, dirac: 3 }[sab] || 0;
+      const quita = { newton: 1, kepler: 1, noether: 1, joule: 1, fermi: 1, rutherford: 1, planck: deUna, hawking: deUna, einstein: deUna, carnot: deUna, curie: 2, tesla: 2, lorentz: 2, maxwell: 2, gibbs: 2, faraday: 2, wu: 2, heisenberg: 2, gauss: 2, arquimedes: 2, dirac: 3, frankenstein: 3, jekyll: 1, rappaccini: 2, nemo: 2, micromegas: 2, viajero: 2, sara: 1 }[sab] || 0;
       const todas = ['bernoulli', 'oppenheimer'].includes(sab);
       Object.assign(o, {
         Q: P.caja.querySelector('.enunciado'),

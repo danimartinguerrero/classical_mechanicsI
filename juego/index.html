@@ -29,7 +29,7 @@
     <a href="#salto" data-p="cartel:der"><b>El gran salto</b><span>El reto de cada día</span></a>
     <a href="#duelo" data-p="cartel:der"><b>El duelo</b><span>Reta a quien quieras</span></a>
   </nav>
-  <div id="fugaces"><a href="#cielo" class="monedas" data-saldo="1.5" data-dice="El cielo de Salamanca, la máquina de los deseos. Tienes"></a><a href="#perfil" aria-label="Tu perfil y tus logros"><span data-i="persona"></span></a></div>
+  <div id="fugaces"><a href="#cielo" class="monedas" data-saldo="1.5" data-dice="El cielo de Salamanca, la máquina de los deseos. Tienes"></a><a href="#perfil" aria-label="Tu perfil y tus logros"><span data-i="persona"></span></a><a href="#evento" id="evCartel" hidden></a></div>
 </main>
 
 <main class="pag" id="casa" hidden>
@@ -165,6 +165,18 @@
   </div>
 </main>
 
+<main class="pag" id="evento" hidden>
+  <header class="alto pegado" data-p="noche"><a href="#" class="losa cuadra" data-p="losa:noche" aria-label="Volver a la portada"><span data-i="atras"></span></a><h1 tabindex="-1" id="evTitulo"></h1><a href="#elenco" class="yo"></a></header>
+  <canvas class="vista alta" id="vEvento" aria-hidden="true"></canvas>
+  <div class="cuerpoPag">
+    <section id="evSemana"><h2 id="evTanda"></h2><p class="entrada" id="evDice"></p><div id="evFila" role="group" aria-label="A quién se puede encender esta semana"></div><article class="carnet" id="evCarnet" data-p="noche"></article><p class="nota" id="evVan"></p></section>
+    <section><h2>Dónde se juega</h2><div id="evModos"></div></section>
+    <section id="evOtras"><h2>Las que vienen</h2><p class="entrada">Cada lunes cambian los cuatro, y luego vuelven a pasar. Las piezas que ya tengas te esperan.</p><div class="gradas" id="evTandas"></div></section>
+    <section id="evBanda"><h2>Una rareza aparte</h2><p class="entrada">Los de casa van por bandas de la luz, y en un apagón la luz no sirve. Estos llegan en ondas gravitacionales: es el propio espacio el que vibra, y solo se nota cuando hay un evento. No salen de la máquina ni cuentan para reunir a los sesenta y cuatro.</p></section>
+    <p class="nota" id="evNota"></p>
+  </div>
+</main>
+
 <main class="pag" id="perfil" hidden>
   <header class="alto pegado" data-p="noche"><a href="#" class="losa cuadra" data-p="losa:noche" aria-label="Volver a la portada"><span data-i="atras"></span></a><h1 tabindex="-1">Tu perfil</h1><a href="#cielo" class="monedas" data-saldo="2" data-dice="Ir a la máquina de los deseos. Tienes"></a></header>
   <div class="cuerpoPag">
@@ -248,7 +260,7 @@
 <dialog id="ruPanel" aria-label="Pregunta de la ruleta"><div class="hoja" id="ruFondo"><div id="ruDentro"></div><div class="pie dentro" id="ruPie" hidden></div></div></dialog>
 <dialog id="revela" aria-labelledby="reNombre"><div id="reFondo" aria-hidden="true"><canvas id="reLuz"></canvas></div><div id="rePapel"><div id="reHueco"></div><div id="reTexto"><p id="reBanda"></p><h2 id="reNombre"></h2><p id="reFechas"></p><p id="reFrase"></p><p id="reDon"></p><p id="reHace"></p><div class="acciones"><button type="button" class="losa" data-p="losa:elegida" id="reJuega"></button><button type="button" class="losa" data-p="losa:noche" id="rePoder">Ver su poder</button><button type="button" class="plano" id="reCierra">Volver a la máquina</button></div></div></div></dialog>
 <dialog id="peTrae" aria-labelledby="peTraeT"><div class="hoja" data-p="noche:viva"><h2 id="peTraeT"></h2><p id="peTraeQ"></p><div class="acciones"><button type="button" class="losa" data-p="losa:elegida" id="peJunta"></button><button type="button" class="losa" data-p="losa:noche" id="peNo">Ahora no</button></div></div></dialog>
-<dialog id="duTemas" aria-labelledby="duTemasT"><div class="hoja" data-p="noche"><header class="quienes"><h2 id="duTemasT" tabindex="-1" autofocus>¿De qué va el duelo?</h2><button type="button" class="losa cuadra" data-p="losa:noche" id="duTemasYa" aria-label="Cerrar"><span data-i="no"></span></button></header><p id="duTemasQ"></p><button type="button" class="losa" data-p="losa:elegida" id="duToro">Que lo elija el toro</button><h3 id="hGen">Para todos</h3><div class="duTemario" id="duGen"></div><h3 id="hCar">Para especialistas</h3><div class="duTemario" id="duCar"></div></div></dialog>
+<dialog id="duTemas" aria-labelledby="duTemasT"><div class="hoja" data-p="noche"><header class="quienes"><h2 id="duTemasT" tabindex="-1" autofocus>¿De qué va el duelo?</h2><button type="button" class="losa cuadra" data-p="losa:noche" id="duTemasYa" aria-label="Cerrar"><span data-i="no"></span></button></header><p id="duTemasQ"></p><button type="button" class="losa" data-p="losa:elegida" id="duToro">Que lo elija el toro</button><h3 id="hGen">Para todos</h3><div class="duTemario" id="duGen"></div><h3 id="hCar">Para especialistas</h3><div class="duTemario" id="duCar"></div><h3 id="hEv">Colaboraciones</h3><div class="duTemario" id="duEv"></div></div></dialog>
 <dialog id="ruEscoge" aria-labelledby="ruPara"><div class="hoja" id="ruSala" data-p="noche"><header class="quienes"><h2 id="ruPara" tabindex="-1" autofocus></h2><button type="button" class="losa cuadra" data-p="losa:noche" id="ruCierra" aria-label="Cerrar"><span data-i="no"></span></button></header><div class="estadio"><div class="gradas" id="ruElenco"></div><div class="carnet" id="ruCarnet" data-p="noche:viva"></div></div></div></dialog>
 
 <dialog id="carta" aria-labelledby="termino">
@@ -349,6 +361,10 @@
 <script src="puente.js"></script>
 <script src="duelo.js"></script>
 <script src="perfil.js"></script>
+<script src="eventos.js"></script>
+<script src="eventos/apagon.js"></script>
+<script src="eventos/apagon-poderes.js"></script>
+<script src="eventos/apagon-efectos.js"></script>
 <script src="mudanza.js"></script>
 <script src="app.js"></script>
 </body>

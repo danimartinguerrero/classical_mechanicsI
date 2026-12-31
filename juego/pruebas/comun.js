@@ -25,6 +25,9 @@ exports.JUEGO = JUEGO;
 // Los que hay que conseguir, salgan de la máquina o vengan con un logro, y una partida que ya los tiene a todos
 exports.LLEGAN = [...fs.readFileSync(path.join(JUEGO, 'bandas.js'), 'utf8').match(/const PISTAS = \{([^}]*)\}/)[1].matchAll(/^ {2}(\w+):/gm)].map(x => x[1]);
 exports.CON_TODOS = { v: 2, k: exports.LLEGAN };
+// Los de las colaboraciones se guardan aparte, en `ev`
+exports.EVENTOS = Object.fromEntries(fs.readdirSync(path.join(JUEGO, 'eventos')).filter(f => !f.includes('-')).map(f => [f.slice(0, -3), [...fs.readFileSync(path.join(JUEGO, 'eventos', f), 'utf8').matchAll(/q: \[([^\]]*)\]/g)].flatMap(x => x[1].match(/\w+/g))]));
+exports.EV_TODOS = Object.fromEntries(Object.entries(exports.EVENTOS).map(([k, s]) => [k, { s, p: {} }]));
 exports.IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
 exports.ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Mobile Safari/537.36';
 exports.navegador = () => chromium.launch();

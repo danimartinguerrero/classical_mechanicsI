@@ -34,7 +34,7 @@ const { ok, cierra } = cuenta();
       await p.waitForSelector('.lista-ya');
       await p.waitForTimeout(3000);
       ok(!(await p.evaluate(() => document.getElementById('maquinita').hidden)), 'en el móvil sale la maquinita de instalar');
-      for (const r of ['baraja', 'mecanica-14', 'examen', 'ruleta', 'salto', 'duelo', 'elenco', 'cielo', 'perfil', 'electronica-3']) {
+      for (const r of ['baraja', 'mecanica-14', 'examen', 'ruleta', 'salto', 'duelo', 'elenco', 'cielo', 'evento', 'perfil', 'electronica-3']) {
         await p.evaluate(h => { location.hash = h; }, r);
         await p.waitForTimeout(900);
       }
@@ -44,7 +44,7 @@ const { ok, cierra } = cuenta();
       await p.waitForFunction(() => navigator.serviceWorker.controller?.state === 'activated', null, { timeout: 60000 });
       await p.context().setOffline(true);
       p.er.length = 0;
-      for (const r of ['', '#mecanica-14', '#examen', '#ruleta', '#salto', '#duelo', '#elenco']) {
+      for (const r of ['', '#mecanica-14', '#examen', '#ruleta', '#salto', '#duelo', '#elenco', '#evento']) {
         await p.goto('about:blank');
         await p.goto(U + r);
         await p.waitForTimeout(1100);

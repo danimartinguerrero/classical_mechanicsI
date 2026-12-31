@@ -86,7 +86,7 @@ corre({ reducedMotion: 'reduce' }, async (W, ok) => {
   const R = Object.fromEntries(tamanos.map(t => [t, []]));
   const vistas = Object.fromEntries(tamanos.map(t => [t, 0]));
 
-  await reparte(4, tamanos.flatMap(t => ['baraja', 'examen y ruleta', 'salto', 'duelo', 'cielo'].map(g => [t, g])), async ([t, grupo]) => {
+  await reparte(4, tamanos.flatMap(t => ['baraja', 'examen y ruleta', 'salto', 'duelo', 'cielo', 'evento'].map(g => [t, g])), async ([t, grupo]) => {
     const [ancho, alto] = t.split('x').map(Number);
     const tactil = ancho < 1100;
     const p = await W.nueva(ancho, alto, { hasTouch: tactil, isMobile: tactil });
@@ -104,7 +104,7 @@ corre({ reducedMotion: 'reduce' }, async (W, ok) => {
     const toca = s => p.evaluate(s => document.querySelector(s).click(), s);
     const pon = (s, v) => p.$eval(s, (e, v) => { e.value = v; e.dispatchEvent(new Event('input')); }, v);
     try {
-      await p.goto(W.u + { baraja: '#', 'examen y ruleta': '#examen', salto: '#salto', duelo: '#duelo', cielo: '#cielo' }[grupo]);
+      await p.goto(W.u + { baraja: '#', 'examen y ruleta': '#examen', salto: '#salto', duelo: '#duelo', cielo: '#cielo', evento: '#evento' }[grupo]);
       await p.waitForTimeout(1100);
       if (grupo === 'baraja') {
         await mira('00-portada');
@@ -220,6 +220,19 @@ corre({ reducedMotion: 'reduce' }, async (W, ok) => {
         await toca('#gradas [data-id="kepler"]');
         await p.evaluate(() => document.querySelectorAll('#gradas .gremio')[3].scrollIntoView());
         await mira('43-por-rareza');
+      } else if (grupo === 'evento') {
+        await mira('44-colaboracion');
+        const id = await p.evaluate(() => { const id = Eventos.ahora().q[0]; [0, 1, 2].forEach(j => { Eventos._.G_(SABIOS[id].ev).p[id + j] = 9999; }); Eventos._.elige(id); $('evCarnet').scrollIntoView(); return id; });
+        await mira('45-a-punto-de-encender');
+        await p.evaluate(() => $('evOtras').scrollIntoView());
+        await mira('46-las-que-vienen');
+        await p.evaluate(id => Eventos._.despierta(id), id);
+        await mira('47-la-dinamo', 1700);
+        await mira('48-con-luz', 4600);
+        await p.evaluate(() => $('revela').close());
+        await va('#elenco');
+        await p.evaluate(id => { document.querySelector(`#gradas [data-id="${id}"]`).click(); document.querySelector(`#gradas [data-id="${id}"]`).scrollIntoView({ block: 'center' }); }, id);
+        await mira('49-en-el-elenco');
       } else {
         await mira('15-salto');
         await toca('#saLibre');
@@ -249,5 +262,5 @@ corre({ reducedMotion: 'reduce' }, async (W, ok) => {
     await p.context().close();
   });
 
-  for (const t of tamanos) ok(!R[t].length && vistas[t] === 46, `${vistas[t]} pantallas a ${t.replace('x', ' × ')}`, [...new Set(R[t])].join('\n          '));
+  for (const t of tamanos) ok(!R[t].length && vistas[t] === 52, `${vistas[t]} pantallas a ${t.replace('x', ' × ')}`, [...new Set(R[t])].join('\n          '));
 });

@@ -24,7 +24,7 @@ Un juego de Física hecho con los apuntes de la carrera. El nombre junta el «Ep
 
 ## Los tres niveles
 
-El gran salto y el duelo comparten 136 categorías, con unas 43 000 respuestas, todas de Física o de Matemáticas, y se elige de cuáles salen:
+El gran salto y el duelo comparten 136 categorías, con unas 43 000 respuestas, todas de Física o de Matemáticas, y se elige de cuáles salen (las colaboraciones traen además las suyas):
 
 - **Para todos,** 88: la Física y las Matemáticas que le suenan a cualquiera. El cielo, imanes y electricidad, calor, lo que sale en los problemas, inventos, premios Nobel, películas.
 - **Para especialistas,** 48: Matemáticas y Física de la carrera.
@@ -92,6 +92,23 @@ De los 56 que hay que conseguir, 14 vienen con un logro y 42 están en «El ciel
 - **Quien ya jugaba** cuando 48 estaban abiertos conserva a los que hubiera usado, al que llevaba y a los que hubiera sacado (`migra`, en `cielo.js`). También con un enlace de los de antes.
 - Lo jugado antes de que existieran las perseidas también cuenta.
 
+## Colaboraciones
+
+Cada semana, de lunes a domingo, hay una colaboración: gente de fuera, con sus preguntas y sus categorías. La primera es **«El gran apagón»**: una tormenta solar funde la red eléctrica, se vuelve a leer y dieciséis científicos de novela salen de sus libros a echar una mano, cuatro por semana.
+
+| Semana | Quiénes |
+|---|---|
+| Experimentos con efectos secundarios | Victor Frankenstein, Griffin (el hombre invisible), Henry Jekyll y Beatrice Rappaccini |
+| Viajes extraordinarios | Nemo, Cyrus Smith, Otto Lidenbrock y J. T. Maston, los cuatro de Verne |
+| Antes de que existiera la palabra | Fausto, la Emperatriz del Mundo Resplandeciente, el sabio de Lagado y Micromegas |
+| Inventos sin garantía | Cavor, el viajero de «La máquina del tiempo», Moriarty y la Hermana Sara |
+
+- **Quién puede venir:** gente de ciencia que exista en una novela, un cuento, una película… Ni inventada para el juego ni de fuera de la ciencia. Y de dominio público, con dibujo propio que no copie el de ninguna película ni ilustración: el juego es público. Por eso no están los de Dr. Stone.
+- **Su rareza es aparte:** ondas gravitacionales. No es luz, así que no salen de la máquina ni entran en la cuenta de los 64.
+- **Cómo se consiguen:** cada uno está a oscuras y necesita una dinamo. La bobina, el imán y la manivela son tres pasos que se dan jugando, distintos para cada uno, y solo cuentan en su semana. Con los tres, se le da a la manivela. Lo que quede a medias espera a la vuelta siguiente, a las cuatro semanas.
+- **Qué dan:** veinte perseidas cada uno, un prisma por la tanda completa y un eclipse por los dieciséis.
+- **Lo que se queda para siempre:** el examen del apagón, su salto (siete de trece categorías, ocho de ellas nuevas) y sus temas en el duelo. No entran en «Todo mezclado», ni en la ruleta, ni en el salto del día.
+
 ## Perfil
 
 `#perfil` tiene el nombre, el personaje, los números, los logros y un enlace para llevarse la partida. No hay cuentas: haría falta un servidor y guardar datos de la gente. La partida va comprimida detrás de la almohadilla del enlace (`Paquete`, en `nucleo.js`, como la de los duelos), que el navegador no manda a ningún sitio. Al abrirlo se juntan las dos y de cada cosa se queda lo mejor, sin contar nada dos veces. Lo que llega se revisa entero antes de usarlo.
@@ -102,7 +119,7 @@ Cercana y con humor seco, sin perder el rigor. Primero lo entiende cualquiera; d
 
 ## Lo que no puede pasar
 
-- Términos que no se han dado en la carrera (nada de ecuaciones de campo ni de Schrödinger) ni básicos de relleno. Las fórmulas de los poderes son la excepción: salen de la vida de cada personaje y nadie pregunta por ellas.
+- Términos que no se han dado en la carrera (nada de ecuaciones de campo ni de Schrödinger) ni básicos de relleno. Las preguntas de las colaboraciones van aparte y pueden salirse, siempre con ciencia de verdad. Las fórmulas de los poderes son la excepción: salen de la vida de cada personaje y nadie pregunta por ellas.
 - Dos poderes que hagan lo mismo, o uno que regale la buena sin más. Tiene que costar algo, o haber que fijarse.
 - Las ecuaciones con nombre van en «Ecuaciones y símbolos», no en las asignaturas.
 - Nombres de compañeros o de profesores.
@@ -119,6 +136,7 @@ Después de añadir algo, `node pruebas/datos.js` dice en un segundo si está bi
 - **Personajes:** nombre, fechas y nombre corto en `SABIOS` (`nucleo.js`); su frase en `DICEN` y su gremio en `GREMIOS` (`elenco.js`); el dibujo en `fuente-arte/cabezas.txt` y `cientificos.py`; el sonido en `fuente-sonido/poderes.py`.
 - **Poderes:** el nombre, el color, la fórmula y los textos en `poderes.js`; lo que hace en una pregunta, en `poderes-pregunta.js`; lo que hace en el salto, en `poderes-salto.js`; y la animación, en `efectos-mec.js`, `efectos-cal.js`, `efectos-cua.js` o `efectos-mat.js`.
 - **La rareza de un personaje** (`bandas.js`): su código en la banda que le toque y su pista en `PISTAS`. Los de radio no llevan pista: son de todos. Sale de la máquina, salvo que un logro lo traiga.
+- **Colaboraciones** (`eventos/`): un archivo por cada una, que llama a `Eventos.pon` con su nombre, sus tandas de cuatro, sus personajes (nombre, obra y año, frase, poder y tres pasos), sus categorías y sus preguntas. Los poderes van en `<nombre>-poderes.js` y las animaciones, en `<nombre>-efectos.js`; los tres se cargan en `index.html`. El calendario es `SEMANAS`, en `eventos.js`. Sus categorías van en `datos/salto.js` con `g: 'ev'`, así que no cambian el salto del día. El dibujo va detrás de los demás en `cabezas.txt` y `cientificos.py`; `apagados.py` saca la versión a oscuras, `naipes.py` la carta y `emblemas.py` el emblema.
 - **Logros** (`LOGROS`, en `cielo.js`): código, nombre, qué hay que hacer, cuántas perseidas, una función que dice cuánto se lleva y, si da algo más, `{ prisma: 1 }`, `{ eclipse: 1 }` o `{ trae: 'galois' }`. El código no se cambia nunca, porque es lo que se guarda. Lo que se gana en cada modo está justo debajo, en `Gana`.
 - **Música y efectos** (`sonido/`): salen de `fuente-sonido/`; su `LEEME.md` explica cómo cambiarlos y a quién hay que citar.
 

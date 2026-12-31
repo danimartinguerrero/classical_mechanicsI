@@ -1,7 +1,8 @@
-// Los 64 poderes, usados de verdad en partidas enteras: que ayuden, que no quiten la respuesta buena, que se gasten y que nada se quede colgado.
+// Los 80 poderes, los de la colaboración incluidos, usados de verdad en partidas enteras: que ayuden, que no quiten la respuesta buena, que se gasten y que nada se quede colgado.
 //   node poderes.js examen | ruleta | salto [parte de 0 a 3]     sin parte, las cuatro a la vez
 //   DETALLE=1 node poderes.js salto 0                            además, lo que dice cada poder
-const { corre, reparte, CON_TODOS } = require('./comun.js');
+//   QUIENES=jekyll,nemo node poderes.js examen                   solo esos
+const { corre, reparte, CON_TODOS, EV_TODOS } = require('./comun.js');
 
 const [modo = 'examen', parte] = process.argv.slice(2);
 
@@ -17,9 +18,10 @@ const JUEGAN = {
       for (let i = 0; i < 8; i++) {
         const P = Pregunta.viva;
         if (!P) return;
-        const b = [...document.querySelectorAll('#exPregunta .lema .elige-uno button:not(:disabled)')];
+        const b = [...document.querySelectorAll('#exPregunta .lema :is(.elige-uno, .descarga) button:not(:disabled)')];
         if (b.length && P.caja.classList.contains('decide')) uno(b).click();
-        else if (P.sonda) uno(P.B.filter(x => !x.disabled && x.dataset.p !== 'losa:elegida')).click();
+        else if (P.sonda && b.length && (i > 5 || Math.random() < 0.5)) uno(b).click();
+        else if (P.sonda) uno(P.B.filter(x => !x.disabled)).click();
         else if (!P.ocupada) return;
         await ms(55);
       }
@@ -103,9 +105,10 @@ const JUEGAN = {
           continue;
         }
         if (!P) return;
-        const b = [...document.querySelectorAll('#ruPreg .lema .elige-uno button:not(:disabled)')];
+        const b = [...document.querySelectorAll('#ruPreg .lema :is(.elige-uno, .descarga) button:not(:disabled)')];
         if (b.length && P.caja.classList.contains('decide')) uno(b).click();
-        else if (P.sonda) uno(P.B.filter(x => !x.disabled && x.dataset.p !== 'losa:elegida')).click();
+        else if (P.sonda && b.length && (i > 5 || Math.random() < 0.5)) uno(b).click();
+        else if (P.sonda) uno(P.B.filter(x => !x.disabled)).click();
         else if (!P.ocupada) return;
         await ms(55);
       }
@@ -159,6 +162,9 @@ const JUEGAN = {
             mal.push('se queda sin pregunta: ' + $('ruDice').textContent);
             break;
           }
+          // los medallones se cuentan antes del poder, que puede acabar contestando
+          const tiene = () => (como === 'equipo' ? _.S.med : j.med).length;
+          const tenia = tiene();
           if (j.sab === sab && P.boton?.classList.contains('lista') && !P.usado) {
             P.boton.click();
             usos++;
@@ -176,8 +182,6 @@ const JUEGAN = {
             break;
           }
           if (P.B.find(x => x.dataset.k === '0').disabled && !P.hecha) mal.push('ha quitado la respuesta buena');
-          const tiene = () => (como === 'equipo' ? _.S.med : j.med).length;
-          const tenia = tiene();
           for (let n = 0; Pregunta.viva === P && !P.hecha && n < 12; n++) {
             const L = P.B.filter(x => !x.disabled && !(P.marca && P.M.includes(+x.dataset.k)));
             const buena = L.find(x => x.dataset.k === '0');
@@ -239,7 +243,7 @@ const JUEGAN = {
             usos++;
             await ms(80);
             for (let i = 0; i < 4; i++) {
-              const e = [...document.querySelectorAll('#saDon .elige-uno button')];
+              const e = [...document.querySelectorAll('#saDon :is(.elige-uno, .descarga) button:not(:disabled)')];
               if (!seVe($('saDon')) || !e.length || !X.quieto) break;
               uno(e).click();
               await ms(60);
@@ -248,7 +252,7 @@ const JUEGAN = {
             dicho.push((X.hecha ? $('saCartel').textContent : $('saDon').innerText).replace(/\s+/g, ' ').trim());
           }
           for (let i = 0; i < 8 && !X.hecha; i++) {
-            const e = [...document.querySelectorAll('#saDon .elige-uno button')];
+            const e = [...document.querySelectorAll('#saDon :is(.elige-uno, .descarga) button:not(:disabled)')];
             if (e.length && seVe($('saDon')) && Math.random() < 0.6) {
               uno(e).click();
               await ms(40);
@@ -311,15 +315,16 @@ corre({ reducedMotion: 'reduce' }, async (W, ok) => {
   if (!JUEGAN[modo]) throw Error('di en qué modo: examen, ruleta o salto');
   const p0 = await W.nueva(300, 300);
   await p0.goto(W.u);
-  const todos = await p0.evaluate(() => Object.keys(SABIOS));
+  const todos = (await p0.evaluate(() => Object.keys(SABIOS))).filter(k => !process.env.QUIENES || process.env.QUIENES.split(',').includes(k));
   await p0.context().close();
   const partes = parte === undefined ? [0, 1, 2, 3] : [+parte];
   await reparte(4, partes, async q => {
     const p = await W.nueva(390, 844);
-    await p.addInitScript(cielo => localStorage.setItem('eppur-1', JSON.stringify({ cielo })), CON_TODOS);
+    await p.addInitScript(x => localStorage.setItem('eppur-1', JSON.stringify(x)), { cielo: CON_TODOS, ev: EV_TODOS });
     await p.goto(`${W.u}#${modo}`);
     await p.waitForTimeout(1000);
     const quienes = todos.filter((_, i) => i % 4 === q);
+    if (!quienes.length) return;
     const R = await p.evaluate(JUEGAN[modo], quienes);
     const mal = R.filter(r => r[1].length).map(r => `${r[0]}: ${[...new Set(r[1])].join('; ')}`);
     ok(!mal.length && !p.er.length, `${quienes.length} poderes en ${R.length} partidas · ${quienes.join(' ')}`, [...mal, ...new Set(p.er)].join('\n          '));

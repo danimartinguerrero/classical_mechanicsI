@@ -227,12 +227,12 @@ const Poder = (() => {
   const tope = (sab, modo) => sab === 'joule' ? 2 : LLENO[modo], nuevo = (sab, modo) => ({ c: tope(sab, modo) }), listo = (sab, modo, d) => d.c >= tope(sab, modo);
   const carga = (sab, modo, d, n = 1) => { const a = listo(sab, modo, d); d.c = min(tope(sab, modo), d.c + n); return !a && listo(sab, modo, d); };
   const DE_RELOJ = ['einstein', 'lorentz', 'faraday', 'pauli', 'planck', 'kelvin', 'joule', 'clausius', 'stokes'];                                    // los que no tienen sentido sin reloj
-  const otro = modo => { const L = Object.keys(PODERES).filter(k => k !== 'poincare'); return L[floor(Math.random() * L.length)]; };
+  const otro = modo => { const L = ELENCO.filter(k => k !== 'poincare'); return L[floor(Math.random() * L.length)]; };
   // la cara asomada, el nombre y la batería. Se vuelve a llamar cada vez que cambia algo
   function boton(b, sab, modo, d, o = {}) {
     const ok = listo(sab, modo, d), n = tope(sab, modo), q = PODERES[sab]; if (b.dataset.sab !== sab) { b.dataset.sab = sab; b.innerHTML = `<i class="asoma">${Arte.ficha(sab, 'quieto')}</i><span class="tx"><b>${q.n}</b><i class="pila" aria-hidden="true"></i></span>`; }
     b.classList.toggle('lista', ok && !o.no); b.querySelector('.pila').innerHTML = rango(n, i => `<i class="${i < d.c ? 'si' : ''}"></i>`).join(''); b.style.setProperty('--c', q.c); b.querySelector('.sab').dataset.modo = ok && !o.no ? 'numero' : 'quieto';
-    b.setAttribute('aria-label', `${q.n}, el poder de ${SABIOS[sab].corto}. ${ok ? 'Está listo.' : `Le faltan ${num_(n - d.c, 'acierto', 'aciertos')}.`}`); Pincel.pinta(b, 'losa:' + (ok && !o.no ? q.c : 'noche')); return ok;
+    b.setAttribute('aria-label', `${q.n}, el poder ${deQuien(sab)}. ${ok ? 'Está listo.' : `Le faltan ${num_(n - d.c, 'acierto', 'aciertos')}.`}`); Pincel.pinta(b, 'losa:' + (ok && !o.no ? q.c : 'noche')); return ok;
   }
   const falta = (sab, modo, d) => { const n = tope(sab, modo) - d.c; return `Se recarga con los aciertos. ${n === 1 ? 'Te falta uno.' : `Te faltan ${n}.`}`; };
   // los trileros: cambia de sitio las piezas de L, de dos en dos y cada vez más deprisa. Devuelve los cambios, para poder contarlos cuando no hay animación
@@ -242,5 +242,6 @@ const Poder = (() => {
       if (!calma.matches) { const ms = 620 - 70 * k, va = (e, R, s) => { const r = e.getBoundingClientRect(), x = R.left - r.left, y = R.top - r.top; e.style.zIndex = s > 0 ? 2 : 1; return e.animate([{ transform: `translate(${x}px,${y}px)` }, { transform: `translate(${x / 2 + (abs(y) > abs(x) ? s * 16 : 0)}px,${y / 2 + (abs(y) > abs(x) ? 0 : s * 16)}px) scale(${1 + s * .03})` }, { transform: 'none' }], { duration: ms, easing: 'ease-in-out' }).finished.catch(() => {}); }; Sonido.toca('madera', { tono: .9 + k * .08, vol: .6 }); await Promise.all([va(a, A, 1), va(b, B, -1)]); a.style.zIndex = b.style.zIndex = ''; }
     } return C;
   }
-  return { P, S, trile, tope, nuevo, listo, carga, boton, falta, otro, DE_RELOJ };
+  const ARRASTRA = [];                                                           // lo que un poder de una colaboración deja para la pregunta siguiente: (P, pod, F) => …
+  return { P, S, ARRASTRA, trile, tope, nuevo, listo, carga, boton, falta, otro, DE_RELOJ };
 })();

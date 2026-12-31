@@ -182,7 +182,7 @@
   }
   // lo que quedó pendiente de otras preguntas
   function arrastra(P, { pod }) {
-    const F = []; if (pod.hielo) { pod.hielo--; P.mal = null; F.push(() => di(P, 'El marcador sigue congelado.')); }
+    const F = []; for (const f of Poder.ARRASTRA) f(P, pod, F); if (pod.hielo) { pod.hielo--; P.mal = null; F.push(() => di(P, 'El marcador sigue congelado.')); }
     if (pod.vel) { const v = pod.vel; pod.vel = 0; P.v *= v; P.tras.push(b => { if (b && v < 3) pod.vel = v + 1; }); F.push(() => di(P, P.o.H.modo === 'ruleta' ? `Con la velocidad que llevas, hay ${v === 2 ? 'dos' : 'tres'} medallones.` : `Con la velocidad que llevas, esta cuenta ${v === 2 ? 'doble' : 'triple'}.`)); }
     if (pod.muelle) { P.v *= 2; P.tras.push(b => { if (b) pod.muelle = 0; }); F.push(() => di(P, P.o.H.modo === 'ruleta' ? 'El muelle sigue estirado: hay dos medallones.' : 'El muelle sigue estirado: esta cuenta doble.')); }
     if (pod.mol) { const n = pod.mol, R = P.o.H.modo === 'ruleta'; if (n === 2) P.v += 1; P.tras.push(b => { pod.mol = b && n < 2 ? n + 1 : 0; if (b) P.dicho = n < 2 ? 'Llevas dos de tres para el mol.' : '¡Un mol!'; }); F.push(() => di(P, n < 2 ? 'Llevas una de tres para el mol.' : R ? 'Si aciertas esta, se junta el mol: un medallón más.' : 'Si aciertas esta, se junta el mol: un acierto más.')); }
@@ -194,6 +194,6 @@
     const H = P.o.H, b = crea('button', 'losa poder'); P.caja.querySelector('.fuerza').append(b); P.boton = b; P.pinta = () => Poder.boton(b, H.sab, H.modo, H.pod, { no: P.hecha || !!P.usado }); P.pinta(); b.onclick = () => usa(P);
     const F = arrastra(P, H); if (F.length) { P.ocupada = true; setTimeout(async () => { for (const f of F) if (Pregunta.viva === P && !P.hecha) await f(); P.ocupada = false; }, calma.matches ? 0 : 480); }
   };
-  Poder.trasPregunta = (P, bien) => { const { sab, modo, pod } = P.o.H, a = pod.c; if (bien) { if (P.conserva) pod.c = Poder.tope(sab, modo); else pod.c = min(Poder.tope(sab, modo), pod.c + 1); } else if (pod.molino) pod.c++; if (pod.c >= Poder.tope(sab, modo)) pod.molino = 0; pod.c = min(pod.c, Poder.tope(sab, modo)); P.pinta(); if (pod.c > a && Poder.listo(sab, modo, pod)) { P.boton.classList.add('recien'); Sonido.toca('listo', { en: .7 }); } };
-  Poder.usa = usa;
+  Poder.trasPregunta = (P, bien) => { const { sab, modo, pod } = P.o.H, a = pod.c; if (bien) { if (P.conserva) pod.c = Poder.tope(sab, modo); else pod.c = min(Poder.tope(sab, modo), pod.c + 1); } else { pod.f = (pod.f || 0) + 1; if (pod.molino) pod.c++; } if (pod.c >= Poder.tope(sab, modo)) pod.molino = 0; pod.c = min(pod.c, Poder.tope(sab, modo)); P.pinta(); if (pod.c > a && Poder.listo(sab, modo, pod)) { P.boton.classList.add('recien'); Sonido.toca('listo', { en: .7 }); } };
+  Poder.usa = usa; Poder.UP = { zona, obra, quita, brilla, buena, es, dato, cinta, senala, elige, di, falsas, libres, letra, fuera };
 })();

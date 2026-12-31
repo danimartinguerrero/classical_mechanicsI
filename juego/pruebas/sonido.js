@@ -1,6 +1,6 @@
 // Cómo se comporta el sonido: cuándo empieza, el botón de silenciar, qué se descarga en cada sitio y qué pasa sin red, sin permiso o sin altavoz.
 //   node sonido.js [caso …]     mide tiempos: mejor sin nada más a la vez
-const { corre, reparte, CON_TODOS } = require('./comun.js');
+const { corre, reparte, CON_TODOS, EV_TODOS, EVENTOS } = require('./comun.js');
 const { espia } = require('./espia.js');
 
 // Lo que mide el archivo de cada bucle: su duración y medio segundo de margen
@@ -244,6 +244,21 @@ corre({ isMobile: true, hasTouch: true }, async (W, ok) => {
       ok(tiras() === 'poderes.mp3,sabios4.mp3', 'en el examen, solo la tira de quien juega', p.baja);
       await va(p, 'elenco', 2800);
       ok(tiras() === 'poderes.mp3,sabios1.mp3,sabios2.mp3,sabios3.mp3,sabios4.mp3,sabios5.mp3,sabios6.mp3', 'al elegir personaje, todas, y ninguna dos veces', p.baja);
+      return p;
+    },
+    async laColaboracion() {
+      const id = Object.values(EVENTOS)[0][0];
+      const p = await abre({ sab: 'born', cielo: CON_TODOS, ev: EV_TODOS });
+      const tiras = () => orden(p.baja.filter(x => /sabios|poderes|cielo/.test(x)));
+      await entra(p);
+      await boton(p);
+      await va(p, 'evento', 1800);
+      ok(tiras() === 'cielo.mp3,poderes.mp3', 'en la colaboración, la dinamo y los poderes, y a los suyos no hasta que hacen falta', p.baja);
+      ok(p.baja.some(x => /elenco/.test(x)), 'con la música de elegir personaje', p.baja);
+      await p.evaluate(id => { G.sab = 'born'; Eventos._.elige(id); }, id);
+      await p.evaluate(() => document.querySelector('#evCarnet .botones .losa').click());
+      await p.waitForTimeout(1500);
+      ok((await lanzado(p)).includes(id), 'y al elegirlo, suena lo suyo', await lanzado(p));
       return p;
     },
     async laMesa() {

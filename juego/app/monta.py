@@ -43,7 +43,7 @@ h = cambia(lee(J + 'index.html'), (r'<title>Eppur si croa</title>\n<meta name="c
     (r'<script src="https://cdnjs[^"]*katex\.min\.js"></script>', '<script src="libre/katex/katex.min.js"></script>'), (r'<body>\n', '<body>\n' + SIN), (r'<link rel="stylesheet" href="mudanza\.css">\n', ''), (r'<script src="mudanza\.js"></script>\n<script src="app\.js"></script>', '<script src="instala.js"></script>\n<script src="app.js"></script>'))
 FUERA = {'nucleo.js': [(r"const ENLACE = '[^']*';", "const ENLACE = location.origin + location.pathname.replace(/index\\.html$/, '');")], 'portada.js': [(r"\n    if \(typeof Mudanza !== 'undefined'\) [^\n]*", ''), (r"typeof Mudanza === 'undefined' && ", '')], 'app.js': [(r'\nwindow\.claude\?\.hot\?\.snapshot.*$', '\nempieza();\n')]}
 for f in [*glob.glob(J + '*.js'), *glob.glob(J + '*.css')]: n = os.path.basename(f); n.startswith('mudanza.') or pon(n, cambia(lee(f), *FUERA.get(n, [])))
-for d, e in (('sims', 'js'), ('cartas', 'js'), ('datos', 'js'), ('arte', 'png'), ('sonido', '*')): [lleva(f, f[len(J):]) for f in glob.glob(f'{J}{d}/*.{e}')]
+for d, e in (('sims', 'js'), ('cartas', 'js'), ('datos', 'js'), ('eventos', 'js'), ('arte', 'png'), ('sonido', '*')): [lleva(f, f[len(J):]) for f in glob.glob(f'{J}{d}/*.{e}')]
 for f in ('instala.js', 'instala.css', 'tarjeta.png'): lleva(A + f, f)
 lleva(A + 'maquinita.png', 'arte/maquinita.png'); [lleva(f, f[len(A):]) for f in glob.glob(A + 'libre/**/*.*', recursive=True) + glob.glob(A + 'icono/*.png') + glob.glob(A + 'capturas/*.*')]
 pon('estilo.css', lee(S + 'estilo.css') + '\n.sinjs { max-width: 30em; margin: 0 auto; padding: 40px 20px; font-size: 20px; }\n')

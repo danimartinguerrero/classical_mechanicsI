@@ -19,7 +19,7 @@ corre({}, async (W, ok) => {
   const codigo = fs
     .readdirSync(JUEGO)
     .filter(f => f.endsWith('.js'))
-    .concat(fs.readdirSync(path.join(JUEGO, 'sims')).map(f => 'sims/' + f))
+    .concat(...['sims', 'eventos'].map(d => fs.readdirSync(path.join(JUEGO, d)).map(f => `${d}/${f}`)))
     .map(f => fs.readFileSync(path.join(JUEGO, f), 'utf8'))
     .join('\n');
   const llamados = [...new Set([...codigo.matchAll(/\b(?:toca|son)\('([a-z0-9]+)'\s*[,)]/g)].map(m => m[1]))];
@@ -111,8 +111,10 @@ corre({}, async (W, ok) => {
     R.nSalto = n;
     R.nCategorias = Object.keys(SALTO).length;
 
-    // ---- personajes: cada uno, en todas las listas
+    // ---- personajes: cada uno, en todas las listas. Los de las colaboraciones van aparte: ni disciplina, ni banda de luz, ni pista
     const Q = Object.keys(SABIOS);
+    const DE_CASA = Q.filter(k => !SABIOS[k].ev);
+    const SOLO_CASA = ['GREMIOS (elenco.js)', 'BANDAS (bandas.js)', 'las pistas o la banda de radio (bandas.js)'];
     const sonidos = await (await fetch('sonido/efectos.json')).json();
     const suenan = Object.values(sonidos).flatMap(x => Object.keys(x));
     const listas = {
@@ -128,9 +130,9 @@ corre({}, async (W, ok) => {
     };
     R.personajes = [];
     for (const [donde, L] of Object.entries(listas)) {
-      for (const k of Q.filter(k => !L.includes(k) && !(k === 'poincare' && donde.startsWith('los poderes')))) // Poincaré usa el de otro, al azar
+      for (const k of (SOLO_CASA.includes(donde) ? DE_CASA : Q).filter(k => !L.includes(k) && !(k === 'poincare' && donde.startsWith('los poderes')))) // Poincaré usa el de otro, al azar
         R.personajes.push(`${k} no está en ${donde}`);
-      for (const k of L.filter(k => !Q.includes(k))) R.personajes.push(`«${k}» está en ${donde}, y no en SABIOS (nucleo.js)`);
+      for (const k of L.filter(k => !(SOLO_CASA.includes(donde) ? DE_CASA : Q).includes(k))) R.personajes.push(`«${k}» está en ${donde}, y no en SABIOS (nucleo.js)`);
       for (const k of repetidos(L)) R.personajes.push(`${k} está dos veces en ${donde}`);
     }
     for (const k of Q) {
@@ -145,6 +147,32 @@ corre({}, async (W, ok) => {
     if (width !== 12 * 41 || height !== Q.length * 32) R.personajes.push(`arte/elenco.png mide ${width} × ${height}, y tendría que medir ${12 * 41} × ${Q.length * 32}: 12 cuadros de 41 × 32 por personaje`);
     for (const b of BARAJAS) if (!SABIOS[b.sab]) R.personajes.push(`la baraja ${b.id} la enseña «${b.sab}», que no existe`);
     R.nPersonajes = Q.length;
+
+    // ---- colaboraciones: sus tandas, sus tres pasos, sus preguntas y sus temas
+    R.eventos = [];
+    const suyos = Object.values(SABIOS).filter(s => s.ev);
+    await Arte.carga('apagados');
+    if (Arte.L.apagados?.width !== 41 || Arte.L.apagados?.height !== suyos.length * 32) R.eventos.push(`arte/apagados.png no lleva a ${suyos.length} personajes de 41 × 32`);
+    const { L: EVENTOS, SEMANAS } = Eventos._;
+    for (const [id, e] of Object.entries(EVENTOS)) {
+      const de = x => R.eventos.push(`${id}: ${x}`);
+      const enTandas = e.tandas.flatMap(t => t.q);
+      for (const k of repetidos(enTandas)) de(`${k} sale en dos tandas`);
+      for (const k of Object.keys(e.sabios)) if (!enTandas.includes(k)) de(`${k} no sale en ninguna tanda`);
+      for (const [i, t] of e.tandas.entries()) {
+        if (t.q.length !== 4 || !t.n || !t.d) de(`la tanda ${i} no tiene cuatro personajes, nombre y texto`);
+        if (!SEMANAS.includes(`${id} ${i}`)) de(`la tanda ${i} no está en el calendario`);
+      }
+      for (const [k, s] of Object.entries(e.sabios)) {
+        if (s.pasos.length !== 3) de(`${k} tiene ${s.pasos.length} pasos, y son tres`);
+        for (const [t, n, , f] of s.pasos) if (!t || !(n >= 1) || typeof f !== 'function') de(`un paso de ${k} no está bien escrito: «${t}»`);
+        if (!/, (hacia )?\d{4}$/.test(s.f)) de(`${k} no dice de qué obra sale ni de qué año: «${s.f}»`);
+      }
+      for (const t of e.temas) if (!SALTO[t]) de(`la categoría «${t}» no existe`);
+      for (const n of [1, 2]) if (PREGUNTAS[id].filter(p => p.n === n).length < 20) de(`hay menos de 20 preguntas de nivel ${n}`);
+    }
+    for (const x of SEMANAS) if (!EVENTOS[x.split(' ')[0]]?.tandas[x.split(' ')[1]]) R.eventos.push(`el calendario pide «${x}», que no existe`);
+    R.nEventos = Object.keys(EVENTOS).length;
 
     // ---- dibujos y sonidos que se piden y no están
     R.piezas = [];
@@ -165,6 +193,7 @@ corre({}, async (W, ok) => {
   ok(!R.preguntas.length, `${R.nPreguntas} preguntas: cinco opciones distintas, el porqué y las fórmulas`, dime(R.preguntas));
   ok(!R.salto.length, `${R.nSalto} respuestas del salto en ${R.nCategorias} categorías`, dime(R.salto));
   ok(!R.personajes.length, `${R.nPersonajes} personajes con todas sus piezas`, dime(R.personajes));
+  ok(!R.eventos.length, `${R.nEventos} ${R.nEventos === 1 ? 'colaboración' : 'colaboraciones'}, con sus tandas, sus pasos y su calendario`, dime(R.eventos));
   ok(!R.piezas.length, `${R.nPiezas} dibujos y ${llamados.length} sonidos, en su sitio`, dime(R.piezas));
   ok(!p.er.length, 'sin errores en la página', p.er);
 });

@@ -41,7 +41,7 @@ for y, x in zip(*np.nonzero(luz)):
 F = [[int(x), int(y)] for y, x in zip(*np.nonzero(np.abs(u[..., :3].astype(int) - 255).sum(-1) == 0)) if y > 100 and abs(int(u[y - 2 if y > 1 else 0, x, 0]) - 0x4b) < 3]
 # ranas, elenco, naipes, emblemas, lugares, cosmos, rótulo
 S = R + 'svg/'; hoja('rana', [(f'rana{z}{k}', abre(f'{S}{k}-{z}.png')) for z in (62, 40, 26) for k in 'abcde'], 330, None)
-shutil.copy(R + 'hoja.png', D + 'elenco.png'); PZ['elenco'] = ['elenco', 0, 0, *Image.open(D + 'elenco.png').size]; B = ['mecanica', 'ecuaciones-diferenciales', 'electromagnetismo', 'laboratorio', 'termodinamica', 'electronica', 'ecuaciones', 'numeros', 'calculo', 'varias', 'algebra', 'geometria', 'fisica1', 'fisica2', 'primero', 'segundo', 'azar']
+shutil.copy(R + 'hoja.png', D + 'elenco.png'); PZ['elenco'] = ['elenco', 0, 0, *Image.open(D + 'elenco.png').size]; import apagados; apagados.hoja(D + 'elenco.png', D + 'apagados.png'); PZ['apagados'] = ['apagados', 0, 0, *Image.open(D + 'apagados.png').size]; B = ['mecanica', 'ecuaciones-diferenciales', 'electromagnetismo', 'laboratorio', 'termodinamica', 'electronica', 'ecuaciones', 'numeros', 'calculo', 'varias', 'algebra', 'geometria', 'fisica1', 'fisica2', 'primero', 'segundo', 'azar', 'apagon']
 for n in B: guarda(abre(R + 'nai/' + n + '.png'), 'naipe-' + n, 64)
 suelta('emblemas', abre(R + 'nai/emblemas.png'), 192)
 import lugares as L, relieve; guarda(L.conchas().img(), 'conchas', 32)

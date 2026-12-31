@@ -1,6 +1,6 @@
 // Las tres monedas, los logros, la máquina de cápsulas y el perfil: que se gane lo que toca y una sola vez, que cada deseo saque a quien puede sacar sin repetir a nadie, que las partidas de antes conserven a los suyos y que la partida viaje entera en su enlace.
 //   node cielo.js
-const { corre, reparte, LLEGAN, CON_TODOS } = require('./comun.js');
+const { corre, reparte, LLEGAN, CON_TODOS, EVENTOS } = require('./comun.js');
 
 corre({}, async (W, ok) => {
   // guardado: la partida que se encuentra al llegar. Solo se pone la primera vez, para poder recargar
@@ -183,7 +183,7 @@ corre({}, async (W, ok) => {
       await va(p, '#elenco');
       await toca(p, '#elOrden [data-v="banda"]');
       const B = await p.evaluate(() => [...document.querySelectorAll('#gradas .gremio')].map(z => z.querySelectorAll('.pose').length));
-      ok(B.join() === '8,18,14,12,8,4', 'por rareza, seis bandas y cada vez menos', B);
+      ok(B.join() === '8,18,14,12,8,4,' + Object.values(EVENTOS).map(x => x.length).join(), 'por rareza, seis bandas y cada vez menos, y aparte los de las colaboraciones', B);
       await toca(p, '#gradas [data-id="cauchy"]');
       await p.waitForTimeout(200);
       ok((await p.evaluate(() => G.sab)) === 'cauchy' && /Cauchy/.test(await texto(p, '#carnet h2')) && (await texto(p, '#carnet .rareza')) === (await p.evaluate(() => BANDAS[BANDA.cauchy].n)), 'el que sí ha salido se elige como los demás', await texto(p, '#carnet'));

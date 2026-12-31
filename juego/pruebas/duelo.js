@@ -285,14 +285,14 @@ corre({}, async (W, ok) => {
       await toca(p, '#duTemasYa');
       for (const [v, g, otro] of [['todos', 'g', '#duCar'], ['esp', 't', '#duGen']]) {
         await toca(p, `#duNivel [data-v="${v}"]`);
-        const hay = await p.evaluate(g => Object.values(SALTO).filter(c => c.g === g).length, g);
+        const [hay, fuera] = await p.evaluate(g => [g, 'ev'].map(g => Object.values(SALTO).filter(c => c.g === g).length), g);
         ok((await texto(p, '#duTema')).includes(`de ${hay}`), `la entrada dice cuántos hay en ${v}`, await texto(p, '#duTema'));
         await toca(p, '#duTema');
-        ok((await p.$$('.duTemario button')).length === hay && (await p.$eval(otro, e => e.hidden)), 'y la lista enseña solo esos', hay);
+        ok((await p.$$('.duTemario button')).length === hay + fuera && (await p.$$('#duEv button')).length === fuera && (await p.$eval(otro, e => e.hidden)), 'y la lista enseña solo esos y, aparte, los de las colaboraciones', [hay, fuera]);
         await toca(p, '#duTemasYa');
       }
       await toca(p, '#duNivel [data-v="mezcla"]');
-      ok((await texto(p, '#duTema')).includes(`de ${await p.evaluate(() => Object.keys(SALTO).length)}`), 'y en la mezcla, todos', await texto(p, '#duTema'));
+      ok((await texto(p, '#duTema')).includes(`de ${await p.evaluate(() => Object.values(SALTO).filter(c => c.g !== 'ev').length)}`), 'y en la mezcla, todos los de casa', await texto(p, '#duTema'));
       await toca(p, '#duTema');
       for (let i = 0; i < 4; i++) await p.evaluate(i => document.querySelectorAll('#duCar button')[i].click(), i);
       await toca(p, '#duTemasYa');
@@ -302,10 +302,10 @@ corre({}, async (W, ok) => {
       await toca(p, '#duAsaltos [data-v="1"]');
       await toca(p, '#duEmpieza');
       ok((await p.evaluate(() => Duelo._.X.d.L.length)) === 1, 'con un asalto se juega solo el primero');
-      const S = await p.evaluate(() => { G.duelo.u = []; const n = {}; let malos = 0; for (let i = 0; i < 1500; i++) { const L = Duelo._.sortea({ n: 3, L: [], niv: 'mezcla' }); if (new Set(L).size !== 3 || L.filter(k => SALTO[k].g === 't').length !== 1) malos++; L.forEach(k => { n[k] = (n[k] || 0) + 1; }); } return { malos, hay: Object.keys(SALTO).length, van: Object.keys(n).length, min: Math.min(...Object.values(n)), max: Math.max(...Object.values(n)) }; });
+      const S = await p.evaluate(() => { G.duelo.u = []; const n = {}; let malos = 0; for (let i = 0; i < 1500; i++) { const L = Duelo._.sortea({ n: 3, L: [], niv: 'mezcla' }); if (new Set(L).size !== 3 || L.filter(k => SALTO[k].g === 't').length !== 1) malos++; L.forEach(k => { n[k] = (n[k] || 0) + 1; }); } return { malos, hay: Object.values(SALTO).filter(c => c.g !== 'ev').length, fuera: Object.keys(n).some(k => SALTO[k].g === 'ev'), van: Object.keys(n).length, min: Math.min(...Object.values(n)), max: Math.max(...Object.values(n)) }; });
       const N = await p.evaluate(() => Salto.NIVELES.map(([v, , , g]) => { G.duelo.u = []; const L = rango(60, () => Duelo._.sortea({ n: 3, L: [], niv: v })).flat(); return [v, L.every(k => g.some(q => q[0] === SALTO[k].g))]; }));
       ok(N.every(x => x[1]), 'y en cada nivel, solo los suyos', N);
-      ok(!S.malos && S.van === S.hay - 2 && S.max < S.min * 4, 'el toro reparte entre todos los temas menos los dos más cortos', S);
+      ok(!S.malos && !S.fuera && S.van === S.hay - 2 && S.max < S.min * 4, 'el toro reparte entre todos los temas menos los dos más cortos', S);
     },
   };
   const pide = process.argv.slice(2);

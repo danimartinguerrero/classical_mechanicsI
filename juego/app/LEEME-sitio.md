@@ -1,6 +1,6 @@
 # Eppur si croa
 
-El juego de Física de la rana de Salamanca: 526 cartas, un examen, una ruleta para jugar con amigos, un salto al día que llega hasta el borde del universo y duelos por enlace en el Puente Romano. Con 64 personajes, cada uno con su poder: ocho están desde el principio y los demás se consiguen con logros o en una máquina de cápsulas, con lo que se gana jugando. No hay nada que comprar.
+El juego de Física de la rana de Salamanca: 526 cartas, un examen, una ruleta para jugar con amigos, un salto al día que llega hasta el borde del universo y duelos por enlace en el Puente Romano. Con 64 personajes, cada uno con su poder: ocho están desde el principio y los demás se consiguen con logros o en una máquina de cápsulas, con lo que se gana jugando. Cada semana vienen además cuatro científicos de novela, de Frankenstein al capitán Nemo. No hay nada que comprar.
 
 **Se juega aquí:** __EN__
 

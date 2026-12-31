@@ -21,6 +21,7 @@ const TODAS = [
   ['rueda'],
   ['personajes'],
   ['cielo'],
+  ['eventos'],
   ['poderes', ['examen']],
   ['poderes', ['ruleta']],
   ['poderes', ['salto']],

@@ -20,7 +20,7 @@ const CURSOS = { primero: { n: 'Todo primero', d: 'De primero', L: BARAJAS.slice
 const NIVELES = ['Para romper el hielo', 'Te sonará', 'Hay que pensar', 'Cosa de físicos', 'Suerte con estas'], RES = ['No la sabía', 'A medias', 'Acertada'];
 const $ = i => document.getElementById(i), esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const crea = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.innerHTML = h; if (t === 'button') e.type = 'button'; return e; };
-const calma = matchMedia('(prefers-reduced-motion: reduce)'), de = id => BARAJAS.find(b => b.id === id), num_ = (n, a, b) => `${n} ${n === 1 ? a : b}`;
+const calma = matchMedia('(prefers-reduced-motion: reduce)'), APARTE = {}, de = id => BARAJAS.find(b => b.id === id) || APARTE[id], num_ = (n, a, b) => `${n} ${n === 1 ? a : b}`;
 const dado = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };        // azar con semilla
 const baraja = (L, r = Math.random) => { L = [...L]; for (let i = L.length - 1; i > 0; i--) { const j = floor(r() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } return L; };
 
@@ -41,6 +41,8 @@ function recupera(d) {
 }
 // con quién se juega: el personaje de la partida que está en marcha, que no se cambia hasta que acaba, o el elegido si no hay ninguna
 let enPartida = null; const quien = () => enPartida || G.sab;
+// «con Einstein», pero «con el Viajero»; «de Einstein», pero «del Viajero»
+const conQuien = id => SABIOS[id].con || SABIOS[id].corto, deQuien = id => `de ${conQuien(id)}`.replace(/^de el /, 'del ');
 const juega = (id = null) => { enPartida = id; if (id) Sonido.prepara(id); const n = SABIOS[quien()].n; document.querySelectorAll('.yo').forEach(a => { a.innerHTML = Arte.ficha(quien()); if (id) a.removeAttribute('href'); else a.setAttribute('href', '#elenco'); a.setAttribute('aria-label', `Juegas con ${n}.${id ? '' : ' Cambiar de personaje'}`); }); };
 const arriba = () => [...document.querySelectorAll('dialog[open]')].pop();                 // el cuadro que está por encima de todo
 
@@ -110,6 +112,8 @@ galois|Évariste Galois|1811–1832
 hooke|Robert Hooke|1635–1703
 germain|Sophie Germain|1776–1831
 avogadro|Amedeo Avogadro|1776–1856`.trim().split('\n').map((l, i) => { const [k, n, f] = l.split('|'); return [k, { i, n, f, corto: { chatelet: 'Du Châtelet', galileo: 'Galileo', payne: 'Payne', hipatia: 'Hipatia' }[k] || n.split(' ').pop() }]; }));
+// Los de casa. Los de las colaboraciones (eventos.js) se apuntan después en SABIOS y no entran en esta cuenta
+const ELENCO = Object.keys(SABIOS);
 
 // ---- dibujos
 const Arte = (() => {
@@ -128,7 +132,9 @@ const Arte = (() => {
     const z = 'o' + id + k; if (c._z === z || !L.elenco) return; c._z = z; NOCHES ??= rango(4, v => { const n = document.createElement('canvas'), g = n.getContext('2d'), r = dado(5); n.width = 41; n.height = 32; g.fillStyle = '#1b2160'; g.fillRect(0, 0, 41, 32); for (let i = 0; i < 90; i++) { g.fillStyle = ['#232b78', '#2f2a72', '#171c52', '#3a3486'][floor(r() * 4)]; g.fillRect(floor(r() * 41) - 2, floor(r() * 32), 2 + floor(r() * 7), 1); } for (let i = 0; i < 74; i++) { const x = floor(r() * 41), y = floor(r() * 32), a = r(); g.fillStyle = (i + v) % 4 ? '#8f9fe8' : '#ffffff'; if (a < .55) g.fillRect(x, y, 1, 1); } return n; });
     const g = c.getContext('2d'); g.clearRect(0, 0, 41, 32); sabio(g, id, 0, 0, 0); g.globalCompositeOperation = 'source-in'; g.drawImage(NOCHES[k], 0, 0); const s = document.createElement('canvas'); s.width = 41; s.height = 32; const h = s.getContext('2d'); h.drawImage(c, 0, 0); h.globalCompositeOperation = 'source-in'; h.fillStyle = '#6f83d6'; h.fillRect(0, 0, 41, 32); g.globalCompositeOperation = 'destination-over'; for (const [x, y] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) g.drawImage(s, x, y); g.globalCompositeOperation = 'source-over';
   };
-  let reloj = 0; const anda = ms => { reloj = requestAnimationFrame(anda); const t = ms / 1000; document.querySelectorAll('canvas[data-sab]').forEach((c, k) => { if (!c.offsetParent) return; const id = c.dataset.sab; if ('oculto' in c.dataset) return sombra(c, id, calma.matches ? 0 : floor(t * 1.1 + SABIOS[id].i * .7) % 4); const q = calma.matches ? { celebra: 9, chasco: 11 }[c.dataset.modo] ?? 0 : cuadro(c.dataset.modo, t, c.dataset.modo === 'celebra' ? 0 : SABIOS[id].i * 1.37 % 9), z = id + q; if (c._z === z || !L.elenco) return; c._z = z; const g = c.getContext('2d'); g.clearRect(0, 0, 41, 32); sabio(g, id, q, 0, 0); }); };
+  // el de una colaboración, mientras sigue a oscuras
+  const apagado = (c, id) => { const z = 'p' + id; if (c._z === z) return; if (!L.apagados) return void uno('apagados'); c._z = z; const g = c.getContext('2d'); g.clearRect(0, 0, 41, 32); g.drawImage(L.apagados, 0, SABIOS[id].est * 32, 41, 32, 0, 0, 41, 32); };
+  let reloj = 0; const anda = ms => { reloj = requestAnimationFrame(anda); const t = ms / 1000; document.querySelectorAll('canvas[data-sab]').forEach((c, k) => { if (!c.offsetParent) return; const id = c.dataset.sab; if ('apagado' in c.dataset) return apagado(c, id); if ('oculto' in c.dataset) return sombra(c, id, calma.matches ? 0 : floor(t * 1.1 + SABIOS[id].i * .7) % 4); const q = calma.matches ? { celebra: 9, chasco: 11 }[c.dataset.modo] ?? 0 : cuadro(c.dataset.modo, t, c.dataset.modo === 'celebra' ? 0 : SABIOS[id].i * 1.37 % 9), z = id + q; if (c._z === z || !L.elenco) return; c._z = z; const g = c.getContext('2d'); g.clearRect(0, 0, 41, 32); sabio(g, id, q, 0, 0); }); };
   const vive = () => { uno('elenco'); if (!reloj) reloj = requestAnimationFrame(anda); };
   return { L, carga, pon, tira, sabio, cuadro, ficha, vive };
 })();
@@ -147,7 +153,7 @@ const Icono = (() => {
   return (n, k = 2) => { const F = D[n].split('/'), w = max(...F.map(f => f.length)), h = F.length; let d = ''; F.forEach((f, y) => { for (const m of f.matchAll(/#+/g)) d += `M${m.index} ${y}h${m[0].length}v1h-${m[0].length}z`; }); return `<svg class="ico" viewBox="0 0 ${w} ${h}" width="${w * k}" height="${h * k}" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="${d}"/></svg>`; };
 })();
 document.querySelectorAll('[data-i]').forEach(e => { if (e.tagName === 'SPAN') e.innerHTML = Icono(e.dataset.i); });
-const casilla = id => { const i = id === 'rana' ? 7 : BARAJAS.findIndex(b => b.id === id); return id === 'rana' || i < 7 ? [i, 0] : [i - 7, 2]; };        // la hoja: siete barajas y la rana, los astros y las siete de primero
+const casilla = id => { if (APARTE[id]) return APARTE[id].casilla; const i = id === 'rana' ? 7 : BARAJAS.findIndex(b => b.id === id); return id === 'rana' || i < 7 ? [i, 0] : [i - 7, 2]; };        // la hoja: siete barajas y la rana, los astros y las siete de primero
 const emblema = (id, cl = '') => { const [c, f] = casilla(id); return `<i class="emb ${cl}" style="--c:${c};--f:${f}" aria-hidden="true"></i>`; }, astro = (k, cl = '') => `<i class="emb ${cl}" style="--c:${k};--f:1" aria-hidden="true"></i>`;
 
 // ---- el pincel: cada botón, letrero o panel se pinta a mano, a trazos, según su tamaño
