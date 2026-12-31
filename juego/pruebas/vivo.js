@@ -44,13 +44,16 @@ const { ok, cierra } = cuenta();
       await p.waitForFunction(() => navigator.serviceWorker.controller?.state === 'activated', null, { timeout: 60000 });
       await p.context().setOffline(true);
       p.er.length = 0;
+      const gente = {};
       for (const r of ['', '#mecanica-14', '#examen', '#ruleta', '#salto', '#duelo', '#elenco', '#evento']) {
         await p.goto('about:blank');
         await p.goto(U + r);
         await p.waitForTimeout(1100);
+        const donde = { '#elenco': 'gradas', '#evento': 'evFila' }[r];
+        if (donde) gente[r] = await p.evaluate(d => document.getElementById(d).children.length, donde);
       }
       const rotas = p.er.filter(e => /PÁGINA/.test(e));
-      ok(!rotas.length && (await p.evaluate(() => !!document.getElementById('gradas').children.length)), 'y sin conexión se abre entera', rotas);
+      ok(!rotas.length && gente['#elenco'] > 0 && gente['#evento'] === 4, 'y sin conexión se abre entera', [rotas, gente]);
     },
     async ordenador() {
       const p = await abre({ viewport: { width: 1280, height: 800 } });
