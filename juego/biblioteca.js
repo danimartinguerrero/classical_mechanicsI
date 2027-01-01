@@ -18,8 +18,8 @@ const Biblioteca = (() => {
   const dia = () => { const z = B().z, h = Salto.hoy(); if (z.h !== h) B().z = { h, b: 0, c: 0, a: 0 }; return B().z; };
   const DOS = { carta: (d, z) => { z.c++; if (d.bien) z.a++; return [z.c >= 3, z.a >= 5]; }, examen: d => [d.T >= 5, d.T >= 10 && d.red >= 7], ruleta: d => [true, !!d.bien], salto: d => [true, d.r.filter(x => x.i !== null).length >= 5], duelo: d => [true, d.n >= 12], gana: d => [false, d.g > 0] }, BIT = { carta: 0, examen: 2, ruleta: 4, salto: 6, duelo: 8, gana: 8 };
   function pasa(q, d) {
-    if (!DOS[q] || !quedaAlgo()) return; const z = dia(), antes = saldo('c'); let n = 0; DOS[q](d, z).forEach((si, j) => { const b = 1 << BIT[q] + j; if (si && !(z.b & b)) { z.b |= b; n++; } }); if (!n) return; suma('q', n); graba(); marca();
-    const s = saldo('c'), f = LUNA - lleva(), x = { icono: Cuarto }; if (s > antes) Cielo._.avisa('Luna llena: un sobre', n, 'Te espera en la biblioteca', x); else Cielo._.avisa(num_(n, 'cuarto de luna', 'cuartos de luna'), n, f === 1 ? 'Con uno más, un sobre de láminas' : `Con ${f} más, un sobre de láminas`, x);
+    if (!DOS[q] || !quedaAlgo()) return; const z = dia(), antes = saldo('c'); let n = 0; DOS[q](d, z).forEach((si, j) => { const b = 1 << BIT[q] + j; if (si && !(z.b & b)) { z.b |= b; n++; } }); if (!n) return; suma('q', n); graba(); marca();                                  // el aviso, después del de la partida
+    const s = saldo('c'), f = LUNA - lleva(), x = { icono: Cuarto }, avisa = (...a) => setTimeout(() => Cielo._.avisa(...a)); if (s > antes) avisa('Luna llena: un sobre', n, 'Te espera en la biblioteca', x); else avisa(num_(n, 'cuarto de luna', 'cuartos de luna'), n, f === 1 ? 'Con uno más, un sobre de láminas' : `Con ${f} más, un sobre de láminas`, x);
   }
 
   // ---- qué sale de cada sobre. Primero el periodo y luego cualquiera de las que faltan de él: nunca una repetida
@@ -180,7 +180,7 @@ const Biblioteca = (() => {
   // ---- al abrir el juego: el sobre de bienvenida, alguno más por lo que ya se hubiera jugado y, hasta San Antón, el de Año Nuevo
   function alDia() {
     const b = B(), v = b.v; if (!v) { const jug = BARAJAS.reduce((s, q) => s + Object.keys(G.cartas[q.id] || {}).length, 0), n = 1 + min(3, floor(jug / 80) + (Object.keys(G.notas || {}).length >= 3 ? 1 : 0) + ((G.salto?.veces || 0) >= 5 ? 1 : 0)); b.v = 1; b.g.hola = n * LUNA; if (!estrena) Cielo._.avisa('Se abre la biblioteca', 0, `Ocho libros por llenar, y ${n === 1 ? 'un sobre' : `${n} sobres`} para empezar`, { icono: Cuarto }); }
-    const d = new Date(), k = 'y' + d.getFullYear() % 100; if (d.getMonth() === 0 && d.getDate() <= 17 && !b.gl[k]) { b.gl[k] = 1; Cielo._.avisa(`Feliz ${d.getFullYear()}`, 0, 'Hay un sobre lacrado para ti en la biblioteca', { icono: Cuarto }); } graba(); marca();
+    const d = new Date(), k = 'y' + d.getFullYear() % 100; if (d.getMonth() === 0 && d.getDate() <= 17 && !b.gl[k]) { b.gl[k] = 1; if (!estrena) Cielo._.avisa(`Feliz ${d.getFullYear()}`, 0, 'Hay un sobre lacrado para ti en la biblioteca', { icono: Cuarto }); } graba(); marca();
   }
   // ---- en el perfil: cómo viaja y cómo se juntan dos partidas
   function lee(x) { const o = { q: {}, so: {}, la: {}, g: {}, gl: {}, c: {}, z: {}, v: 1 }; if (!x || typeof x !== 'object') return null; for (const [k, tope] of [['q', 40000], ['so', 10000], ['la', 3000], ['g', 16], ['gl', 1]]) for (const [a, v] of Object.entries(x[k] || {}).slice(0, 40)) if (/^[a-z0-9]{1,8}$/.test(a) && Number(v) > 0) o[k][a] = min(tope, floor(Number(v))); for (const l of LIBROS) { const s = String(x.c?.[l.id] || ''); if (/^[012]+$/.test(s)) o.c[l.id] = s.slice(0, l.C.length); } const z = x.z || {}; if (Number.isInteger(z.h)) o.z = { h: lim(z.h, 0, 99999), b: lim(floor(+z.b || 0), 0, 1023), c: lim(floor(+z.c || 0), 0, 9999), a: lim(floor(+z.a || 0), 0, 9999) }; return o; }

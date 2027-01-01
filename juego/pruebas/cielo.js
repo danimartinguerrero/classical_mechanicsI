@@ -8,7 +8,7 @@ corre({}, async (W, ok) => {
     const p = await W.nueva(ancho, alto, { hasTouch: true, isMobile: true, reducedMotion: calma ? 'reduce' : 'no-preference', permissions: ['clipboard-read', 'clipboard-write'] });
     p.setDefaultTimeout(9000);
     p.on('pageerror', e => ok(false, 'error en la página', e.message));
-    if (guardado) await p.addInitScript(g => { if (!localStorage.getItem('eppur-1')) localStorage.setItem('eppur-1', JSON.stringify(g)); }, guardado);
+    if (guardado) await p.addInitScript(g => { if (!localStorage.getItem('eppur-1')) localStorage.setItem('eppur-1', JSON.stringify(g)); }, { bib: { v: 1, gl: { ['y' + new Date().getFullYear() % 100]: 1 } }, ...guardado }); // con la biblioteca ya estrenada, para que sus avisos no se cuelen
     await p.goto(W.u + h);
     await p.waitForTimeout(1000);
     return p;
