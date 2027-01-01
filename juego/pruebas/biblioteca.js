@@ -186,6 +186,20 @@ corre({}, async (W, ok) => {
       ok(!p.er.length, 'sin errores en el álbum', p.er);
     },
     // cada lámina de los ocho libros se pinta, en pequeño y en grande
+    async titulos() {
+      const mal = [];
+      for (const [ancho, alto] of [[360, 640], [390, 844], [844, 390]]) {
+        const p = await abre('#biblioteca', con(0), { ancho, alto });
+        for (const id of await p.evaluate(() => LIBROS.map(l => l.id))) {
+          await p.evaluate(id => { location.hash = 'biblioteca-' + id; }, id);
+          await p.waitForTimeout(250);
+          const m = await p.evaluate(() => { const r = document.createRange(), c = document.querySelector('#libro header').getBoundingClientRect(); r.selectNodeContents($('liTitulo')); const t = r.getBoundingClientRect(); return [$('liTitulo').textContent, Math.round(t.height), Math.round(c.height), Math.round(t.top - c.top)]; });
+          if (m[1] > m[2] - 8) mal.push([ancho, ...m]);
+        }
+        await p.context().close();
+      }
+      ok(!mal.length, 'el título de cada libro cabe en su cabecera', mal);
+    },
     async todas() {
       const p = await abre('#biblioteca', con(0));
       const R = await p.evaluate(async () => {

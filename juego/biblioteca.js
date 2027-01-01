@@ -170,7 +170,7 @@ const Biblioteca = (() => {
 
   // ---- un libro abierto
   const Libro = { async entra(id) {
-    const l = libro(id); $('liTitulo').textContent = l.n; $('liS').textContent = l.s; $('liPista').hidden = true; const Z = $('liHojas'); Z.textContent = ''; cola.length = 0; await Arte.carga('cartas'); if (pag !== 'libro' || Libro.id !== id) return; const q = $('liTapa'); q.width = 46; q.height = 58; Arte.pon(q.getContext('2d'), 'ca-tapa-' + id, 0, 0); cuenta(l);
+    const l = libro(id); $('liTitulo').textContent = l.n; $('liTitulo').classList.toggle('largo', l.n.length > 12); $('liS').textContent = l.s; $('liPista').hidden = true; const Z = $('liHojas'); Z.textContent = ''; cola.length = 0; await Arte.carga('cartas'); if (pag !== 'libro' || Libro.id !== id) return; const q = $('liTapa'); q.width = 46; q.height = 58; Arte.pon(q.getContext('2d'), 'ca-tapa-' + id, 0, 0); cuenta(l);
     l.C.forEach((c, i) => { const v = val(l, i), b = ficha(l, i, v, () => v ? mira(l, i) : avisa(l, i, b)); Z.append(b); pendiente(b, l, i, v); }); const n = LIBROS.indexOf(l); [['liAntes', -1], ['liLuego', 1]].forEach(([k, d]) => { const o = LIBROS[(n + d + LIBROS.length) % LIBROS.length]; $(k).href = '#biblioteca-' + o.id; $(k).querySelector('b').textContent = o.n; }); Pincel.todo($('libro'));
   }, sale() { pide++; ojo?.disconnect(); cola.length = 0; mini_.clear(); for (const d of ['lamina', 'sobre']) if ($(d).open) $(d).close(); }, id: null };
   const cuenta = l => { const t = tiene(l), n = l.C.filter((c, i) => val(l, i) === 2).length; $('liVan').textContent = `${t} de ${l.C.length}`; $('liIlu').textContent = n ? num_(n, 'iluminada', 'iluminadas') : ''; };
