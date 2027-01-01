@@ -1,12 +1,12 @@
 # La música y los efectos
 
-Todo el sonido del juego sale de estos programas. La música es original, salvo la melodía del examen, el *Gaudeamus igitur*, que es tradicional. Los temas son los de los clips de `videos/hilo-croa/`, tocados con instrumentos grabados.
+Todo el sonido del juego sale de estos programas. La música es original, salvo la melodía del examen, el *Gaudeamus igitur*, y el bajo de la biblioteca, la folía, que son tradicionales. Los temas son los de los clips de `videos/hilo-croa/`, tocados con instrumentos grabados.
 
 | Archivo | Qué hace |
 |---|---|
-| `piezas.py` | Las siete piezas en bucle, una por lugar: `portada`, `baraja`, `examen`, `ruleta`, `salto`, `elenco` y `duelo` |
+| `piezas.py` | Las ocho piezas en bucle, una por lugar: `portada`, `baraja`, `examen`, `ruleta`, `salto`, `elenco`, `duelo` y `biblioteca` |
 | `efectos.py` | Los efectos del juego y el sonido de los primeros 24 personajes |
-| `poderes.py` | El sonido de los otros 40, el de los poderes, el de la máquina de cápsulas, el de los golpes del duelo y el reparto en tiras (`TIRAS`) |
+| `poderes.py` | El sonido de los otros 40, el de los poderes, el de la máquina de cápsulas, el de los golpes del duelo, el de los sobres y el reparto en tiras (`TIRAS`) |
 | `orquesta.py` | Los instrumentos y la mesa de mezclas. Lo que suena después del final vuelve a entrar por el principio, así que los bucles no tienen costura |
 | `exporta.py` | Lo pasa a MP3 y lo deja en `juego/sonido/`: un archivo por lugar, las tiras de efectos y su tabla de cortes, `efectos.json` |
 | `muestras.sh` | Descarga los instrumentos grabados |
@@ -36,7 +36,7 @@ Después, `node ../pruebas/sonido-archivos.js` comprueba que los archivos nuevos
 - **El sonido de un personaje:** es la función que lleva su nombre, en `efectos.py` o en `poderes.py`. Después se exporta su tira: van de doce en doce, de `sabios1` a `sabios6`. Los de las colaboraciones, de ocho en ocho desde `sabios7`: así solo se descargan si hacen falta.
 - **El sonido de un poder:** las texturas están en `TEXTURAS` (`poderes.py`), y cada animación las llama con `K.son('nombre', segundo)`.
 
-La página solo descarga las tiras que hacen falta: `efectos` siempre, `poderes` al empezar a jugar, las de personajes según quién juegue, `cielo` solo en la máquina de cápsulas y `golpes` solo en el duelo.
+La página solo descarga las tiras que hacen falta: `efectos` siempre, `poderes` al empezar a jugar, las de personajes según quién juegue, `cielo` solo en la máquina de cápsulas, `golpes` solo en el duelo y `laminas` solo en la biblioteca.
 
 ## Créditos
 

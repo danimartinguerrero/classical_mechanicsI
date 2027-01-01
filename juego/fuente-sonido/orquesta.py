@@ -168,7 +168,7 @@ RECETAS = {
     'glock': lambda: _prepara([(f, midi(_base(f)), 0) for f in _m('orquestita/package/samples/glockenspiel/*.mp3')], True, True),
     # MuseScore General (MIT)
     'violas': lambda: _sf2(30, 49, (40, 100)), 'contrabajos': lambda: _sf2(50, 49, (40, 100)), 'violines_s': lambda: _sf2(20, 49, (40, 100)), 'chelos_s': lambda: _sf2(40, 49, (40, 100)), 'coro': lambda: _sf2(0, 52), 'uh': lambda: _sf2(0, 53),
-    'celesta': lambda: _sf2(0, 8, (30, 80), True), 'vibrafono': lambda: _sf2(0, 11, (30, 80), True), 'contrabajo': lambda: _sf2(0, 32, (100,), True), 'acordeon': lambda: _sf2(0, 21), 'bandoneon': lambda: _sf2(0, 23), 'guitarra': lambda: _sf2(0, 24, (100,), True), 'clarinete': lambda: _sf2(0, 71), 'trompa': lambda: _sf2(0, 60, (50,)),
+    'clave': lambda: _sf2(0, 6, (100,), True), 'celesta': lambda: _sf2(0, 8, (30, 80), True), 'vibrafono': lambda: _sf2(0, 11, (30, 80), True), 'contrabajo': lambda: _sf2(0, 32, (100,), True), 'acordeon': lambda: _sf2(0, 21), 'bandoneon': lambda: _sf2(0, 23), 'guitarra': lambda: _sf2(0, 24, (100,), True), 'clarinete': lambda: _sf2(0, 71), 'trompa': lambda: _sf2(0, 60, (50,)),
 }
 
 
@@ -183,7 +183,7 @@ def inst(k):
     fieltro = lambda v, m: 620 + 2300 * v ** 1.3 + 6.5 * max(0, m - 48)      # el macillo con fieltro: cuanto más suave, más oscuro
     return {'consola': Consola, 'laud': Laud, 'tremolo': lambda: Tremolo(1.1, .55, .12, 4200), 'sordo': lambda: Laud(.5, .42, .2, 2600), 'cajita': Cajita, 'flauta': Flauta, 'fieltro': lambda: Inst(k, _receta('cola'), .9, .007, True, fieltro, .7), 'cola': lambda: Inst(k, _receta('cola'), .7, .002, True, lambda v, m: 1800 + 6000 * v, .85), 'vertical': lambda: Inst(k, _receta('vertical'), .5, .005, True, lambda v, m: 900 + 2600 * v + 8 * max(0, m - 48), .8),
             'violines': lambda: Inst(k, _receta('violines'), 1.1, .25), 'chelos': lambda: Inst(k, _receta('chelos'), 1.1, .22), 'violas': lambda: Inst(k, _receta('violas'), 1.1, .3), 'contrabajos': lambda: Inst(k, _receta('contrabajos'), 1.0, .3), 'violines_s': lambda: Inst(k, _receta('violines_s'), 1.1, .3), 'chelos_s': lambda: Inst(k, _receta('chelos_s'), 1.1, .3), 'coro': lambda: Inst(k, _receta('coro'), 1.6, .5), 'uh': lambda: Inst(k, _receta('uh'), 1.4, .35), 'trompa': lambda: Inst(k, _receta('trompa'), .8, .12), 'clarinete': lambda: Inst(k, _receta('clarinete'), .25, .06), 'acordeon': lambda: Inst(k, _receta('acordeon'), .25, .05), 'bandoneon': lambda: Inst(k, _receta('bandoneon'), .25, .05),
-            'pizz': lambda: Inst(k, _receta('pizz'), .3, .002, True), 'arpa': lambda: Inst(k, _receta('arpa'), .8, .002, True), 'glock': lambda: Inst(k, _receta('glock'), .8, .001, True), 'celesta': lambda: Inst(k, _receta('celesta'), .9, .003, True), 'vibrafono': lambda: Inst(k, _receta('vibrafono'), .9, .003, True), 'contrabajo': lambda: Inst(k, _receta('contrabajo'), .16, .004, True), 'guitarra': lambda: Inst(k, _receta('guitarra'), .5, .003, True)}[k]()
+            'pizz': lambda: Inst(k, _receta('pizz'), .3, .002, True), 'arpa': lambda: Inst(k, _receta('arpa'), .8, .002, True), 'glock': lambda: Inst(k, _receta('glock'), .8, .001, True), 'clave': lambda: Inst(k, _receta('clave'), .22, .002, True, lambda v, m: 2600 + 4200 * v, .7), 'celesta': lambda: Inst(k, _receta('celesta'), .9, .003, True), 'vibrafono': lambda: Inst(k, _receta('vibrafono'), .9, .003, True), 'contrabajo': lambda: Inst(k, _receta('contrabajo'), .16, .004, True), 'guitarra': lambda: Inst(k, _receta('guitarra'), .5, .003, True)}[k]()
 
 
 # ---- instrumentos calculados

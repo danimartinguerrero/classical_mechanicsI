@@ -61,7 +61,7 @@ const guardados = p =>
       s.caida = true;
       fallos.length = p.er.length = 0;
       let formulas = false;
-      for (const r of ['', '#mecanica-14', '#examen', '#ruleta', '#salto', '#elenco', '#ecuaciones-3', '#laboratorio']) {
+      for (const r of ['', '#mecanica-14', '#examen', '#ruleta', '#salto', '#elenco', '#biblioteca-caos', '#ecuaciones-3', '#laboratorio']) {
         await p.goto('about:blank');
         await p.goto(s.u + r);
         await p.waitForTimeout(1300);

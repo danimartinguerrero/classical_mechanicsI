@@ -23,6 +23,7 @@ const TODAS = [
   ['personajes'],
   ['cielo'],
   ['eventos'],
+  ['biblioteca'],
   ['poderes', ['examen']],
   ['poderes', ['ruleta']],
   ['poderes', ['salto']],

@@ -174,6 +174,24 @@ corre({}, async (W, ok) => {
     for (const x of SEMANAS) if (!EVENTOS[x.split(' ')[0]]?.tandas[x.split(' ')[1]]) R.eventos.push(`el calendario pide «${x}», que no existe`);
     R.nEventos = Object.keys(EVENTOS).length;
 
+    // ---- la biblioteca: cada lámina con su texto y su dibujo
+    R.laminas = [];
+    R.nLaminas = 0;
+    for (const l of LIBROS) {
+      for (const k of repetidos(l.C.map(c => c.k))) R.laminas.push(`${l.id}: «${k}» está dos veces`);
+      for (const n of repetidos(l.C.map(c => c.n))) R.laminas.push(`${l.id}: dos láminas se llaman «${n}»`);
+      for (const k of Object.keys(Laminas.P[l.id])) if (!l.C.some(c => c.k === k)) R.laminas.push(`${l.id}: el dibujo «${k}» no tiene texto`);
+      for (const c of l.C) {
+        R.nLaminas++;
+        const de = x => R.laminas.push(`${l.id} «${c.n}»: ${x}`);
+        if (!Laminas.P[l.id][c.k]) de('no tiene dibujo');
+        if (!c.n || !c.d || !c.t || !'dlas'.includes(c.p)) de('le falta algo');
+        if (c.t?.length > 190) de(`el texto pasa de 190 letras (${c.t.length})`);
+        for (const [, f] of `${c.d} ${c.t}`.matchAll(/\$([^$]+)\$/g)) if (formula(f)) de(formula(f));
+      }
+      if (!PZ['ca-tapa-' + l.id]) R.laminas.push(`${l.id}: no tiene tapa`);
+    }
+
     // ---- dibujos y sonidos que se piden y no están
     R.piezas = [];
     const hojas = [...new Set(Object.values(PZ).map(x => x[0]))];
@@ -194,6 +212,7 @@ corre({}, async (W, ok) => {
   ok(!R.salto.length, `${R.nSalto} respuestas del salto en ${R.nCategorias} categorías`, dime(R.salto));
   ok(!R.personajes.length, `${R.nPersonajes} personajes con todas sus piezas`, dime(R.personajes));
   ok(!R.eventos.length, `${R.nEventos} ${R.nEventos === 1 ? 'colaboración' : 'colaboraciones'}, con sus tandas, sus pasos y su calendario`, dime(R.eventos));
+  ok(!R.laminas.length, `${R.nLaminas} láminas en ocho libros, con su dibujo y su texto`, dime(R.laminas));
   ok(!R.piezas.length, `${R.nPiezas} dibujos y ${llamados.length} sonidos, en su sitio`, dime(R.piezas));
   ok(!p.er.length, 'sin errores en la página', p.er);
 });

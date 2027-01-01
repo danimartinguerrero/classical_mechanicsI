@@ -247,7 +247,41 @@ def duelo():                                                                # co
     return p, dict(sala=1.2, nave=3.4, eco=.703, vuelve=.32, oscuro=2.0, cinta=(4., 1.0), lufs=-20, sopla=-68., balance={'gaita': 1, 'violines': 1, 'chelo': 1, 'melodía': 3, 'laud': 1, 'guitarra': -4, 'pizz': -3, 'bajo': -4, 'cuerdas': -12, 'coro': -14, 'trompa': -9, 'tamboril': -8, 'aro': -15, 'bombo': -13, 'sub': -6}, curva=[(30, -7), (70, -1), (150, 0), (320, 0), (600, 1), (1500, 3), (3000, 4), (5200, 2), (9000, -3), (14000, -9)])
 
 
-PIEZAS = dict(portada=portada, baraja=baraja, examen=examen, ruleta=ruleta, salto=salto, elenco=elenco, duelo=duelo)
+# ---------------------------------------------------------------- la biblioteca: unas diferencias sobre la folía, el bajo que tocaba media España cuando llegaron los «libros redondos»
+def hojas(n, nivel, semilla=6):                                             # alguien pasa una página, de cuando en cuando
+    g = np.random.default_rng(semilla); y = np.zeros((2, n))
+    for t0 in (7.4, 21.9, 38.6, 55.3):
+        d = g.uniform(.5, .75); t = _t(d * SR); u = t / d; x = filtro(g.standard_normal(t.size), 'band', [900, 5200]) * (np.sin(np.pi * u) ** 2 * (.5 + .5 * np.sin(2 * np.pi * (9 + 8 * u) * t) ** 2)); q = g.uniform(.3, .7); i = (np.arange(t.size) + int(t0 * SR)) % n; y[0, i] += x * q; y[1, i] += x * (1 - q)
+    return y * dB(nivel)
+
+
+def biblioteca():                                                           # tres por cuatro, a zarabanda: el peso cae en el segundo tiempo. Dos vueltas de dieciséis compases
+    p = Pieza(64., 96); q = dict(sala=.25, nave=.28, hum=.007)
+    AC = {'Dm': ('D2', 'D3 A3 D4 F4'), 'A': ('A1', 'C#3 E3 A3 E4'), 'C': ('C2', 'C3 G3 C4 E4'), 'F': ('F2', 'C3 F3 A3 C4'), 'Bb': ('Bb1', 'D3 F3 Bb3 D4'), 'Gm': ('G1', 'D3 G3 Bb3 D4')}
+    VU = ['Dm A Dm C F C Dm A'.split(), 'Dm A Dm C F C Dm/A Dm'.split(), 'Dm A Dm C F C Gm A'.split(), 'Dm A Bb C F C Dm/A Dm'.split()]; AN = [0, 0, 0]
+    for k in range(32):
+        b = 3 * k; v, c = divmod(k, 8); L = VU[v][c].split('/'); f = (.72, .86, .8, 1.)[v]
+        for j, x in enumerate(L):
+            bajo, hi = AC[x]; H = hi.split(); t = b + (1.5 if j else 0); d = 1.5 if len(L) > 1 else 3; r = midi(bajo)
+            p.uno(t, r + 12 if r < 35 else r, .46 * f, d * .8, 'clave', pista='clave', pan=-.15, **q); p.pon(p.t(t) + .01, subgrave(r + 12 if r < 31 else r, .5 * f, p.t(t + d) - p.t(t) - .1, .05, .5, calor=.5), 1, pista='sub')
+            if v < 2: [p.uno(t + (1 if d > 2 else .75) + .045 * m, w, (.42 - .03 * m) * f, d * .5, 'clave', pista='clave', pan=-.15, **q) for m, w in enumerate(H)]; c % 2 == 0 and d > 2 and p.uno(t + 2.5, H[2], .26 * f, .5, 'clave', pista='clave', pan=-.15, **q)
+            else: [p.uno(t + .5 * m, H[(0, 2, 3, 1, 2, 3)[(m + (3 if j else 0)) % 6]], (.34 if m == 2 else .24) * f, .9, 'clave', pista='clave', pan=-.15, **q) for m in range(1, int(d * 2))]
+            cuerdas(p, t - .2, d + .5, ' '.join(H[:3]), (.18, .22, .2, .3)[v], ((0, .2), (.4, 1), (.8, .8), (1, .4)), 1300 if v < 3 else 1900, .55, gan=1, atq=.6)
+            if v in (1, 3): [p.uno(t + o, w, a * f, .5, 'pizz', pista='pizz', pan=.3, sala=.3, nave=.2, hum=.006) for o, w, a in (((0, r + 12, .46), (1, H[1], .34), (2, H[2], .30)) if d > 2 else ((0, r + 12, .44), (.75, H[2], .30)))]
+    F = 'D4:1 D4:1.5 E4:.5 C#4:1 C#4:2 D4:1 D4:1.5 E4:.5 E4:1 E4:2 F4:1 F4:1.5 G4:.5 E4:1 E4:1.5 F4:.5 D4:1 E4:.5 D4:.5 C#4:1 C#4:1 A3:2'      # la folía, como la cantaría un chelo
+    G = 'D4:1 D4:1.5 E4:.5 C#4:1 C#4:1.5 D4:.5 D4:.5 E4:.5 F4:1.5 E4:.5 E4:1 C4:2 F4:1 F4:.5 G4:.5 A4:1 G4:1 E4:1.5 F4:.5 D4:1 E4:.5 F4:.5 E4:.5 C#4:.5 D4:3'
+    p.desliza(0, F, 'chelos', .44, .10, .14, 5.0, pista='chelo', pan=.15, nave=.5, sala=.2, brillo=2100, cola=1.2); p.desliza(24, G, 'chelos', .44, .10, .14, 5.0, pista='chelo', pan=.15, nave=.5, sala=.2, brillo=2100, cola=1.2)
+    p.canta(24, 'A4:3 A4:3 A4:2 G4:1 G4:3 C5:3 C5:2 B4:1 A4:1.5 G4:1.5 F4:2.6 -:.4', 'flauta', .34, .97, tr=12, pista='flauta', pan=-.25, nave=.5, sala=.2, eco=.08, rel=.3)
+    D1 = 'D5:.5 F5:.5 A5!:.5 F5:.5 E5:.5 D5:.5 C#5:.5 E5:.5 A5:.5 E5:.5 D5:.5 C#5:.5 D5:.5 A4:.5 D5:.5 E5:.5 F5!:.5 D5:.5 E5:.5 G5:.5 C6!:.5 G5:.5 F5:.5 E5:.5 F5:.5 A5:.5 C6:.5 A5:.5 G5:.5 F5:.5 E5:.5 G5:.5 E5:.5 D5:.5 C5:.5 E5:.5 D5:.5 G5:.5 Bb5!:.5 A5:.5 G5:.5 F5:.5 E5:1 C#5:1 A4:1'                # primera diferencia: la caja de música, a corcheas
+    p.canta(48, D1, 'cajita', .56, 1, pista='caja', pan=.1, nave=.45, sala=.2, eco=.12); p.canta(48, 'D4:3 E4:3 F4:3 G4:3 A4:3 G4:3 G4:3 E4:2.6 -:.4', 'clarinete', .26, 1, pista='clarinete', pan=-.3, brillo=1500, din=((0, .3), (.5, 1), (1, .3)), nave=.4, sala=.2)
+    p.desliza(72, 'D5:1 D5:1.5 E5:.5 C#5:1 C#5:1.5 E5:.5 F5:1 F5:1.5 D5:.5 E5:1 G5:2 A5:1 A5:1.5 Bb5:.5 G5:1 G5:1.5 F5:.5 D5:1 E5:.5 F5:.5 E5:.5 C#5:.5 D5:2.7 -:.3', 'violines', .42, .06, .12, 5.4, pista='violines', pan=-.12, brillo=3600, sala=.25, nave=.4, cola=.9)                              # segunda: todos, y el tema arriba
+    p.canta(72, 'F5:.5 E5:.5 D5:.5 A4:.5 D5:.5 F5:.5 E5:.5 C#5:.5 A4:.5 C#5:.5 E5:.5 A5!:.5 F5:.5 D5:.5 Bb4:.5 D5:.5 F5:.5 D5:.5 G5:.5 E5:.5 C5:.5 E5:.5 G5:.5 E5:.5 A5:.5 F5:.5 C5:.5 F5:.5 A5:.5 F5:.5 G5:.5 E5:.5 C5:.5 E5:.5 G5:.5 F5:.5 D5:.5 F5:.5 A5:.5 E5:.5 C#5:.5 E5:.5 D5:1 A5:1 D6:1', 'cajita', .44, 1, pista='caja', pan=.1, nave=.45, sala=.2, eco=.12)
+    p.canta(72, 'D4:3 A3:3 Bb3:3 C4:3 C4:3 C4:3 D4:1.5 C#4:1.5 D4:2.6 -:.4', 'uh', .30, 1, pista='coro', nave=.8, din=((0, .2), (.5, 1), (1, .5)), atq=.6, rel=1.4)
+    ambiente(p, hojas(p.n, -31))
+    return p, dict(sala=1.2, nave=3.8, eco=1.0, vuelve=.30, oscuro=2.2, cinta=(4., .8), lufs=-22, sopla=-70., balance={'chelo': 1, 'flauta': -4, 'caja': 0, 'violines': 0, 'clarinete': -9, 'clave': -1, 'pizz': -6, 'cuerdas': -15, 'coro': -15, 'sub': -7}, curva=[(30, -6), (80, 0), (170, 1), (400, 0), (1200, 1), (2600, 1), (4500, -1), (8000, -5), (14000, -11)])
+
+
+PIEZAS = dict(biblioteca=biblioteca, portada=portada, baraja=baraja, examen=examen, ruleta=ruleta, salto=salto, elenco=elenco, duelo=duelo)
 
 
 def cuece(k, crudo=False):                                                 # partitura → audio en bucle

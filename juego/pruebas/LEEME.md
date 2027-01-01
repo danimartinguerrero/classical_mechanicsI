@@ -19,6 +19,7 @@ Las pasa todas en unos ocho minutos y al final dice cuáles han salido mal. `nod
 | `personajes.js` | Todas las fichas y lo que enseña cada poder en El gran salto |
 | `cielo.js` | Las tres monedas, los logros, el reparto por bandas, la máquina de cápsulas, las partidas de antes y el enlace con la partida |
 | `eventos.js` | Las colaboraciones: el calendario, los pasos de cada personaje, encenderlo, su examen, su salto, su duelo y cómo viajan en el enlace |
+| `biblioteca.js` | Los cuartos de luna, lo que trae cada sobre, abrirlos de verdad, el álbum, las 372 láminas pintadas y cómo se juntan dos partidas |
 | `poderes.js` | Los 80 poderes en partidas enteras de examen, ruleta y salto |
 | `partidas.js`, `salto.js` | Partidas enteras: notas, códigos, turnos, retomar a medias, rachas, los tres niveles, el reloj y el texto para compartir |
 | `duelo.js` | El duelo: el reto que va y viene por enlace, los enlaces rotos, retomar a medias, el rival, el combate y el golpe final |

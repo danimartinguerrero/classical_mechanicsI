@@ -34,7 +34,7 @@ const { ok, cierra } = cuenta();
       await p.waitForSelector('.lista-ya');
       await p.waitForTimeout(3000);
       ok(!(await p.evaluate(() => document.getElementById('maquinita').hidden)), 'en el móvil sale la maquinita de instalar');
-      for (const r of ['baraja', 'mecanica-14', 'examen', 'ruleta', 'salto', 'duelo', 'elenco', 'cielo', 'evento', 'perfil', 'electronica-3']) {
+      for (const r of ['baraja', 'mecanica-14', 'examen', 'ruleta', 'salto', 'duelo', 'elenco', 'cielo', 'evento', 'biblioteca', 'biblioteca-cielo', 'perfil', 'electronica-3']) {
         await p.evaluate(h => { location.hash = h; }, r);
         await p.waitForTimeout(900);
       }
@@ -45,15 +45,15 @@ const { ok, cierra } = cuenta();
       await p.context().setOffline(true);
       p.er.length = 0;
       const gente = {};
-      for (const r of ['', '#mecanica-14', '#examen', '#ruleta', '#salto', '#duelo', '#elenco', '#evento']) {
+      for (const r of ['', '#mecanica-14', '#examen', '#ruleta', '#salto', '#duelo', '#elenco', '#evento', '#biblioteca-formulas']) {
         await p.goto('about:blank');
         await p.goto(U + r);
         await p.waitForTimeout(1100);
-        const donde = { '#elenco': 'gradas', '#evento': 'evFila' }[r];
+        const donde = { '#elenco': 'gradas', '#evento': 'evFila', '#biblioteca-formulas': 'liHojas' }[r];
         if (donde) gente[r] = await p.evaluate(d => document.getElementById(d).children.length, donde);
       }
       const rotas = p.er.filter(e => /PÁGINA/.test(e));
-      ok(!rotas.length && gente['#elenco'] > 0 && gente['#evento'] === 4, 'y sin conexión se abre entera', [rotas, gente]);
+      ok(!rotas.length && gente['#elenco'] > 0 && gente['#evento'] === 4 && gente['#biblioteca-formulas'] === 40, 'y sin conexión se abre entera', [rotas, gente]);
     },
     async ordenador() {
       const p = await abre({ viewport: { width: 1280, height: 800 } });

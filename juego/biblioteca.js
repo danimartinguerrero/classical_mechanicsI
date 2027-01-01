@@ -25,12 +25,12 @@ const Biblioteca = (() => {
   // ---- qué sale de cada sobre. Primero el periodo y luego cualquiera de las que faltan de él: nunca una repetida
   const PESO = { c: { d: .60, l: .29, a: .11 }, l: { l: .62, a: .33, s: .05 } }, hoy = () => { const d = new Date(), k = String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0'), l = LIBROS[0], i = l.C.findIndex(c => c.k === k); return i < 0 ? null : { l, i }; };
   function saca(t, r = Math.random) {
-    const F = { d: [], l: [], a: [], s: [] }, L = [], de = W => { const K = Object.keys(W).filter(p => F[p].length), T = K.reduce((s, p) => s + W[p], 0); let u = r() * T; for (const p of K) if ((u -= W[p]) < 0) return p; return K[K.length - 1]; }, N = t === 'l' ? 3 : 5;
+    const F = { d: [], l: [], a: [], s: [] }, L = [], de = W => { const K = Object.keys(W).filter(p => W[p] && F[p].length), T = K.reduce((s, p) => s + W[p], 0); let u = r() * T; for (const p of K) if ((u -= W[p]) < 0) return p; return K[K.length - 1]; }, N = t === 'l' ? 3 : 5;
     for (const l of LIBROS) l.C.forEach((c, i) => { if (!val(l, i)) F[c.p].push({ l, i }); });
     const mete = (x, v) => { pone(x.l, x.i, v); L.push({ ...x, v }); for (const p in F) F[p] = F[p].filter(y => y.l !== x.l || y.i !== x.i); }, deP = p => mete(F[p][floor(r() * F[p].length)], r() < (t === 'l' ? .34 : .16) ? 2 : 1), h = hoy();
     if (h && val(h.l, h.i) < 2) { mete(h, 2); L[0].dia = true; }                  // la del día, si hoy se celebra algo: segura e iluminada, aunque sea secular
     for (let j = L.length; j < N; j++) { const W = t === 'l' ? j === 0 ? { s: .62, a: .38 } : PESO.l : j === 4 && L.every(x => x.l.C[x.i].p === 'd') ? { l: .74, a: .26 } : PESO.c, p = de(W) || de(PESO[t]) || de({ d: 1, l: 1, a: 1, s: t === 'l' ? 1 : 0 }); if (p) { deP(p); continue; }
-      const Q = []; for (const l of LIBROS) l.C.forEach((c, i) => { if (val(l, i) === 1 && !L.some(x => x.l === l && x.i === i)) Q.push({ l, i }); }); if (!Q.length) break; mete(Q[floor(r() * Q.length)], 2); L[L.length - 1].otra = true; }   // cuando ya están todas, los sobres las iluminan
+      const Q = []; for (const l of LIBROS) l.C.forEach((c, i) => { if (val(l, i) === 1 && !L.some(x => x.l === l && x.i === i)) Q.push({ l, i }); }); if (!Q.length) { if (!F.s.length) break; deP('s'); continue; } mete(Q[floor(r() * Q.length)], 2); L[L.length - 1].otra = true; }   // cuando ya están todas, los sobres las iluminan
     const O = 'dlas'; return L.sort((a, b) => O.indexOf(a.l.C[a.i].p) - O.indexOf(b.l.C[b.i].p) || a.v - b.v);       // la mejor, para el final
   }
 
@@ -72,12 +72,12 @@ const Biblioteca = (() => {
   const dice = (l, i, v, x = {}) => { const c = l.C[i]; return `<p class="per" style="--c:${PER[c.p].c}">${PER[c.p].n}${v === 2 ? ' <i>iluminada</i>' : ''}${x.dia ? ' <em>La de hoy</em>' : x.otra ? ' <em>Ya la tenías; ahora brilla</em>' : ''}</p><p class="dato">${prosa(c.d)}</p><p class="tx">${prosa(c.t)}</p><p class="donde">${esc(l.n)}, ${i + 1} de ${l.C.length}</p>`; };
 
   // ---- el visor
-  let V_ = null; $('laCromo').innerHTML = GRANDE; mano.escucha($('laCromo'));
+  let V_ = null, pide = 0; $('laCromo').innerHTML = GRANDE; mano.escucha($('laCromo'));
   async function mira(l, i) {
-    const d = $('lamina'); V_ = { l, i }; await listas(l, l.C[i].k); if (V_.l !== l || V_.i !== i) return; if (!d.open) { d.showModal(); Sonido.baja(true); } d.style.setProperty('--k', escala()); viste($('laCromo'), l, i); $('laCromo').setAttribute('aria-label', l.C[i].n); $('laTexto').innerHTML = `<h2 class="solo">${nombre(l.C[i])}</h2>${dice(l, i, val(l, i))}`; $('laHoja').scrollTop = 0; mano.pon($('laCromo'), l, i, val(l, i)); const L = suyas(l); $('laAntes').disabled = $('laLuego').disabled = L.length < 2; for (const b of [$('laAntes'), $('laLuego')]) Pincel.pinta(b, L.length < 2 ? 'losa:apagada' : 'losa:noche'); Pincel.todo(d);
+    const d = $('lamina'), n = ++pide; await listas(l, l.C[i].k); if (n !== pide) return; V_ = { l, i }; if (!d.open) { d.showModal(); Sonido.baja(true); } d.style.setProperty('--k', escala()); viste($('laCromo'), l, i); $('laCromo').setAttribute('aria-label', l.C[i].n); $('laTexto').innerHTML = `<h2 class="solo">${nombre(l.C[i])}</h2>${dice(l, i, val(l, i))}`; $('laHoja').scrollTop = 0; mano.pon($('laCromo'), l, i, val(l, i)); const L = suyas(l); $('laAntes').disabled = $('laLuego').disabled = L.length < 2; for (const b of [$('laAntes'), $('laLuego')]) Pincel.pinta(b, L.length < 2 ? 'losa:apagada' : 'losa:noche'); Pincel.todo(d);
   }
-  const suyas = l => l.C.map((c, i) => i).filter(i => val(l, i)), otra = n => { const L = suyas(V_.l), i = L[(L.indexOf(V_.i) + n + L.length) % L.length]; Sonido.toca('papel', { vol: .8 }); mira(V_.l, i); };
-  $('laAntes').onclick = () => otra(-1); $('laLuego').onclick = () => otra(1); $('laCierra').onclick = () => $('lamina').close(); $('lamina').addEventListener('close', () => { V_ = null; mano.para(); if (!$('sobre').open) Sonido.baja(false); });
+  const suyas = l => l.C.map((c, i) => i).filter(i => val(l, i)), otra = n => { if (!V_) return; const L = suyas(V_.l), i = L[(L.indexOf(V_.i) + n + L.length) % L.length]; Sonido.toca('papel', { vol: .8 }); mira(V_.l, i); };
+  $('laAntes').onclick = () => otra(-1); $('laLuego').onclick = () => otra(1); $('laCierra').onclick = () => $('lamina').close(); $('lamina').addEventListener('close', () => { if ($('lamina').open) return; V_ = null; mano.para(); if (!$('sobre').open) Sonido.baja(false); });
   $('lamina').addEventListener('keydown', e => { if (e.key === 'ArrowLeft' && !$('laAntes').disabled) otra(-1); if (e.key === 'ArrowRight' && !$('laLuego').disabled) otra(1); });
 
   // ---- abrir un sobre: cae, se rompe el lacre, salen las láminas de dorso y se les da la vuelta de una en una
@@ -104,7 +104,13 @@ const Biblioteca = (() => {
   $('soSigue').onclick = sigue; $('soCromo').onclick = () => { if (st.f === 'pila') gira(); else if (st.f === 'vista' && $('soCromo')._m < 7) sigue(); }; $('soTodas').onclick = fin; $('soOtro').onclick = () => abre(st.t);
   { const e = $('soCromo'); let x0 = 0, y0 = 0; e.addEventListener('pointerdown', v => { x0 = v.clientX; y0 = v.clientY; e._m = 0; }); e.addEventListener('pointermove', v => { if (v.buttons) e._m = max(e._m || 0, hypot(v.clientX - x0, v.clientY - y0)); }); }
   $('soLuz').onclick = () => { if (st.f === 'cae') sigue(); };
-  $('sobre').addEventListener('close', () => { cancelAnimationFrame(re); mano.para(); if (['cae', 'abre', 'pila', 'gira', 'vista', 'sale'].includes(st.f)) Cielo.cobra(); st.f = ''; st.L = []; if (pag === 'biblioteca') pinta(); });
+  $('sobre').addEventListener('close', () => { if ($('sobre').open) return; cancelAnimationFrame(re); mano.para(); if (['cae', 'abre', 'pila', 'gira', 'vista', 'sale'].includes(st.f)) Cielo.cobra(); st.f = ''; st.L = []; if (pag === 'biblioteca') pinta(); });
+  // los rayos, a media resolución y en damero. El ángulo y la distancia de cada casilla se calculan una vez; lo demás cambia con el tiempo
+  const RA = {}, rayos = (g, W, H, X, Y, fu, t, C) => {
+    const w = ceil(W / 2), h = ceil(H / 2), R = hypot(W, H) * .6, k = `${w} ${h} ${X} ${Y}`; if (RA.k !== k) { Object.assign(RA, { k, c: lz(w, h), A: new Float32Array(w * h), D: new Float32Array(w * h) }); RA.x = RA.c.getContext('2d'); RA.I = RA.x.createImageData(w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const dx = x * 2 - X, dy = y * 2 - Y; RA.A[y * w + x] = atan2(dy, dx); RA.D[y * w + x] = hypot(dx, dy); } }
+    const P = RA.I.data, K = C ? [rgb(C)] : ARC.map(rgb); P.fill(0); for (let y = 0; y < h; y++) for (let x = y % 2; x < w; x += 2) { const i = y * w + x, d = RA.D[i]; if (d > R) continue; const a = RA.A[i] + t * .07, v = fu * ((sin(a * 8) + .4 * sin(a * 19 + 1) > .2 ? .42 : .12) * (1 - d / R) + .5 * exp(-d / 58)); if (v < .03) continue; const c = K[C ? 0 : ((floor((a * 7 / TAU + 9) * 2) % 7) + 7) % 7], j = i * 4; P[j] = c[0]; P[j + 1] = c[1]; P[j + 2] = c[2]; P[j + 3] = min(.8, v * 1.25) * 255; }
+    RA.x.putImageData(RA.I, 0, 0); g.drawImage(RA.c, 0, 0, w * 2, h * 2);
+  };
   const ease = u => 1 - (1 - lim(u, 0, 1)) ** 3, az = i => Laminas.azar(i);
   function anima(ms) {
     if (!$('sobre').open) return; re = requestAnimationFrame(anima); if (ms - st.p < 30) return; st.p = ms; const cv = $('soLuz'), k = parseFloat($('sobre').style.getPropertyValue('--k')), W = ceil(innerWidth / k), H = ceil(innerHeight / k); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; cv.style.width = W * k + 'px'; cv.style.height = H * k + 'px'; } const g = cv.getContext('2d'), t = ms / 1000, e = (performance.now() - st.t0) / 1000, F = (c, x, y, w = 1, h = 1) => { g.fillStyle = c; g.fillRect(round(x), round(y), w, h); }; g.imageSmoothingEnabled = false;
@@ -112,7 +118,7 @@ const Biblioteca = (() => {
     for (let i = 0; i < 40; i++) { const v = (az(i) + t * (.008 + .02 * az(i + 50))) % 1, a = .5 + .5 * sin(t * (.6 + az(i + 9)) + i * 2); F(al(i % 3 ? '#ffd9a0' : '#c9b0ff', .5 * a), az(i + 20) * W + 6 * sin(t * .3 + i), H * (1 - v)); }
     // los rayos: suaves mientras no se sabe quién es, y del color de su periodo al darle la vuelta
     const ver = st.ver ? (performance.now() - st.ver) / 1000 : -1, fu = st.f === 'pila' || st.f === 'gira' && ver < 0 ? { d: 0, l: .14, a: .34, s: .5 }[per] * (st.f === 'gira' ? 1 + min(1, e) * .9 : .7 + .3 * sin(t * 2.2)) : ver >= 0 && ['gira', 'vista'].includes(st.f) ? { d: .16, l: .34, a: .62, s: .95 }[per] * (1 - .45 * lim(ver / 2.5, 0, 1)) * ease(ver * 4) : st.f === 'abre' ? .5 * lim((e - .6) / .5, 0, 1) : st.f === 'fin' ? .12 : .1, C = st.f === 'abre' || st.f === 'cae' ? st.t === 'l' ? '#c9a8ff' : '#ffe0a0' : per ? PER[per].c : '#ffd868', R = hypot(W, H) * .6;
-    if (fu > .02) for (let y = 0; y < H; y += 2) for (let x = (y >> 1) % 2 * 2; x < W; x += 4) { const dx = x - X, dy = y - Y, d = hypot(dx, dy); if (d > R) continue; const a = atan2(dy, dx) + t * .07, s = sin(a * 8) + .4 * sin(a * 19 + 1), v = fu * ((s > .2 ? .42 : .12) * (1 - d / R) + .5 * exp(-d / 58)); if (v < .03) continue; F(al(per === 's' && ver >= 0 ? ARC[((floor((a * 7 / TAU + 9) * 2) % 7) + 7) % 7] : C, min(.8, v * 1.25)), x, y, 2, 2); }
+    if (fu > .02) rayos(g, W, H, X, Y, fu, t, per === 's' && ver >= 0 ? null : C);
     if (ver >= 0 && ver < 1.6 && per !== 'd') for (let i = 0; i < { l: 26, a: 54, s: 110 }[per]; i++) { const a = az(i) * TAU, v = (70 + 130 * az(i + 70)) * (1 - exp(-ver * 2.4)); g.globalAlpha = 1 - ver / 1.6; F(per === 's' ? ARC[i % 7] : i % 3 ? C : '#ffffff', X + cos(a) * v, Y + sin(a) * v * 1.15 + 26 * ver * ver, 1 + i % 2, 1 + i % 2); } g.globalAlpha = 1;
     // las que quedan en el montón
     if (['pila', 'gira', 'vista', 'sale'].includes(st.f)) for (let i = min(4, st.L.length - 1 - st.n); i > 0; i--) Arte.pon(g, 'ca-dorso', X - 48 + i * 2, Y - 67 + i * 2);
@@ -160,13 +166,13 @@ const Biblioteca = (() => {
   } };
   $('vBiblio').onclick = e => Vistas.toca(e, $('vBiblio'));
   async function entra() { await Arte.carga('cartas', 'biblioteca'); if (pag !== 'biblioteca') return; pinta(); Vistas.pon($('vBiblio'), 'biblioteca', {}); }
-  function sale() { Vistas.para(); for (const d of ['lamina', 'sobre']) if ($(d).open) $(d).close(); }
+  function sale() { pide++; Vistas.para(); for (const d of ['lamina', 'sobre']) if ($(d).open) $(d).close(); }
 
   // ---- un libro abierto
   const Libro = { async entra(id) {
     const l = libro(id); $('liTitulo').textContent = l.n; $('liS').textContent = l.s; $('liPista').hidden = true; const Z = $('liHojas'); Z.textContent = ''; cola.length = 0; await Arte.carga('cartas'); if (pag !== 'libro' || Libro.id !== id) return; const q = $('liTapa'); q.width = 46; q.height = 58; Arte.pon(q.getContext('2d'), 'ca-tapa-' + id, 0, 0); cuenta(l);
     l.C.forEach((c, i) => { const v = val(l, i), b = ficha(l, i, v, () => v ? mira(l, i) : avisa(l, i, b)); Z.append(b); pendiente(b, l, i, v); }); const n = LIBROS.indexOf(l); [['liAntes', -1], ['liLuego', 1]].forEach(([k, d]) => { const o = LIBROS[(n + d + LIBROS.length) % LIBROS.length]; $(k).href = '#biblioteca-' + o.id; $(k).querySelector('b').textContent = o.n; }); Pincel.todo($('libro'));
-  }, sale() { ojo?.disconnect(); cola.length = 0; mini_.clear(); for (const d of ['lamina', 'sobre']) if ($(d).open) $(d).close(); }, id: null };
+  }, sale() { pide++; ojo?.disconnect(); cola.length = 0; mini_.clear(); for (const d of ['lamina', 'sobre']) if ($(d).open) $(d).close(); }, id: null };
   const cuenta = l => { const t = tiene(l), n = l.C.filter((c, i) => val(l, i) === 2).length; $('liVan').textContent = `${t} de ${l.C.length}`; $('liIlu').textContent = n ? num_(n, 'iluminada', 'iluminadas') : ''; };
   function avisa(l, i, b) { const c = l.C[i], p = $('liPista'); $('liHojas').querySelectorAll('[aria-current]').forEach(e => e.removeAttribute('aria-current')); b.setAttribute('aria-current', 'true'); p.hidden = false; p.innerHTML = `<i class="fp"></i>${sello(c.p, 2)}<span><b style="color:${PER[c.p].c}">${PER[c.p].n}</b><span>${{ d: 'Sale en los sobres corrientes.', l: 'Sale en los corrientes y en los lacrados.', a: 'Sale en los lacrados y, con suerte, en los corrientes.', s: 'Solo sale en los lacrados.' }[c.p]}${l === LIBROS[0] ? ` O segura, abriendo un sobre el ${FALTA(l, i)}.` : ''}</span></span>`; sellos(p); Pincel.todo($('libro')); Sonido.toca('tecla', { vol: .6 }); }
   addEventListener('resize', () => { for (const d of ['lamina', 'sobre']) if ($(d).open) $(d).style.setProperty('--k', escala()); });

@@ -261,6 +261,24 @@ corre({ isMobile: true, hasTouch: true }, async (W, ok) => {
       ok((await lanzado(p)).includes(id), 'y al elegirlo, suena lo suyo', await lanzado(p));
       return p;
     },
+    async laBiblioteca() {
+      const p = await abre({ sab: 'born', cielo: CON_TODOS, yo: 'a', bib: { v: 1, q: { a: 8 } } });
+      await entra(p);
+      await boton(p);
+      await va(p, 'biblioteca', 1800);
+      ok(p.baja.some(x => /biblioteca/.test(x)) && p.baja.some(x => /laminas/.test(x)) && !p.baja.some(x => /poderes|sabios|cielo/.test(x)), 'la biblioteca trae su música y sus papeles, y nada más', p.baja);
+      const n = p.baja.length;
+      await va(p, 'biblioteca-cielo', 900);
+      ok(!p.baja.slice(n).some(x => /mp3/.test(x)), 'y al abrir un libro sigue la misma', p.baja.slice(n));
+      await va(p, 'biblioteca', 700);
+      await p.evaluate(() => document.getElementById('biCorriente').click());
+      await p.waitForTimeout(700);
+      await p.evaluate(() => document.getElementById('soSigue').click());
+      await p.waitForTimeout(1200);
+      const L = await lanzado(p);
+      ok(['sobre', 'lacre', 'solapa'].every(x => L.includes(x)), 'el sobre cae, se rompe el lacre y salen las láminas', L);
+      return p;
+    },
     async laMesa() {
       const p = await abre({ sab: 'einstein', cielo: CON_TODOS, ruAjustes: { modo: 'contra', J: [{ sab: 'gauss', nom: '' }, { sab: 'bohr', nom: '' }], meta: 4, niv: 0 } });
       await p.goto(W.u + '#ruleta');

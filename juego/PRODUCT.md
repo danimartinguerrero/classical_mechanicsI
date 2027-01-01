@@ -83,7 +83,7 @@ De los 56 que hay que conseguir, 14 vienen con un logro y 42 están en «El ciel
 | La ruleta | Dos por medallón, hasta 30 |
 | El gran salto | Una por cada 50 puntos, y 10 más con el salto del día, que se cobra una vez |
 | El duelo | Una por cada cuatro puntos, hasta 15, y 5 más al ganar. En el mismo móvil solo cobra quien empieza |
-| Los logros | De 10 a 100. Son 43 y suman 1670 |
+| Los logros | De 10 a 100. Son 49 y suman 1950 |
 
 - Nunca sale un repetido y se dice cuántos quedan. El primer deseo está pagado. Vaciar la máquina lleva unas dos semanas jugando a todo cada día y algo más de un mes jugando tres días por semana.
 - No se compra nada, ni se comprará.
@@ -109,6 +109,36 @@ Cada semana, de lunes a domingo, hay una colaboración: gente de fuera, con sus 
 - **Qué dan:** veinte perseidas cada uno, un prisma por la tanda completa y un eclipse por los dieciséis.
 - **Lo que se queda para siempre:** el examen del apagón, su salto (siete de trece categorías, ocho de ellas nuevas) y sus temas en el duelo. No entran en «Todo mezclado», ni en la ruleta, ni en el salto del día.
 
+## La biblioteca
+
+`#biblioteca` es la otra colección: 372 láminas vivas en ocho libros, en la Biblioteca Antigua de la Universidad. Los globos terráqueos están en el inventario como «libros redondos», y los compró en París Diego de Torres Villarroel, catedrático de Matemáticas y autor de almanaques. De ahí vienen el pronóstico del día y que las láminas vayan por periodos.
+
+| Libro | Láminas | Qué lleva |
+|---|---|---|
+| Efemérides | 60 | Días que cambiaron algo, pintados uno a uno |
+| El cielo | 88 | Las constelaciones, con sus estrellas en su sitio |
+| Astros | 49 | Planetas, lunas, nebulosas y galaxias |
+| Curvas | 40 | Cada una se dibuja con su ecuación |
+| Cuerpos | 36 | Poliedros y superficies que giran |
+| Caos y fractales | 26 | Calculados al momento |
+| Partículas | 33 | Con su rastro y su dato |
+| Fórmulas | 40 | A tiza, con su garabato |
+
+| Periodo | Láminas | Dónde salen |
+|---|---|---|
+| Diaria | 192 | En los sobres corrientes |
+| Lunar | 103 | Al menos una en cada corriente, y en los lacrados |
+| Anual | 63 | En los lacrados y, con suerte, en los corrientes |
+| Secular | 14 | Solo en los lacrados |
+
+- **Los cuartos de luna** son la moneda. Cada modo da hasta dos al día: uno por jugar y otro por hacerlo bien. Cuatro hacen una luna, que es un sobre corriente de cinco láminas.
+- **El lacrado** trae tres, de las lunares para arriba. Hay uno por cada cinco corrientes abiertos, otro por cada libro completo y otro por Año Nuevo, del 1 al 17 de enero.
+- **Nunca sale una repetida** y no se compra nada. La colección entera son unos 65 corrientes y 16 lacrados: jugando a todo cada día, algo menos de un mes. Después, los sobres iluminan las que ya están.
+- **Iluminadas:** una de cada seis, y una de cada tres en los lacrados. Son la misma lámina con reflejos de arcoíris.
+- **La lámina del día:** si se abre un sobre en la fecha de una efeméride, sale segura e iluminada, aunque sea secular.
+- **Quien empieza** tiene un sobre. Quien ya jugaba, hasta cuatro.
+- Lo que sale se decide y se guarda antes de la animación: cerrar a medias no pierde nada. Los saldos no se guardan: son lo ganado menos lo abierto, apuntado por aparato (`G.bib`), y así juntar dos partidas no cuenta nada dos veces.
+
 ## Perfil
 
 `#perfil` tiene el nombre, el personaje, los números, los logros y un enlace para llevarse la partida. No hay cuentas: haría falta un servidor y guardar datos de la gente. La partida va comprimida detrás de la almohadilla del enlace (`Paquete`, en `nucleo.js`, como la de los duelos), que el navegador no manda a ningún sitio. Al abrirlo se juntan las dos y de cada cosa se queda lo mejor, sin contar nada dos veces. Lo que llega se revisa entero antes de usarlo.
@@ -119,7 +149,7 @@ Cercana y con humor seco, sin perder el rigor. Primero lo entiende cualquiera; d
 
 ## Lo que no puede pasar
 
-- Términos que no se han dado en la carrera (nada de ecuaciones de campo ni de Schrödinger) ni básicos de relleno. Las preguntas de las colaboraciones van aparte y pueden salirse, siempre con ciencia de verdad. Las fórmulas de los poderes son la excepción: salen de la vida de cada personaje y nadie pregunta por ellas.
+- Términos que no se han dado en la carrera (nada de ecuaciones de campo ni de Schrödinger) ni básicos de relleno. Las preguntas de las colaboraciones van aparte y pueden salirse, siempre con ciencia de verdad. Las fórmulas de los poderes son la excepción: salen de la vida de cada personaje y nadie pregunta por ellas. Las láminas de la biblioteca, igual: son para mirar.
 - Dos poderes que hagan lo mismo, o uno que regale la buena sin más. Tiene que costar algo, o haber que fijarse.
 - Las ecuaciones con nombre van en «Ecuaciones y símbolos», no en las asignaturas.
 - Nombres de compañeros o de profesores.
@@ -138,6 +168,7 @@ Después de añadir algo, `node pruebas/datos.js` dice en un segundo si está bi
 - **La rareza de un personaje** (`bandas.js`): su código en la banda que le toque y su pista en `PISTAS`. Los de radio no llevan pista: son de todos. Sale de la máquina, salvo que un logro lo traiga.
 - **Colaboraciones** (`eventos/`): un archivo por cada una, que llama a `Eventos.pon` con su nombre, sus tandas de cuatro, sus personajes (nombre, obra y año, frase, poder y tres pasos), sus categorías y sus preguntas. Los poderes van en `<nombre>-poderes.js` y las animaciones, en `<nombre>-efectos.js`; los tres se cargan en `index.html`. El calendario es `SEMANAS`, en `eventos.js`. Sus categorías van en `datos/salto.js` con `g: 'ev'`, así que no cambian el salto del día. El dibujo va detrás de los demás en `cabezas.txt` y `cientificos.py`; `apagados.py` saca la versión a oscuras, `naipes.py` la carta y `emblemas.py` el emblema.
 - **Logros** (`LOGROS`, en `cielo.js`): código, nombre, qué hay que hacer, cuántas perseidas, una función que dice cuánto se lleva y, si da algo más, `{ prisma: 1 }`, `{ eclipse: 1 }` o `{ trae: 'galois' }`. El código no se cambia nunca, porque es lo que se guarda. Lo que se gana en cada modo está justo debajo, en `Gana`.
+- **Láminas** (`datos/biblioteca.js`): su clave, su nombre, su periodo, un dato y un texto de 185 letras como mucho. El dibujo va en `laminas.js` y los que le siguen, con la misma clave: una función que devuelve otra, `f(t)`, que pinta 84 × 96 casillas. Las de «Efemérides» salen de `fuente-arte/almanaque/`. Siempre al final de su libro, porque la partida guarda una cifra por lámina, en orden.
 - **Música y efectos** (`sonido/`): salen de `fuente-sonido/`; su `LEEME.md` explica cómo cambiarlos y a quién hay que citar.
 
 ## Fuera de Claude

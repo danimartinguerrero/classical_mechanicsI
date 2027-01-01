@@ -71,6 +71,9 @@ Las referencias son cinco paisajes de pixel art: árboles oscuros que enmarcan, 
 - **Quien no se tiene aún** es su silueta llena de noche estrellada, con el filo azul.
 - **Los de las colaboraciones** tienen cuerpo, cara y gesto propios, como los 64. A oscuras son su figura en azul noche con el borde verde de la aurora, sin estrellas: se les reconoce y se sabe a quién se va a encender. Su banda es la gravitacional, rosa, con una onda que se aprieta y se apaga de golpe, como la de dos agujeros negros al fundirse.
 - **«El gran apagón»** es la ribera de la portada sin una luz, con la ciudad en sombra y auroras de verdad, de las que siguen una línea y suben a rayos. Cada personaje encendido devuelve la luz a unas cuantas ventanas. La dinamo se enciende como una de verdad: la tensión sube con la velocidad y la bombilla, con el cuadrado.
+- **La biblioteca** (`biblioteca.js`) es la sala de verdad, de noche: estanterías talladas hasta la bóveda, la luna por los ventanales y los globos, que giran si se les empuja. En la mesa están los sobres que se tienen, y también se abren tocándolos.
+- **Las láminas** son pinturas de 84 × 96 casillas con un marco según su periodo: madera, plata, oro o el violeta de un cometa. En grande están vivas, se inclinan con el dedo y el fondo se mueve menos que lo de delante. Las iluminadas llevan reflejos de arcoíris que corren al inclinarlas.
+- **Un sobre** cae, se le rompe el lacre, se levanta la solapa y suben las láminas de dorso. Se les da la vuelta de una en una, y la mejor va al final. Los rayos de detrás se adelantan: cuanto más fuertes, mejor es la que viene. Una secular tiembla un segundo antes de girar.
 - **Los modelos** de las cartas se mueven a su paso natural, sin pulso artificial.
 - **El gramófono** de la portada y el altavoz de las demás páginas encienden y apagan el sonido. Enseñan lo que pasa de verdad: si el navegador no lo deja sonar, salen apagados.
 
@@ -82,6 +85,7 @@ Las referencias son cinco paisajes de pixel art: árboles oscuros que enmarcan, 
 - Los efectos son del decorado: la rana croa, la ruleta suena clavo a clavo y cada científico tiene el suyo. Nada de pitidos de interfaz.
 - La máquina suena a lo que es: monedas de cristal, manivela y trinquete, la cápsula rodando y, al abrirla, la cuerda y las campanas.
 - El duelo es una charrada, con gaita y tamboril, en el modo frigio de la música de la provincia. Los golpes pesan más cuanto más raros son, y la kilonova sube de tono como las ondas gravitatorias de verdad.
+- La biblioteca son unas diferencias sobre la folía, que es de dominio público y de la época: clave, chelo, caja de música y alguien que pasa una página. El lacre cruje, el papel roza y cada periodo brilla más que el anterior.
 - Los poderes suenan a tráiler: golpe grave al lanzarlos, y luego lo que pide cada uno (hielo, viento, chispas, granos de arena).
 - Nunca suena nada antes del primer toque. Si está apagado, no se descarga.
 
@@ -95,6 +99,6 @@ Las referencias son cinco paisajes de pixel art: árboles oscuros que enmarcan, 
 
 ## Rehacer el arte
 
-Los dibujos salen de los programas de `fuente-arte/` (la máquina, de `deseos.py`; el puente, de `duelo.py`). `arma.py` los junta en `arte/` y escribe sus coordenadas en `arte.js`.
+Los dibujos salen de los programas de `fuente-arte/` (la máquina, de `deseos.py`; el puente, de `duelo.py`; la sala, los sobres y los marcos, de `biblioteca.py`; las efemérides, de `almanaque/`). `arma.py` los junta en `arte/` y escribe sus coordenadas en `arte.js`.
 
 Las letras van dentro de `fuentes.css`, para que la página y la tarjeta del enlace salgan siempre con la suya. Lo prepara `fuentes.py`, solo con el alfabeto latino; las griegas las sigue sirviendo Google.
