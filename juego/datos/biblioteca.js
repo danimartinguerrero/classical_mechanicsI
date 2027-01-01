@@ -15,7 +15,7 @@ const LIBROS = (() => {
 0223|Una supernova en la puerta|d|23 de febrero de 1987|Dos docenas de neutrinos llegan a la Tierra horas antes que la luz. Habían salido hace 168 000 años y traían la noticia.
 0228|El efecto Raman|d|28 de febrero de 1928|Raman miraba el mar desde un barco y quiso saber por qué es azul. Por eso hoy es el Día de la Ciencia en la India.
 0310|El teléfono|d|10 de marzo de 1876|«Señor Watson, venga, quiero verlo.» Fue la primera frase por teléfono y Watson estaba en la habitación de al lado.
-0314|El día de π|a|14 de marzo|Porque en inglés se escribe 3/14. Una rueda de un metro de ancho avanza π metros en cada vuelta. También es el cumpleaños de Einstein.
+0314|El día de π|a|14 de marzo|Porque en inglés se escribe 3/14. Una rueda de un metro de diámetro avanza π metros en cada vuelta. También es el cumpleaños de Einstein.
 0316|El cohete de Goddard|d|16 de marzo de 1926|Dos segundos y medio de vuelo, en la granja de su tía, hasta un campo de coles. Así empezó el viaje a la Luna.
 0320|La pila de Volta|l|20 de marzo de 1800|Discos de cobre y cinc con cartón mojado entre medias. Volta lo cuenta en una carta y, por primera vez, la corriente no se acaba en un chispazo.
 0330|El polígono de 17 lados|l|30 de marzo de 1796|Gauss, con 18 años, demuestra que se puede hacer con regla y compás. Nadie lo había conseguido desde los griegos. Ese día eligió las matemáticas.
@@ -177,11 +177,11 @@ asteroides|El cinturón de asteroides|d|Entre Marte y Júpiter|En las películas
 oort|La nube de Oort|d|El borde del sistema solar|De ahí vienen los cometas largos. Nadie la ha visto: se dedujo de por dónde llegan.
 oumuamua|ʻOumuamua|l|De fuera · 2017|El primer visitante de otra estrella que pillamos pasando. Ya se iba cuando lo vimos.
 sirio|Sirio|l|Estrella · a 8,6 años luz|La más brillante de la noche. Bessel vio que se tambaleaba y dedujo que tenía compañía: una enana blanca del tamaño de la Tierra.
-betelgeuse|Betelgeuse|a|Supergigante roja|En el sitio del Sol llegaría casi a Júpiter. Va a explotar pronto, que en astronomía es cualquier día de los próximos 100 000 años.
+betelgeuse|Betelgeuse|a|Supergigante roja|En el sitio del Sol se tragaría hasta Marte. Va a explotar pronto, que en astronomía es cualquier día de los próximos 100 000 años.
 proxima|Próxima Centauri|l|Enana roja · a 4,2 años luz|La estrella más cercana después del Sol, y no se ve a simple vista. Con la Voyager tardaríamos unos 75 000 años.
 eta|Eta Carinae|d|Estrella doble|En 1843 fue la segunda más brillante del cielo. Soltó dos globos de gas y siguió como si nada.
 enana|Una enana blanca|d|Lo que será el Sol|Media masa del Sol en una bola como la Tierra. Una cucharadita pesa toneladas. Se pasa la eternidad enfriándose.
-pleyades|Las Pléyades|l|Cúmulo abierto|Siete hermanas, aunque casi todo el mundo cuenta seis. En realidad son más de mil y son jóvenes: no conocieron a muchos dinosaurios.
+pleyades|Las Pléyades|l|Cúmulo abierto|Siete hermanas, aunque casi todo el mundo cuenta seis. En realidad son más de mil y tienen unos cien millones de años: unas crías.
 omega|Omega Centauri|d|Cúmulo globular|Diez millones de estrellas en una bola. Quizá sea lo que quedó de una galaxia que nos comimos.
 orion|La nebulosa de Orión|a|Cuna de estrellas|A simple vista es una mancha en la espada del cazador. Dentro hay cientos de estrellas con planetas a medio hacer.
 cangrejo|La nebulosa del Cangrejo|l|Resto de supernova|Los chinos la vieron explotar en 1054, y de día. Su corazón es un púlsar que da treinta vueltas por segundo.
@@ -211,7 +211,7 @@ cicloide|La cicloide|l|$x=r(t-\sin t),\ y=r(1-\cos t)$|El camino de un punto de 
 cardioide|La cardioide|d|$r=a(1+\cos\theta)$|Una rueda que da la vuelta a otra igual. Sale un corazón, y es lo que recoge un micrófono cardioide.
 nefroide|La nefroide|d|Rueda de radio $a$ sobre otra de $2a$|Significa «con forma de riñón». Media nefroide es lo que brilla en el fondo de la taza cuando el sol entra de lado.
 deltoide|La deltoide|d|Rueda de radio $a$ dentro de otra de $3a$|Una rueda por dentro de otra tres veces mayor. Dentro puede girar un palo tocando siempre los tres lados.
-astroide|La astroide|d|$x^{2/3}+y^{2/3}=a^{2/3}$|Apoya una escalera en la pared y deja que resbale: no se sale nunca de esta curva.
+astroide|La astroide|d|$x^{2/3}+y^{2/3}=a^{2/3}$|Apoya una escalera en la pared y deja que resbale: irá rozando siempre esta curva.
 espirografo|El espirógrafo|l|Hipotrocoide|La rueda de plástico con agujeritos. Se cierra cuando los radios son una fracción; si no, no acabaría nunca.
 arquimedes|La espiral de Arquímedes|d|$r=a\,\theta$|Cada vuelta se separa lo mismo. Un vinilo, un rollo de papel, una ensaimada bien hecha.
 logaritmica|La espiral logarítmica|a|$r=a\,e^{b\theta}$|Si la agrandas, es la misma girada. Bernoulli la quiso en su tumba; el cantero le grabó la de Arquímedes.
@@ -262,7 +262,7 @@ rombico|El rombododecaedro|d|12 rombos|También llena el espacio. Los granates c
 estrellado|El pequeño dodecaedro estrellado|l|Kepler, 1619|Doce estrellas de cinco puntas que se atraviesan. Ya estaba en el suelo de San Marcos, en Venecia, sin que nadie dijera nada.
 granestrellado|La gran estrella|a|Veinte puntas|Un icosaedro con una punta en cada cara. Kepler encontró una así; en los árboles de Navidad se encuentra sola.
 octangula|La estrella octángula|l|Dos tetraedros|Kepler le puso el nombre. Dos tetraedros cruzados, y las ocho puntas son las esquinas de un cubo.
-geodesica|La cúpula geodésica|l|Triángulos sobre una esfera|Cuanto más grande, más resistente para lo que pesa. Buckminster Fuller quiso cubrir media Nueva York con una.
+geodesica|La cúpula geodésica|l|Triángulos sobre una esfera|Cuanto más grande, más resistente para lo que pesa. Buckminster Fuller quiso tapar el centro de Manhattan con una.
 esfera|La esfera|d|$V=\tfrac43\pi r^3$|Lo que más encierra con menos piel. Por eso las pompas son redondas y los planetas, también.
 elipsoide|El elipsoide|d|$\frac{x^2}{a^2}+\frac{y^2}{b^2}+\frac{z^2}{c^2}=1$|La Tierra es uno, achatado unos 21 kilómetros por cada polo. Por eso el Chimborazo queda más lejos del centro que el Everest.
 cono|El cono|d|$V=\tfrac13\pi r^2h$|Córtalo y tienes círculo, elipse, parábola e hipérbola. Apolonio le sacó ocho libros.
@@ -282,7 +282,7 @@ teseracto|El teseracto|s|16 vértices · 32 aristas|Un cubo de cuatro dimensione
 cincocelda|El pentácoron|l|5 vértices · 10 aristas|El tetraedro de la cuarta dimensión: cinco puntos, todos a la misma distancia. En tres dimensiones no cabe el quinto.
 hipericosa|El 24-celdas|a|24 vértices · 96 aristas|En cuatro dimensiones hay seis cuerpos regulares, y este no se parece a ninguno de los nuestros. Ni en cinco ni en más hay otro igual.`);
   libro('caos', 'Caos y fractales', 'Reglas sencillas, líos enormes', '#a8346c', R`
-mandelbrot|El conjunto de Mandelbrot|s|$z\to z^2+c$|Una regla que cabe en un posit y un borde que no se acaba nunca. Por mucho que te acerques, siempre hay más.
+mandelbrot|El conjunto de Mandelbrot|s|$z\to z^2+c$|Una regla que cabe en un pósit y un borde que no se acaba nunca. Por mucho que te acerques, siempre hay más.
 julia|Un conjunto de Julia|a|$z\to z^2+c$, con $c$ fijo|Hay uno por cada punto del de Mandelbrot. Gaston Julia los estudió en 1918 sin haber visto ninguno: no había ordenadores.
 barco|El barco ardiendo|a|$z\to(|x|+i|y|)^2+c$|La receta de Mandelbrot con dos valores absolutos. Y dentro apareció un barco en llamas. Nadie lo puso ahí.
 newton|El fractal de Newton|l|$z^3=1$|Newton inventó cómo acercarse a una solución. El color dice a cuál de las tres llegas. En la frontera, cualquiera sabe.
@@ -293,8 +293,8 @@ dragon|La curva del dragón|d|Un papel doblado|Dobla una tira por la mitad mucha
 hilbert|La curva de Hilbert|d|Dimensión $2$|Una línea que pasa por todo el cuadrado. Google ordena mapas con ella: lo que está cerca queda cerca.
 cantor|El conjunto de Cantor|d|Dimensión $0{,}631$|Quita el tercio de en medio, y otra vez, y otra. Lo que queda no mide nada y tiene tantos puntos como al principio.
 menger|La esponja de Menger|a|Dimensión $2{,}727$|Un cubo con agujeros en los agujeros. Volumen cero y superficie infinita. No sirve para fregar.
-arbol|Un árbol|d|Ramas que son árboles|Cada rama es el árbol entero, más pequeño. Tus pulmones hacen lo mismo para meter una pista de tenis en el pecho.
-lorenz|El atractor de Lorenz|a|Edward Lorenz, 1963|Lorenz redondeó tres decimales y le cambió el tiempo entero. Por eso no hay parte fiable a un mes. La mariposa vino luego.
+arbol|Un árbol|d|Ramas que son árboles|Cada rama es el árbol entero, más pequeño. Tus pulmones hacen lo mismo para meter media pista de tenis en el pecho.
+lorenz|El atractor de Lorenz|a|Edward Lorenz, 1963|Lorenz redondeó un número a tres decimales y le cambió el tiempo entero. Por eso no hay parte fiable a un mes. La mariposa vino luego.
 rossler|El atractor de Rössler|d|Otto Rössler, 1976|El caos más sencillo que se le ocurrió, mirando una máquina de estirar caramelo. Vuelta, vuelta, y un salto.
 dejong|El atractor de De Jong|d|Senos y cosenos|Dos líneas de código y un millón de puntos. Mueve un parámetro una pizca y es otro velo.
 henon|El atractor de Hénon|d|Michel Hénon, 1976|Parece una línea. Acércate: son dos. Acércate más. Lo inventó estudiando estrellas.
@@ -312,7 +312,7 @@ ulam|La espiral de Ulam|d|Stanisław Ulam, 1963|Ulam se aburría en una charla, 
 u|El quark arriba|d|Carga $+\tfrac23$|Dos de estos y uno abajo, y tienes un protón. Nunca se ha visto uno suelto.
 d|El quark abajo|d|Carga $-\tfrac13$|Pesa un poco más que el de arriba. Si fuera al revés, el hidrógeno no aguantaría y no habría nadie para contarlo.
 s|El quark extraño|d|Carga $-\tfrac13$|Lo llamaron extraño porque las partículas que lo llevan duraban demasiado. «Demasiado» era una diezmilmillonésima de segundo.
-c|El quark encanto|d|Carga $+\tfrac23$ · 1974|Lo predijeron para que salieran las cuentas. Lo encontraron dos equipos a la vez y se pasaron el fin de semana llamándose.
+c|El quark encanto|d|Carga $+\tfrac23$ · 1974|Lo predijeron para que salieran las cuentas. Lo encontraron dos equipos a la vez y lo contaron el mismo día.
 b|El quark fondo|d|Carga $-\tfrac13$ · 1977|También lo llamaron «belleza». Ganó «fondo», que es como son los físicos poniendo nombres.
 top|El quark cima|l|Carga $+\tfrac23$ · 1995|Pesa casi como un átomo de oro y es más pequeño que un protón. Dura tan poco que no le da tiempo ni a juntarse.
 e|El electrón|d|Carga $-1$|Lleva la luz a tu casa y mantiene tu mano sin atravesar la mesa. Que se sepa, no está hecho de nada más.
@@ -337,7 +337,7 @@ alfa|La partícula alfa|d|Dos protones, dos neutrones|Rutherford las lanzó cont
 positron|El positrón|a|Carga $+1$ · 1932|Dirac lo sacó de una ecuación con dos soluciones. Hoy se usa en los hospitales: la P de PET es suya.
 antih|El antihidrógeno|a|CERN, 1995|Un átomo al revés. En 2023 se comprobó que también cae hacia abajo. Había que mirarlo.
 graviton|El gravitón|a|Por encontrar|La gravedad debería tener su partícula, como las demás fuerzas. Nadie la ha visto, y quizá no se pueda.
-axion|El axión|l|Por encontrar|Le pusieron el nombre de un detergente porque limpiaba un problema. Hay un experimento que mira al Sol con un imán, a ver si cae alguno.
+axion|El axión|l|Por encontrar|Le pusieron el nombre de un detergente porque limpiaba un problema. Hay quien ha apuntado al Sol con un imán, a ver si caía alguno.
 monopolo|El monopolo magnético|a|Por encontrar|Parte un imán y tendrás dos imanes. Uno con un solo polo explicaría por qué la carga va a saltos. El 14 de febrero de 1982 sonó uno. No volvió.
 taquion|El taquión|l|Seguramente, no|Iría más rápido que la luz y para frenarlo habría que darle energía. Recibirías la carta antes de enviarla.
 oscura|La materia oscura|a|Por encontrar|Hay cinco veces más que de la otra. Dobla la luz y sujeta las galaxias. Lo que no sabemos es qué es.
@@ -346,15 +346,15 @@ fonon|El fonón|d|Vibración de un cristal|El sonido también va a trocitos. No 
 newton|La segunda ley de Newton|a|1687|Empuja y se acelera. Con esto se llega a la Luna. Newton no la escribió así; lo hizo Euler, que pasaba por allí.
 gravedad|La gravitación universal|a|1687|La manzana y la Luna caen igual, solo que la Luna falla siempre el suelo. Al doble de distancia, cuatro veces menos fuerza.
 hooke|La ley de Hooke|d|1678|La publicó como un anagrama, «ceiiinosssttuv», para que nadie se la quitara. Dice: como el estirón, así la fuerza.
-pendulo|El péndulo|d|1673|No depende de la masa ni, si es poco, de cuánto lo apartes. Con uno de un metro, cada vaivén dura un segundo.
+pendulo|El péndulo|d|1673|No depende de la masa ni, si es poco, de cuánto lo apartes. Con uno de un metro, cada ida dura un segundo.
 bernoulli|La ecuación de Bernoulli|d|1738|Donde el fluido corre, aprieta menos. Su padre publicó lo mismo con fecha falsa para decir que fue antes. Menudas cenas.
 arquimedes|El principio de Arquímedes|d|Siglo III a. C.|Un barco de acero flota porque aparta más agua de la que pesa. Lo de salir desnudo no está documentado del todo.
 lagrange|La ecuación de Lagrange|l|1788|De todos los caminos, la naturaleza coge el de acción estacionaria. Y sin una sola flecha: Lagrange presumía de no poner dibujos.
 hamilton|Las ecuaciones de Hamilton|l|1833|Posición y momento, a partes iguales. Cada péndulo es un punto que da vueltas en un mapa. Sin esto no habría mecánica cuántica.
 gases|El gas ideal|d|1834|Aprieta, y se calienta o empuja. Es mentira para todos los gases y funciona con casi todos.
 entropia|La entropía de Boltzmann|a|1877|Cuenta de cuántas maneras puede estar algo y sabrás hacia dónde va el tiempo. La tiene grabada en la tumba.
-carnot|El rendimiento de Carnot|l|1824|Ninguna máquina térmica puede pasar de aquí, por buena que sea. Carnot tenía 27 años y pensaba que el calor era un fluido.
-coulomb|La ley de Coulomb|d|1785|Como la gravedad, pero también sabe empujar. Entre dos electrones gana a la gravedad por un uno con 42 ceros.
+carnot|El rendimiento de Carnot|l|1824|Ninguna máquina térmica puede pasar de aquí, por buena que sea. Carnot creía que el calor era un fluido, y acertó igual.
+coulomb|La ley de Coulomb|d|1785|Como la gravedad, pero también sabe empujar. Entre dos electrones gana a la gravedad por un cuatro con 42 ceros.
 gausse|La ley de Gauss|l|Maxwell, I|Las líneas de campo nacen en las cargas. Cuenta las que salen de una bolsa y sabrás cuánta carga hay dentro, sin abrirla.
 gaussb|No hay monopolos|l|Maxwell, II|Todo lo que sale de un imán vuelve a entrar. Un signo igual y un cero, y llevamos siglo y medio buscando la excepción.
 faraday|La ley de Faraday|l|Maxwell, III|Mueve un imán junto a una bobina y sale corriente. «¿Y para qué sirve?» Para que puedas leer esto.

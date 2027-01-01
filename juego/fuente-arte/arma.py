@@ -54,5 +54,6 @@ suelta('rotulo', abre(A + 'rotulo.png'), 128)
 import gramola; hoja('gramola', [(f'gramola{k}', gramola.cuadro(k).img()) for k in range(4)], 139, None)
 import deseos; hoja('deseos', deseos.piezas(), 446, 200)
 import duelo; [suelta(n, duelo.CAPAS[n]().img(), 64) for n in ('alba', 'ribera', 'puente', 'tormes')]; hoja('duelo', [(n, duelo.CAPAS[n]().img()) for n in ('toro', 'farol')], 74, None)
+import biblioteca; biblioteca.hojas(D, PZ)                         # la sala, los sobres, los marcos y las tapas de la colección
 open(D + '../arte.js', 'w').write('// Dónde está cada dibujo: [archivo, x, y, ancho, alto]. Lo escribe fuente-arte/arma.py\nconst PZ = ' + json.dumps(PZ, separators=(',', ':')).replace('],', '],\n') + ';\nconst VENTANAS = ' + json.dumps(V, separators=(',', ':')) + ', FAROLAS = ' + json.dumps(F, separators=(',', ':')) + ';\n')
 print(len(V), 'ventanas', len(F), 'farolas', sum(os.path.getsize(D + f) for f in os.listdir(D)) // 1024, 'KB')

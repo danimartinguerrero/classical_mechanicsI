@@ -75,6 +75,14 @@ const Cielo = (() => {
       ['ellas', 'Las once', 'Reúne a las once científicas.', 80, () => juntos('hipatia chatelet agnesi germain kovalevskaya curie meitner noether payne wu rubin'), { eclipse: 1 }],
       ['lleno', 'No cabe nadie más', 'Reúne a los sesenta y cuatro.', 100, () => [cuantos(), ELENCO.length]],
     ]],
+    ['La biblioteca', [
+      ['bi1', 'Con lacre y todo', 'Abre tu primer sobre.', 10, () => si(Biblioteca.sobres)],
+      ['bi100', 'Cien láminas', 'Reúne cien láminas.', 30, () => [Biblioteca.cuantas(), 100]],
+      ['biil', 'Iluminador', 'Reúne veinte láminas iluminadas.', 30, () => [Biblioteca.iluminadas(), 20]],
+      ['bili', 'Encuadernado', 'Completa un libro.', 50, () => si(Biblioteca.llenos())],
+      ['bica', 'Otra vuelta de la Tierra', `Completa «${LIBROS[0].n}».`, 60, () => [[...G.bib?.c?.[LIBROS[0].id] || ''].filter(v => +v).length, LIBROS[0].C.length]],
+      ['bito', 'Ni un hueco en la estantería', 'Completa los ocho libros.', 100, () => [Biblioteca.llenos(), LIBROS.length]],
+    ]],
   ];
   const TODOS_ = LOGROS.flatMap(([, L]) => L), TRAE = Object.fromEntries(TODOS_.filter(q => q[5]?.trae).map(q => [q[5].trae, q])), LLEGAN = Object.keys(PISTAS).filter(id => !TRAE[id]);        // quién viene con cada logro, y quién sale de la máquina
 
@@ -84,7 +92,7 @@ const Cielo = (() => {
   const calla = ms => { quieto = performance.now() + ms; setTimeout(saca, ms + 20); };   // mientras se enseña a alguien no cae ninguno: lo ganado ya está pagado
   function saca() {
     if (hay || !cola.length || performance.now() < quieto || document.hidden && cola.length < 9) return; if (cola.length > 4) { const r = cola.splice(3); cola.push({ t: `Y ${r.length} más`, n: r.reduce((s, x) => s + (x.n || 0), 0) }); }
-    const { t, n, d, x } = cola.shift(), e = hay = crea('div', 'caeAviso', `${x?.l === 0 ? Onda(x.i, 2) : (!n && MONEDAS[x]?.icono || Perseida)(3)}<p><b>${esc(t)}</b>${d ? `<small>${esc(d)}</small>` : ''}</p>${n ? `<em>+${n}${MONEDAS[x] ? MONEDAS[x].icono(2) : ''}</em>` : ''}`); e.setAttribute('role', 'status'); (arriba() || document.body).append(e); Sonido.toca('fugaz', { vol: 1 });
+    const { t, n, d, x } = cola.shift(), e = hay = crea('div', 'caeAviso', `${x?.l === 0 ? Onda(x.i, 2) : (x?.icono || !n && MONEDAS[x]?.icono || Perseida)(3)}<p><b>${esc(t)}</b>${d ? `<small>${esc(d)}</small>` : ''}</p>${n ? `<em>+${n}${(x?.icono || MONEDAS[x]?.icono || (() => ''))(2)}</em>` : ''}`); e.setAttribute('role', 'status'); (arriba() || document.body).append(e); Sonido.toca('fugaz', { vol: 1 });
     const fin = () => { e.remove(); hay = null; setTimeout(saca, 140); }; if (calma.matches) return void setTimeout(fin, 3200);
     e.animate([{ transform: 'translate(-50%, -130%)', opacity: 0 }, { transform: 'translate(-50%, 6px)', opacity: 1, offset: .11 }, { transform: 'translate(-50%, 0)', opacity: 1, offset: .16 }, { transform: 'translate(-50%, 0)', opacity: 1, offset: .9 }, { transform: 'translate(-50%, -130%)', opacity: 0 }], { duration: 3300, easing: 'ease-out', fill: 'both' }).finished.then(fin, fin);
   }
@@ -109,14 +117,15 @@ const Cielo = (() => {
   // un prisma o un eclipse que no viene de una partida, sino de una colaboración
   const premia = (m, t, d) => { suma(1, m); graba(); marca(); avisa(t, 0, d, m); };
   const con = (id, pod) => { const c = q_(); if (id) (c.con ??= {})[id] = 1; c.pod = (c.pod || 0) + (pod || 0); };
+  const pasa = (q, d) => { Eventos.pasa(q, d); Biblioteca.pasa(q, d); };                 // las colaboraciones y la biblioteca también llevan su cuenta
   const Gana = {
-    carta(b, id) { Eventos.pasa('carta', { id }); const antes = saldo(), n = cuentaCartas(); if (n) chispa(b, n); cobra(0, '', '', antes); },
-    examen({ a, red, T, k, sab, pod, comodin, seg }) { Eventos.pasa('examen', { a, red, T, tema: k.tema, seg, usos: pod?.usos || 0 }); const c = q_(), ap = red >= 5, p = red >= 9 ? 10 : red >= 7 ? 5 : ap ? 3 : 0; c.ex = (c.ex || 0) + 1; if (T >= 10) c.no = max(c.no || 0, red); if (ap && T >= 40) c.lar = 1; if (ap && k.resta) c.res = 1; if (ap && k.niv === 3) c.dif = 1; if (ap && comodin) c.ran = 1; con(sab, pod?.usos); if (T >= 10 && red >= 9) hazana('Por un 9 o más en el examen'); cobra(a + p, 'El examen', a || p ? `${num_(a, 'acierto', 'aciertos')}${p ? ` y ${p} de propina por la nota` : ''}` : ''); },
-    ruleta(S) { Eventos.pasa('ruleta', { med: S.modo === 'equipo' ? S.med.length : S.J.reduce((s, j) => s + j.med.length, 0), usos: S.J.reduce((s, j) => s + (j.pod?.usos || 0), 0) }); const c = q_(), m = min(30, 2 * (S.modo === 'equipo' ? S.med.length : S.J.reduce((s, j) => s + j.med.length, 0))); c.ru = (c.ru || 0) + 1; if (S.modo === 'equipo' && S.fin) { c.cal = 1; if (!S.fallos) c.osc = 1; } if (S.meta >= 7) c.sie = 1; if (S.J.length >= 5) c.cor = 1; if (S.modo === 'equipo' && S.fin) hazana('Por ganarle a la calavera'); S.J.forEach(j => con(j.sab, j.pod?.usos)); cobra(m, 'La ruleta', 'Dos por cada medallón de la plaza'); },
-    salto({ r, dia, sab, t, ev }) { Eventos.pasa('salto', { r, dia, t, ev, usos: r.filter(x => x.s).length }); const c = q_(), n = floor(t / 50) + (dia ? 10 : 0); c.sa = (c.sa || 0) + 1; c.mx = max(c.mx || 0, t); c.rac = max(c.rac || 0, S_().racha || 0); if (r.some(x => x.i !== null && x.k === 4)) c.ki = 1; if (r.length >= 7 && r.every(x => x.i !== null)) c.val = 1; con(sab, r.filter(x => x.s).length); if (dia && r.length >= 7 && r.every(x => x.i !== null)) hazana('Por las siete del salto del día'); if (dia) semana(); cobra(n, 'El gran salto', dia ? `Una por cada 50 puntos y 10 por el salto del día` : 'Una por cada 50 puntos'); },
+    carta(b, id, bien) { pasa('carta', { id, bien }); const antes = saldo(), n = cuentaCartas(); if (n) chispa(b, n); cobra(0, '', '', antes); },
+    examen({ a, red, T, k, sab, pod, comodin, seg }) { pasa('examen', { a, red, T, tema: k.tema, seg, usos: pod?.usos || 0 }); const c = q_(), ap = red >= 5, p = red >= 9 ? 10 : red >= 7 ? 5 : ap ? 3 : 0; c.ex = (c.ex || 0) + 1; if (T >= 10) c.no = max(c.no || 0, red); if (ap && T >= 40) c.lar = 1; if (ap && k.resta) c.res = 1; if (ap && k.niv === 3) c.dif = 1; if (ap && comodin) c.ran = 1; con(sab, pod?.usos); if (T >= 10 && red >= 9) hazana('Por un 9 o más en el examen'); cobra(a + p, 'El examen', a || p ? `${num_(a, 'acierto', 'aciertos')}${p ? ` y ${p} de propina por la nota` : ''}` : ''); },
+    ruleta(S) { pasa('ruleta', { med: S.modo === 'equipo' ? S.med.length : S.J.reduce((s, j) => s + j.med.length, 0), usos: S.J.reduce((s, j) => s + (j.pod?.usos || 0), 0), bien: S.modo === 'equipo' ? S.fin || S.med.length >= 3 : S.J.some(j => j.med.length >= 3) }); const c = q_(), m = min(30, 2 * (S.modo === 'equipo' ? S.med.length : S.J.reduce((s, j) => s + j.med.length, 0))); c.ru = (c.ru || 0) + 1; if (S.modo === 'equipo' && S.fin) { c.cal = 1; if (!S.fallos) c.osc = 1; } if (S.meta >= 7) c.sie = 1; if (S.J.length >= 5) c.cor = 1; if (S.modo === 'equipo' && S.fin) hazana('Por ganarle a la calavera'); S.J.forEach(j => con(j.sab, j.pod?.usos)); cobra(m, 'La ruleta', 'Dos por cada medallón de la plaza'); },
+    salto({ r, dia, sab, t, ev }) { pasa('salto', { r, dia, t, ev, usos: r.filter(x => x.s).length }); const c = q_(), n = floor(t / 50) + (dia ? 10 : 0); c.sa = (c.sa || 0) + 1; c.mx = max(c.mx || 0, t); c.rac = max(c.rac || 0, S_().racha || 0); if (r.some(x => x.i !== null && x.k === 4)) c.ki = 1; if (r.length >= 7 && r.every(x => x.i !== null)) c.val = 1; con(sab, r.filter(x => x.s).length); if (dia && r.length >= 7 && r.every(x => x.i !== null)) hazana('Por las siete del salto del día'); if (dia) semana(); cobra(n, 'El gran salto', dia ? `Una por cada 50 puntos y 10 por el salto del día` : 'Una por cada 50 puntos'); },
     // la parte de cada uno se cobra al jugarla; ganar, al ver el combate
-    duelo({ n, mejor, cinco, sab, L, r }) { Eventos.pasa('duelo', { n, mejor, L, r }); const c = q_(), p = min(15, floor(n / 4)); c.du = (c.du || 0) + 1; c.dum = max(c.dum || 0, mejor); if (cinco) c.duk = 1; con(sab); cobra(p, 'El duelo', 'Una por cada cuatro puntos, hasta quince'); },
-    dueloFin({ g, amigo }) { Eventos.pasa('gana', { g }); const c = q_(); if (g > 0) { c.dug = (c.dug || 0) + 1; if (amigo) c.dua = 1; hazana('Por ganar un duelo'); } if (g < 0) c.dup = 1; cobra(g > 0 ? 5 : 0, 'Duelo ganado', 'El toro invita'); },
+    duelo({ n, mejor, cinco, sab, L, r }) { pasa('duelo', { n, mejor, L, r }); const c = q_(), p = min(15, floor(n / 4)); c.du = (c.du || 0) + 1; c.dum = max(c.dum || 0, mejor); if (cinco) c.duk = 1; con(sab); cobra(p, 'El duelo', 'Una por cada cuatro puntos, hasta quince'); },
+    dueloFin({ g, amigo }) { pasa('gana', { g }); const c = q_(); if (g > 0) { c.dug = (c.dug || 0) + 1; if (amigo) c.dua = 1; hazana('Por ganar un duelo'); } if (g < 0) c.dup = 1; cobra(g > 0 ? 5 : 0, 'Duelo ganado', 'El toro invita'); },
   };
   // antes, 48 personajes estaban abiertos y otros dieciséis salían de la máquina. Quien ya jugaba conserva a los que había usado, además de a los que había sacado
   const ANTES = 'leibniz cauchy riemann cantor fourier taylor agnesi green stokes euclides hipatia grassmann galois hooke germain avogadro'.split(' ');
