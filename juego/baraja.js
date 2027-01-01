@@ -14,8 +14,7 @@ const Baraja = (() => {
   }
 
   // ---- tablero
-  const reves = c => css(rgb(c).map(x => 255 - x));   // la letra oscura va escrita al revés: lo explica estilo.css
-  const viste = b => { const s = document.documentElement.style; s.setProperty('--mesa', b.mesa); s.setProperty('--tono', b.tono); s.setProperty('--hondo', b.N); s.setProperty('--odnoh', reves(b.N)); s.setProperty('--onot', reves(b.tono)); s.setProperty('--naipe', `url("arte/naipe-${b.id}.png")`); s.setProperty('--luz', b.C); };
+  const viste = b => { const s = document.documentElement.style; s.setProperty('--mesa', b.mesa); s.setProperty('--tono', b.tono); s.setProperty('--hondo', b.N); s.setProperty('--naipe', `url("arte/naipe-${b.id}.png")`); s.setProperty('--luz', b.C); Tinta({ honda: b.N, tono: b.tono }); };
   const encoge = (e, caja) => { const k = e.firstElementChild; if (!k) return; k.style.display = 'inline-block'; k.style.transform = e.style.width = e.style.height = ''; const w = k.offsetWidth, h = k.offsetHeight, z = min(1, caja[0] / w, caja[1] / h); if (z < 1) { k.style.transform = `scale(${z})`; e.style.width = w * z + 'px'; e.style.height = h * z + 'px'; k.style.transformOrigin = '0 0'; } return z; };
   const entalla = () => { const e = $('titulo'); e.style.fontSize = ''; let k = parseFloat(getComputedStyle(e).fontSize); while (k > 26 && e.scrollWidth > e.clientWidth) e.style.fontSize = --k + 'px'; };
   function pintaNaipe(b, i, nuevo) {
@@ -65,7 +64,7 @@ const Baraja = (() => {
     let mejor = '', m = 0; for (const x of new Set([junta(guion(t)), junta(t), t])) { const k = prueba(x); if (k > m * 1.15) { mejor = x; m = k; } if (m >= k0 * .62) break; } if (p.textContent !== mejor) prueba(mejor);
   }
   const cabeEc = () => { $('palabra').classList.toggle('sola', $('palabra').firstElementChild.offsetWidth < 74); encoge($('palabra'), hueco()); };
-  ['KaTeX_Main', 'italic 1em KaTeX_Math', 'italic 700 1em KaTeX_Math', 'KaTeX_Size1', 'KaTeX_Size2', 'KaTeX_Size3', 'KaTeX_Size4', 'KaTeX_AMS', '500 1em "Alegreya Sans"', 'italic 600 1em Alegreya', '500 1em "Source Sans 3"', 'italic 600 1em "Source Serif 4"'].forEach(f => document.fonts?.load(f.includes(' ') ? f : '1em ' + f, 'a0').catch(() => {}));   // las letras de las fórmulas y de los modelos, antes de que hagan falta
+  ['KaTeX_Main', 'italic 1em KaTeX_Math', 'italic 700 1em KaTeX_Math', 'KaTeX_Size1', 'KaTeX_Size2', 'KaTeX_Size3', 'KaTeX_Size4', 'KaTeX_AMS', '500 1em "Alegreya Sans"', 'italic 600 1em Alegreya', '500 1em "Source Sans 3"', 'italic 600 1em "Source Serif 4"', ...document.documentElement.classList.contains('tinta') ? ['"KaTeX_Main Tinta"', '700 1em "KaTeX_Main Tinta"', 'italic 1em "KaTeX_Math Tinta"', 'italic 700 1em "KaTeX_Math Tinta"', '"KaTeX_Cal Tinta"', '"KaTeX_Size1 Tinta"', '"KaTeX_Size2 Tinta"', '"KaTeX_Size3 Tinta"', '"KaTeX_Size4 Tinta"', '"KaTeX_AMS Tinta"', '"Jersey 25 Tinta"', '"Alegreya Sans Tinta"', '500 1em "Alegreya Sans Tinta"', '700 1em "Alegreya Sans Tinta"', '"Croa Tinta"'] : []].forEach(f => document.fonts?.load(/^(italic|\d)/.test(f) ? f : '1em ' + f, 'a0').catch(() => {}));   // las letras de las fórmulas y de los modelos, antes de que hagan falta
   document.fonts?.addEventListener('loadingdone', () => { if (sec && !$('seccion').hidden) entalla(); if (abierta === null) return; if ($('panel').hidden) { cabe(); if (MAZOS[sec][abierta].c) cabeEc(); } else { ajusta(MAZOS[sec][abierta].f); if (M && !M.on) nace(); } });
   function explica(directo) {
     const c = MAZOS[sec][abierta], P = $('panel'); Sonido.toca('abre'); $('escena').hidden = true; P.hidden = false; P.scrollTop = 0; P.querySelector('.texto').scrollTop = 0; P.style.backgroundImage = Pincel.pano(de(sec).N, .8);

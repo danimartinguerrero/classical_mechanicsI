@@ -12,6 +12,7 @@ const TODAS = [
   ['cartas'],
   ['modelos'],
   ['pantallas'],
+  ['tinta'],
   ['preguntas'],
   ['teclado'],
   ['partidas'],

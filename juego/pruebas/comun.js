@@ -96,12 +96,22 @@ exports.abre = async (opciones = {}) => {
   return { u: s.u, s, b, nueva, foto, fin };
 };
 
-// Corre dentro de la página: la letra que va sobre algo pintado (botones, papel, cartas) tiene que estar escrita en claro, y verse bien una vez dada la vuelta.
-// Los móviles que oscurecen las webs por su cuenta aclaran la letra oscura y no ven que debajo hay un botón dorado. El truco lo explica estilo.css
+// El navegador más bruto: toda la letra y todo lo que se dibuja con ella sale clara, y los filtros no cuentan. Lo que lleva la tinta dentro no se entera
+exports.PEOR = '*, *::before, *::after { color: #e8f4d4 !important; fill: #e8f4d4 !important; filter: none !important; }';
+
+// Corre dentro de la página: la letra que va sobre algo pintado y claro (botones, papel, cartas) tiene que llevar la tinta dentro, y verse bien.
+// Los móviles que oscurecen las webs por su cuenta aclaran la letra oscura y no ven que debajo hay un botón dorado. Lo explica estilo.css
 exports.LETRAS = () => {
   const mal = new Set();
   const raiz = [...document.querySelectorAll('dialog[open]')].pop() || document.querySelector('.pag:not([hidden])');
   const luz = c => c.map(v => (v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const num = c => c[0] === '#' ? [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)) : c.match(/[\d.]+/g).slice(0, 3).map(Number);
+  const tintas = {};
+  for (const h of document.styleSheets) {
+    try {
+      for (const r of h.cssRules) if (r.overrideColors) tintas[`${r.name} ${r.fontFamily.replace(/"/g, '')}`] = num(r.overrideColors.replace(/^0 /, ''));
+    } catch { /* la hoja de otra web no se deja leer */ }
+  }
   const media = e => {
     const c = Object.assign(document.createElement('canvas'), { width: e._p.width, height: e._p.height });
     const g = c.getContext('2d', { willReadFrequently: true });
@@ -113,28 +123,32 @@ exports.LETRAS = () => {
     return m.map(v => v / n);
   };
   const medias = new Map();
-  const w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT);
-  while (w.nextNode()) {
-    const e = w.currentNode.parentElement;
-    if (!w.currentNode.data.trim() || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || e.closest('.solo, .katex-mathml')) continue;
-    let vueltas = 0;
+  const mira = (e, texto, s = getComputedStyle(e)) => {
+    if (!e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || e.closest('.solo, .katex-mathml')) return;
+    const fam = s.fontFamily.split(',')[0].replace(/"/g, '');
+    const tinta = / Tinta$/.test(fam);
     for (let x = e; x && x !== raiz.parentElement; x = x.parentElement) {
-      const s = getComputedStyle(x);
-      if (!x._p && +(s.backgroundColor.match(/[\d.]+/g)[3] ?? 1) > 0.5) break; // con fondo de CSS no hay peligro: el navegador cambia las dos cosas
-      if (/invert\(1\)/.test(s.filter)) vueltas++;
+      if (!x._p && +(getComputedStyle(x).backgroundColor.match(/[\d.]+/g)[3] ?? 1) > 0.5) {
+        if (tinta) mal.add(`letra con tinta sobre un fondo de CSS: «${texto}»`);
+        break; // con fondo de CSS no hay peligro: el navegador cambia las dos cosas
+      }
       if (!x._p) continue;
       if (!x._p.width || !x.dataset.p) break;
-      const [r, g, b, a = 1] = getComputedStyle(e).color.match(/[\d.]+/g).map(Number);
-      const que = `«${w.currentNode.data.trim().slice(0, 24)}» sobre ${x.dataset.p}`;
-      if (luz([r, g, b]) < 0.2) mal.add(`letra oscura, que un móvil en modo oscuro aclararía: ${que}`);
+      const que = `«${texto}» sobre ${x.dataset.p}`;
       if (!medias.has(x)) medias.set(x, media(x));
       const f = medias.get(x);
-      const ve = [r, g, b].map((v, i) => (vueltas % 2 ? 255 - v : v) * a + f[i] * (1 - a));
-      const [m, n] = [luz(ve), luz(f)].sort((p, q) => q - p);
+      if (tinta !== luz(f) > 0.2) mal.add(tinta ? `letra con tinta sobre algo oscuro: ${que}` : `letra sin tinta, que un móvil en modo oscuro aclararía: ${que}`);
+      if (!tinta && texto.startsWith('icono ')) break; // una vida gastada o un candado van apagados a propósito
+      const a = tinta ? 1 : +(s.color.match(/[\d.]+/g)[3] ?? 1);
+      const c = tinta ? (s.fontPalette === 'normal' ? [29, 18, 51] : tintas[`${s.fontPalette} ${fam}`] || [29, 18, 51]) : num(s.color);
+      const [m, n] = [luz(c.map((v, i) => v * a + f[i] * (1 - a))), luz(f)].sort((p, q) => q - p);
       if ((m + 0.05) / (n + 0.05) < 3) mal.add(`letra que no se lee (contraste ${((m + 0.05) / (n + 0.05)).toFixed(1)}): ${que}`);
       break;
     }
-  }
+  };
+  const w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT);
+  while (w.nextNode()) if (w.currentNode.data.trim()) mira(w.currentNode.parentElement, w.currentNode.data.trim().slice(0, 24));
+  for (const e of raiz.querySelectorAll('.ico.let')) mira(e, 'icono ' + (e.dataset.g.charCodeAt(0) - 0xE000));
   return [...mal];
 };
 

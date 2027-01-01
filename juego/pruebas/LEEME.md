@@ -14,6 +14,7 @@ Las pasa todas en unos ocho minutos y al final dice cuáles han salido mal. `nod
 | `cartas.js` | Las 526 cartas, en móvil y en ordenador: la cara, las dos explicaciones, la fórmula y cómo quedan en la mesa |
 | `modelos.js` | El modelo de cada carta, con los mandos como vienen, al mínimo y al máximo |
 | `pantallas.js` | Todas las pantallas en cinco tamaños: lo que se sale, se corta o se pisa, letra pequeña o que no se lee y botones pequeños |
+| `tinta.js` | La letra oscura sigue oscura aunque el navegador aclare toda la de la página |
 | `preguntas.js` | Las preguntas de test, tal como se ven |
 | `personajes.js` | Todas las fichas y lo que enseña cada poder en El gran salto |
 | `cielo.js` | Las tres monedas, los logros, el reparto por bandas, la máquina de cápsulas, las partidas de antes y el enlace con la partida |
@@ -37,14 +38,14 @@ Hay cosas que una prueba no sabe juzgar. Estas dejan imágenes en la carpeta don
 
 - `mirar/efectos.js examen einstein,wu`: la animación de un poder, congelada en varios momentos.
 - `mirar/modelos.js mecanica`: todos los modelos de una baraja, juntos.
-- `mirar/oscuro.js duelo`: una pantalla como la dejan los móviles que oscurecen las webs por su cuenta.
+- `mirar/oscuro.js duelo`: una pantalla como la dejan los móviles que oscurecen las webs por su cuenta. Con `390x844 peor` detrás, el navegador más bruto: aclara todas las letras.
 - `mirar/fluidez.js`: lo que tarda en pintarse cada poder, con el procesador frenado para parecerse a un móvil.
 
 Con `FOTOS=carpeta` delante, `pantallas.js` guarda además una captura de cada pantalla. Con `SITIO=carpeta`, las pruebas usan la web ya montada en vez de `juego/`. Con `GRABA=carpeta`, `sonido-partidas.js` y `sonido-poderes.js` guardan lo que suena.
 
 ## Si se añade algo
 
-- La letra oscura sobre un botón, un papel o una carta se escribe con el color al revés y `filter: invert(1)`. `pantallas.js` y `poderes.js` avisan si falta.
+- La letra oscura sobre un botón, un papel o una carta usa las fuentes de `tinta.css`, que llevan el color dentro. `pantallas.js` y `poderes.js` avisan si falta, y `tinta.js` lo mide en la foto.
 - Una pantalla nueva se apunta en `pantallas.js`; un sonido, un personaje o una carta los encuentran solas.
 - Una partida recién empezada solo tiene a los ocho de radio. Para probar con todos se guardan `cielo: CON_TODOS` y `ev: EV_TODOS`, que están en `comun.js`.
 - Si aparece un fallo que ninguna cazaba, primero se escribe la comprobación, se ve que falla y luego se arregla.

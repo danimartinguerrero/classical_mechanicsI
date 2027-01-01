@@ -205,7 +205,7 @@ rrrrrrrrrrdd.
 
   // pares que nacen en el borde: una cae y la otra se escapa. El agujero pierde masa, se calienta y se evapora
   D.hawking = K => {
-    const { W, H } = U, br = K.breve, X = br || K.salto || K.rueda ? K.b[0].cx : W / 2, Y = br || K.salto || K.rueda ? K.b[0].cy : K.cy, R0 = br ? K.b[0].h * .62 : min(W, H) * .17, d = br ? 1.25 : 2.35, CT = ['#7a1c24', '#d8402e', '#ff8a3c', '#ffd070', '#fff6d8', '#d8ecff'], N = br ? 40 : 170, t1 = d * .8; if (K.t.length) K.anima(K.T[0], [{ filter: 'var(--v)' }, { filter: 'var(--v) brightness(1.5) saturate(1.4)', offset: .6 }, { filter: 'var(--v)' }], { duration: d * 1000 });
+    const { W, H } = U, br = K.breve, X = br || K.salto || K.rueda ? K.b[0].cx : W / 2, Y = br || K.salto || K.rueda ? K.b[0].cy : K.cy, R0 = br ? K.b[0].h * .62 : min(W, H) * .17, d = br ? 1.25 : 2.35, CT = ['#7a1c24', '#d8402e', '#ff8a3c', '#ffd070', '#fff6d8', '#d8ecff'], N = br ? 40 : 170, t1 = d * .8; if (K.t.length) K.anima(K.T[0], [{ filter: 'none' }, { filter: 'brightness(1.5) saturate(1.4)', offset: .6 }, { filter: 'none' }], { duration: d * 1000 });
     K.son('abismo', 0, { desde: .4, vol: br ? .45 : .7, dura: t1 }); K.son('destello', t1, { tono: 1.1 });
     return { d, velo: br ? .3 : .86, ventanas: br, dan: () => t1, f(t, u) {
       const q = max(0, 1 - t / t1), R = R0 * cbrt(q) * brota(t / .3), c = CT[lim(floor((1 - cbrt(q)) * 6.4), 0, 5)], a = 1 - suave(u, .93, 1); if (!br) cielo(t, 60, .6 * a);

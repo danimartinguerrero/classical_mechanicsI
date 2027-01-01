@@ -26,7 +26,9 @@ const baraja = (L, r = Math.random) => { L = [...L]; for (let i = L.length - 1; 
 
 // ---- fórmulas
 const ORDENES = { '\\v': '\\bm{#1}', '\\dddot': '{\\overset{\\raisebox{-0.1ex}{\\normalsize ...}}{#1}}' };                        // vectores en negrita, y la derivada tercera, que esta versión de KaTeX no trae
-const tex = (f, display = false) => { try { return katex.renderToString(f, { displayMode: display, throwOnError: false, macros: { ...ORDENES } }); } catch { return `<code>${esc(f)}</code>`; } };
+// las raíces, los vectores y las llaves son dibujos: se recortan sobre la tinta, para que salgan siempre del color de la letra
+const entinta = h => document.documentElement.classList.contains('tinta') ? h.replace(/<svg([^>]*)>.*?<\/svg>/gs, (m, a) => { const w = / width=['"]([\d.]+em)/.exec(a), u = encodeURIComponent(m.replace(a, (/xmlns=/.test(a) ? a : ' xmlns="http://www.w3.org/2000/svg"' + a).replace(/ (width|height|style)=("[^"]*"|'[^']*')/g, ''))).replace(/'/g, '%27'); return `${m}<i class="trazo" style="--m:url(&quot;data:image/svg+xml,${u}&quot;)${w && parseFloat(w[1]) < 50 ? ';width:' + w[1] + ';height:' + / height=['"]([\d.]+em)/.exec(a)[1] : ''}"></i>`; }) : h;
+const tex = (f, display = false) => { try { return entinta(katex.renderToString(f, { displayMode: display, throwOnError: false, macros: { ...ORDENES } })); } catch { return `<code>${esc(f)}</code>`; } };
 const prosa = s => s.split('$').map((p, i) => i % 2 ? tex(p) : esc(p)).join('');
 
 // ---- partida guardada
@@ -139,6 +141,10 @@ const Arte = (() => {
   return { L, carga, pon, tira, sabio, cuadro, ficha, vive };
 })();
 
+// ---- la tinta de las letras oscuras: lo explica estilo.css. En Safari, que no oscurece nada, se quedan las fuentes de siempre
+document.documentElement.classList.toggle('tinta', !/^Apple/.test(navigator.vendor));
+const Tinta = C => { const e = document.getElementById('tintas') || document.head.appendChild(Object.assign(document.createElement('style'), { id: 'tintas' })); e.textContent = Object.entries(C).flatMap(([n, c]) => ['Jersey 25', 'Alegreya Sans', 'KaTeX_Main', 'KaTeX_Math', 'KaTeX_AMS'].map(f => `@font-palette-values --${n} { font-family: "${f} Tinta"; override-colors: 0 ${c}; }`)).join(''); };
+
 // ---- iconos de casillas
 const Icono = (() => {
   const D = {
@@ -150,7 +156,8 @@ const Icono = (() => {
     persona: '...###.../..#####../..#####../..#####../...###.../........./..#####../.#######./#########/#########',
     comparte: '....#..../...###.../..#.#.#../....#..../###.#.###/#...#...#/#...#...#/#.......#/#.......#/#########', suma: '.#######./#.......#/#...#...#/#...#...#/#.#####.#/#...#...#/#...#...#/#.......#/.#######.', menu: '##/##/../##/##/../##/##', puntos: '##.##.##/##.##.##',
   };
-  return (n, k = 2) => { const F = D[n].split('/'), w = max(...F.map(f => f.length)), h = F.length; let d = ''; F.forEach((f, y) => { for (const m of f.matchAll(/#+/g)) d += `M${m.index} ${y}h${m[0].length}v1h-${m[0].length}z`; }); return `<svg class="ico" viewBox="0 0 ${w} ${h}" width="${w * k}" height="${h * k}" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="${d}"/></svg>`; };
+  const N = Object.keys(D);                                                       // son letras de una fuente propia, que sale de estos dibujos (fuente-arte/tinta.py): así el color lo llevan dentro cuando hace falta
+  return (n, k = 2) => { const F = D[n].split('/'); return `<span class="ico let" style="--w:${max(...F.map(f => f.length)) * k};--h:${F.length * k};--u:${10 * k}" data-g="${String.fromCharCode(0xE000 + N.indexOf(n))}" aria-hidden="true"></span>`; };
 })();
 document.querySelectorAll('[data-i]').forEach(e => { if (e.tagName === 'SPAN') e.innerHTML = Icono(e.dataset.i); });
 const casilla = id => { if (APARTE[id]) return APARTE[id].casilla; const i = id === 'rana' ? 7 : BARAJAS.findIndex(b => b.id === id); return id === 'rana' || i < 7 ? [i, 0] : [i - 7, 2]; };        // la hoja: siete barajas y la rana, los astros y las siete de primero
@@ -207,6 +214,12 @@ const Pincel = (() => {
     },
   };
   const hechos = new Map();
+  // las casillas de las pistas, los trozos y las palabras sueltas: una sola lámina debajo, para que lo claro tampoco dependa del navegador
+  function cajas(z) {
+    const L = [...z.querySelectorAll('.casillas i, .diagonal i, .trozos span, .comunes li')]; if (!L.length) return; const c = z.appendChild(Object.assign(document.createElement('canvas'), { className: 'cajas' })), g = c.getContext('2d'); c.setAttribute('aria-hidden', 'true');
+    const pon = () => { const R = z.getBoundingClientRect(), k = R.width / z.offsetWidth || 1; if (!R.width) return; c.width = z.offsetWidth; c.height = z.offsetHeight; for (const e of z.querySelectorAll('.lineas span')) { const r = e.getBoundingClientRect(), x = (r.left - R.left) / k, w = r.width / k, a = g.createLinearGradient(x, 0, x + w, 0); ['#a08cff', '#6cb4ff', '#50e0b6', '#b6e85c', '#ffd04a', '#ff9c5c', '#ff7868'].forEach((q, i) => a.addColorStop([0, .24, .4, .54, .7, .86, 1][i], q)); g.fillStyle = a; g.fillRect(round(x), round((r.top - R.top) / k), round(w), round(r.height / k)); } for (const e of L) { const r = e.getBoundingClientRect(), x = round((r.left - R.left) / k), y = round((r.top - R.top) / k), w = round(r.width / k), h = round(r.height / k), [f, s] = getComputedStyle(e).getPropertyValue('--caja').trim().split(' '), no = e.classList.contains('no'); g.fillStyle = f; g.fillRect(x, y, w, h); g.fillStyle = s; g.fillRect(x, no ? y : y + h - 3, w, 3); } };
+    z._caj?.disconnect(); (z._caj = new ResizeObserver(pon)).observe(z); pon();
+  }
   function dibuja(e) {
     const c = e._p, [t, k = ''] = e.dataset.p.split(':'), r = e.getBoundingClientRect(); if (!e.offsetWidth) return; const z = t === 'frente' ? e.offsetWidth / 62 : +e.dataset.px || px(), w = max(6, round(e.offsetWidth / z)), h = max(6, round(e.offsetHeight / z)), s = e._s ??= floor(Math.random() * 1e6), q = [t, k, w, h].join(); if (e._q === q) return; e._q = q;
     c.width = w; c.height = h; T[t](c.getContext('2d'), w, h, dado(s + w), k);
@@ -216,7 +229,7 @@ const Pincel = (() => {
   const todo = (raiz = document) => { raiz.querySelectorAll('[data-p]').forEach(e => pinta(e)); };
   // paño que se repite de fondo, en la gama que se le pida
   function pano(base, n = 1, w = 200, h = 160) { const k = base + n; if (hechos.has(k)) return hechos.get(k); const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), r = dado(7), b = rgb(base), V = [mixc(b, [0, 0, 0], .10 * n), mixc(b, [0, 0, 0], .05 * n), mixc(b, [255, 255, 255], .035 * n), mixc(b, [255, 255, 255], .02 * n)].map(css); F(g, base); g.fillRect(0, 0, w, h); for (let i = 0; i < w * h / 15; i++) { const x = floor(r() * w), y = floor(r() * h), l = 4 + floor(r() * r() * 46); F(g, V[floor(r() * 4)]); g.fillRect(x, y, l, 1); if (x + l > w) g.fillRect(x - w, y, l, 1); } const u = `url(${c.toDataURL('image/png')})`; hechos.set(k, u); return u; }
-  return { pinta, todo, pano, px, T, vetas, canto };
+  return { pinta, todo, cajas, pano, px, T, vetas, canto };
 })();
 
 // ---- pasar algo a un amigo: se copia, y si el navegador no deja, se enseña para copiarlo a mano
