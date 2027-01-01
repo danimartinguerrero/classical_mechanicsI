@@ -106,6 +106,8 @@ corre({}, async (W, ok) => {
         return { mal: [...mal], N, per, ilu: [ilu.c[0] / ilu.c[1], ilu.l[0] / ilu.l[1]] };
       });
       ok(!R.mal.length, 'nunca sale una repetida, y cada sobre trae lo que promete', R.mal);
+      const rotas = await p.evaluate(() => LIBROS.flatMap(l => l.C.filter(c => [c.k, c.n, c.d, c.t].some(x => !x) || !'dlas'.includes(c.p) || c.t.length < 40 || (c.n + c.d + c.t).split('$').length % 2 === 0).map(c => l.id + ': ' + c.n)));
+      ok(!rotas.length, 'ninguna lámina tiene la ficha cortada: una barra dentro de una fórmula separa los campos', rotas);
       ok(Math.max(...R.N) <= 90 && Math.min(...R.N) >= 50, 'se completa entre 50 y 90 sobres corrientes', R.N);
       ok(Math.abs(R.ilu[0] - 0.16) < 0.03 && Math.abs(R.ilu[1] - 0.34) < 0.09, 'viene iluminada una de cada seis, y en los lacrados, una de cada tres', R.ilu);
     },
@@ -130,14 +132,16 @@ corre({}, async (W, ok) => {
       const sacadas = Object.values(antes.bib.c).join('').replace(/0/g, '').length;
       ok(sacadas === 5 && antes.bib.so.a === 1, 'al abrirlo ya está guardado, antes de enseñar nada', antes.bib);
       await p.click('#soSigue');
-      const nombres = [];
+      const nombres = [], vistas = [];
       for (let i = 0; i < 5; i++) {
-        await p.waitForFunction(() => Biblioteca._.st.f === 'pila');
+        const cara = await p.waitForFunction(() => Biblioteca._.st.f === 'pila' && { t: getComputedStyle(document.querySelector('#soCromo .gira')).transform });
+        if ((await cara.jsonValue()).t !== 'none') vistas.push(i);
         await p.click(i % 2 ? '#soCromo' : '#soSigue');
         await p.waitForFunction(() => Biblioteca._.st.f === 'vista');
         nombres.push(await p.$eval('#soCromo .fre b', e => e.textContent));
         await p.click('#soSigue');
       }
+      ok(!vistas.length, 'la siguiente espera boca abajo, sin enseñar la cara al pasar', vistas);
       await p.waitForSelector('#soFin:not([hidden])');
       const ver = await p.$$eval('#soLista .mini span', L => L.map(e => e.textContent));
       ok(new Set(nombres).size === 5 && ver.join() === nombres.join(), 'se les da la vuelta una a una, a toques o con el botón, y al final están las cinco', [nombres, ver]);

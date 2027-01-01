@@ -238,7 +238,7 @@ viviani|La curva de Viviani|d|Esfera y cilindro|Donde se cortan una esfera y un 
 braquistocrona|La braquistócrona|a|El tobogán más rápido|La recta es la más corta, pero no la más rápida. Newton lo resolvió en una noche, sin firmar. «Conozco al león por su garra.»
 caustica|La cáustica del café|l|Media nefroide|La luz rebota en la taza y se amontona en esta línea. Es óptica de verdad y cuesta un café.
 persecucion|La curva de persecución|d|Cuatro ratones, $90^\circ$|Cada ratón persigue al siguiente. Nadie gira a propósito y acaban todos en espiral en el centro.
-lame|La superelipse|d|$|x/a|^{n}+|y/b|^{n}=1$|Con n = 2, elipse; con n grande, casi un rectángulo. Con 2,5, la plaza de Sergel, en Estocolmo.
+lame|La superelipse|d|$\lvert x/a\rvert^{n}+\lvert y/b\rvert^{n}=1$|Con n = 2, elipse; con n grande, casi un rectángulo. Con 2,5, la plaza de Sergel, en Estocolmo.
 bezier|Las curvas de Bézier|d|$\sum\binom3i(1-t)^{3-i}t^iP_i$|Nacieron para dibujar coches, en Renault y en Citroën. Hoy casi todas las letras que lees están hechas así.
 batidos|Las pulsaciones|d|$2\cos\tfrac{\Delta\omega}{2}t\,\cos\bar\omega t$|Dos notas casi iguales suenan a una que respira. Así se afina una guitarra de oído.
 evolvente|La evolvente del círculo|d|El hilo de un carrete|Desenrolla un hilo tirante y la punta hace esto. Los dientes de casi todos los engranajes tienen esta forma.
@@ -284,7 +284,7 @@ hipericosa|El 24-celdas|a|24 vértices · 96 aristas|En cuatro dimensiones hay s
   libro('caos', 'Caos y fractales', 'Reglas sencillas, líos enormes', '#a8346c', R`
 mandelbrot|El conjunto de Mandelbrot|s|$z\to z^2+c$|Una regla que cabe en un pósit y un borde que no se acaba nunca. Por mucho que te acerques, siempre hay más.
 julia|Un conjunto de Julia|a|$z\to z^2+c$, con $c$ fijo|Hay uno por cada punto del de Mandelbrot. Gaston Julia los estudió en 1918 sin haber visto ninguno: no había ordenadores.
-barco|El barco ardiendo|a|$z\to(|x|+i|y|)^2+c$|La receta de Mandelbrot con dos valores absolutos. Y dentro apareció un barco en llamas. Nadie lo puso ahí.
+barco|El barco ardiendo|a|$z\to(\lvert x\rvert+i\lvert y\rvert)^2+c$|La receta de Mandelbrot con dos valores absolutos. Y dentro apareció un barco en llamas. Nadie lo puso ahí.
 newton|El fractal de Newton|l|$z^3=1$|Newton inventó cómo acercarse a una solución. El color dice a cuál de las tres llegas. En la frontera, cualquiera sabe.
 sierpinski|El triángulo de Sierpiński|d|Dimensión $1{,}585$|Quita el triángulo de en medio. Ahora, en los que quedan, otra vez. Al final no queda área y sigue habiendo triángulo.
 koch|El copo de Koch|l|Dimensión $1{,}262$|Cabe en tu mano y su borde es infinito. Helge von Koch lo dibujó en 1904, sin estar nevando.
