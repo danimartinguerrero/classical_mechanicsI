@@ -1,0 +1,2 @@
+# Graba todas las tomas con la grabadora del hilo de los poderes. SITIO=<copia de eppursicroa.github.io> KATEX=<su libre/katex> bash todas.sh <carpeta>
+cd "$(dirname "$0")" && TOMAS="$PWD" node ../../hilo-poderes/fuente/graba.js "$1" plaza sala pagina libros album estante banda1 banda1b muro ve@0,1,2 periodos ilumina enero banda2 monedas gexamen gduelo gcarta junta sobre@corriente,lacrado cierre banda3 banda3b
